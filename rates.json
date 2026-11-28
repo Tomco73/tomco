@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-11-28T14:51:06.590Z",
-  "updatedAtLocal": "٢٨‏/١١‏/٢٠٢٦، ٤:٥١:٠٦ م",
+  "updatedAt": "2026-11-28T21:58:22.195Z",
+  "updatedAtLocal": "٢٨‏/١١‏/٢٠٢٦، ١١:٥٨:٢٢ م",
   "bestUSDT": {
     "name": "Binance P2P",
-    "price": 12156
+    "price": 12180
   },
-  "bestPrice": 12156,
-  "usdt_sdg": 12156,
-  "bestGold": 3644.29,
-  "gold_per_gram_sdg": 1424276.66,
+  "bestPrice": 12180,
+  "usdt_sdg": 12180,
+  "bestGold": 3643.65,
+  "gold_per_gram_sdg": 1426838.04,
   "allSources": [
     {
       "name": "Binance P2P",
-      "price": 12156
+      "price": 12180
     },
     {
       "name": "Gold-API",
@@ -20,11 +20,11 @@
     },
     {
       "name": "PAX Gold (CoinGecko)",
-      "price": 3643.28
+      "price": 3643.65
     },
     {
       "name": "Tether Gold (CoinGecko)",
-      "price": 3644.29
+      "price": 3641.98
     }
   ],
   "sourcesChecked": 4,
