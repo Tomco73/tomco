@@ -1280,6 +1280,20 @@ async function uploadToSupabase(file){
   if(error) throw error;
   const { data } = supabaseClient.storage.from("tomco-images").getPublicUrl(name);
   return data.publicUrl;
-}
+}<script>
+/* TOMCO SOCIAL LINKS v21 - Facebook + Instagram + TikTok + YouTube */
+(function(){
+  var links={
+    'a.fb':'https://www.facebook.com/share/1DiJZp4qmC/',
+    'a.ig':'https://www.instagram.com/tomco202',
+    'a.tk':'https://www.tiktok.com/@tomco.app',
+    'a.yt':'https://www.youtube.com/@tomco2026'
+  };
+  Object.keys(links).forEach(function(sel){
+    var a=document.querySelector(sel);
+    if(a){ a.href=links[sel]; a.target='_blank'; a.rel='noopener'; }
+  });
+})();
+</script>
 </script>
 </body></html>
