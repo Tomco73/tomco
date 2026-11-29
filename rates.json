@@ -1,32 +1,161 @@
 {
-  "updatedAt": "2026-11-29T19:28:26.328Z",
-  "updatedAtLocal": "٢٩‏/١١‏/٢٠٢٦، ٩:٢٨:٢٦ م",
+  "updatedAt": "2026-11-29T19:13:45Z",
+  "date": "29/11/2026",
+  "source": "TOMCO server - highest parallel",
   "bestUSDT": {
-    "name": "Binance P2P",
-    "price": 12163.54
+    "name": "Binance P2P - OpenRate",
+    "price": 12148,
+    "buy": 12111,
+    "sell": 12148,
+    "time": "19:13",
+    "date": "29/11/2026"
   },
-  "bestPrice": 12163.54,
-  "usdt_sdg": 12163.54,
-  "bestGold": 3663.5,
-  "gold_per_gram_sdg": 1432672.49,
-  "allSources": [
+  "bestUSD": {
+    "name": "Rate Sudan - sell",
+    "buy": 11750,
+    "sell": 12460,
+    "etCurrency_buy": 12093.01,
+    "etCurrency_sell": 12176
+  },
+  "usdParallel": 12148,
+  "usdOfficial": 509.07,
+  "gold": {
+    "price": 1427237,
+    "ounceUSD": 3654.27,
+    "ounceSDG": 44392072,
+    "gramUSD": 117.49,
+    "date": "29/11/2026",
+    "gramLocalSDG": 70588,
+    "ounceLocalSDG": 2197743,
+    "note": "price = parallel-based for app (oz USD /31.1035 * 12148). gramLocalSDG = Sudan local market (MeltValue) using ~600 rate."
+  },
+  "sources": [
     {
-      "name": "Binance P2P",
-      "price": 12163.54
+      "name": "Binance P2P - OpenRate",
+      "type": "USDT",
+      "buy": 12111,
+      "sell": 12148
     },
     {
-      "name": "Gold-API",
-      "price": 3668.5
+      "name": "OKX P2P - OpenRate",
+      "type": "USDT",
+      "buy": 600.17,
+      "sell": 12003.4,
+      "note": "buy is official, sell is parallel"
     },
     {
-      "name": "PAX Gold (CoinGecko)",
-      "price": 3663.5
+      "name": "ETCurrency",
+      "type": "USD parallel",
+      "buy": 12093.01,
+      "sell": 12176
     },
     {
-      "name": "Tether Gold (CoinGecko)",
-      "price": 3662.57
+      "name": "Rate Sudan",
+      "type": "USD parallel",
+      "buy": 11750,
+      "sell": 12460
+    },
+    {
+      "name": "Central Bank of Sudan - via ETCurrency",
+      "type": "USD official",
+      "price": 509.07
+    },
+    {
+      "name": "GoldPrice.com",
+      "type": "Gold ounce",
+      "priceUSD": 3654.27
+    },
+    {
+      "name": "exchange-rates.org Sudan",
+      "type": "Gold ounce SDG",
+      "priceSDG": 2197905
+    },
+    {
+      "name": "MeltValue Sudan",
+      "type": "Gold ounce SDG",
+      "priceSDG": 2197743
     }
   ],
-  "sourcesChecked": 4,
-  "note": "Blocked sources (Rate Sudan/Mtgr/OKX/KuCoin/GoldPrice) removed - they block GitHub servers"
+  "rates": [
+    {
+      "code": "USD",
+      "ar": "الدولار الأمريكي",
+      "en": "US Dollar",
+      "flag": "🇺🇸",
+      "parallel": 12148,
+      "official": 509.07
+    },
+    {
+      "code": "SAR",
+      "ar": "الريال السعودي",
+      "en": "Saudi Riyal",
+      "flag": "🇸🇦",
+      "parallel": 3239,
+      "official": 136
+    },
+    {
+      "code": "AED",
+      "ar": "الدرهم الإماراتي",
+      "en": "UAE Dirham",
+      "flag": "🇦🇪",
+      "parallel": 3307,
+      "official": 139
+    },
+    {
+      "code": "EGP",
+      "ar": "الجنيه المصري",
+      "en": "Egyptian Pound",
+      "flag": "🇪🇬",
+      "parallel": 256,
+      "official": 11
+    },
+    {
+      "code": "EUR",
+      "ar": "اليورو",
+      "en": "Euro",
+      "flag": "🇪🇺",
+      "parallel": 10472,
+      "official": 439
+    },
+    {
+      "code": "KWD",
+      "ar": "الدينار الكويتي",
+      "en": "Kuwaiti Dinar",
+      "flag": "🇰🇼",
+      "parallel": 39570,
+      "official": 1658
+    },
+    {
+      "code": "QAR",
+      "ar": "الريال القطري",
+      "en": "Qatari Riyal",
+      "flag": "🇶🇦",
+      "parallel": 3337,
+      "official": 140
+    },
+    {
+      "code": "GBP",
+      "ar": "الجنيه الإسترليني",
+      "en": "British Pound",
+      "flag": "🇬🇧",
+      "parallel": 9066,
+      "official": 380
+    },
+    {
+      "code": "TRY",
+      "ar": "الليرة التركية",
+      "en": "Turkish Lira",
+      "flag": "🇹🇷",
+      "parallel": 289,
+      "official": 12
+    },
+    {
+      "code": "ETB",
+      "ar": "البير الإثيوبي",
+      "en": "Ethiopian Birr",
+      "flag": "🇪🇹",
+      "parallel": 78,
+      "official": 3
+    }
+  ]
 }
