@@ -1,15 +1,8 @@
 {
-  "updatedAt": "2026-11-29T19:13:45Z",
+  "updatedAt": "2026-11-29T20:32:47.427Z",
   "date": "29/11/2026",
   "source": "TOMCO server - highest parallel",
-  "bestUSDT": {
-    "name": "Binance P2P - OpenRate",
-    "price": 12148,
-    "buy": 12111,
-    "sell": 12148,
-    "time": "19:13",
-    "date": "29/11/2026"
-  },
+  "bestUSDT": 12000,
   "bestUSD": {
     "name": "Rate Sudan - sell",
     "buy": 11750,
@@ -27,55 +20,29 @@
     "date": "29/11/2026",
     "gramLocalSDG": 70588,
     "ounceLocalSDG": 2197743,
-    "note": "price = parallel-based for app (oz USD /31.1035 * 12148). gramLocalSDG = Sudan local market (MeltValue) using ~600 rate."
+    "note": "price = parallel-based for app (oz USD /31.1035 * 12148). gramLocalSDG = Sudan local market (MeltValue) using ~600 rate.",
+    "ozUSD": 3654.27,
+    "gramSDG": 1409849
   },
-  "sources": [
-    {
-      "name": "Binance P2P - OpenRate",
-      "type": "USDT",
-      "buy": 12111,
-      "sell": 12148
+  "sources": {
+    "binance": {
+      "buy": null,
+      "sell": null
     },
-    {
-      "name": "OKX P2P - OpenRate",
-      "type": "USDT",
-      "buy": 600.17,
-      "sell": 12003.4,
-      "note": "buy is official, sell is parallel"
+    "okx": {
+      "buy": 12000,
+      "sell": 12000
     },
-    {
-      "name": "ETCurrency",
-      "type": "USD parallel",
-      "buy": 12093.01,
-      "sell": 12176
+    "etcurrency": {
+      "buy": null,
+      "sell": null,
+      "official": 509
     },
-    {
-      "name": "Rate Sudan",
-      "type": "USD parallel",
-      "buy": 11750,
-      "sell": 12460
-    },
-    {
-      "name": "Central Bank of Sudan - via ETCurrency",
-      "type": "USD official",
-      "price": 509.07
-    },
-    {
-      "name": "GoldPrice.com",
-      "type": "Gold ounce",
-      "priceUSD": 3654.27
-    },
-    {
-      "name": "exchange-rates.org Sudan",
-      "type": "Gold ounce SDG",
-      "priceSDG": 2197905
-    },
-    {
-      "name": "MeltValue Sudan",
-      "type": "Gold ounce SDG",
-      "priceSDG": 2197743
+    "ratesudan": {
+      "buy": null,
+      "sell": null
     }
-  ],
+  },
   "rates": [
     {
       "code": "USD",
@@ -157,5 +124,13 @@
       "parallel": 78,
       "official": 3
     }
-  ]
+  ],
+  "bestSource": "okx",
+  "usdt": {
+    "sell": 12000,
+    "source": "okx"
+  },
+  "usd": {
+    "sell": 12000
+  }
 }
