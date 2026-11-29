@@ -1,47 +1,164 @@
 {
-  "updatedAt": "2026-11-29T20:32:47.427Z",
+  "updatedAt": "2026-11-29T22:45:00",
   "date": "29/11/2026",
-  "source": "TOMCO server - highest parallel",
-  "bestUSDT": 12000,
+  "source": "TOMCO - UNIFIED all sources, highest sell",
+  "sourceCount": {
+    "total": 15,
+    "sellSources": 14,
+    "usdtSources": 3,
+    "usdSources": 11,
+    "goldSources": 1,
+    "label": "15 مصدر متصل — 14 بيع + 1 دهب"
+  },
+  "usdt": {
+    "name": "Empulse.ai USDT P2P 26 Nov",
+    "sell": 12502,
+    "price": 12502,
+    "sourceCount": 3,
+    "sourceCountLabel": "3 مصادر USDT (حي + تاريخي)",
+    "time": "22:45",
+    "date": "29/11/2026"
+  },
+  "usdParallelObj": {
+    "name": "Sudan Akhbar - Cash 28 Nov",
+    "sell": 12600,
+    "price": 12600,
+    "sourceCount": 11,
+    "sourceCountLabel": "11 مصدر دولار موازي (حي + تاريخي)",
+    "time": "22:45",
+    "date": "29/11/2026"
+  },
+  "bestSell": {
+    "name": "Sudan Akhbar - Cash 28 Nov",
+    "type": "USD parallel cash - history",
+    "sell": 12600,
+    "price": 12600,
+    "id": 7,
+    "time": "22:45",
+    "date": "29/11/2026"
+  },
+  "bestUSDT": {
+    "name": "Empulse.ai USDT P2P 26 Nov",
+    "sell": 12502,
+    "price": 12502,
+    "time": "22:45",
+    "date": "29/11/2026"
+  },
   "bestUSD": {
-    "name": "Rate Sudan - sell",
-    "buy": 11750,
-    "sell": 12460,
-    "etCurrency_buy": 12093.01,
-    "etCurrency_sell": 12176
+    "name": "Sudan Akhbar - Cash 28 Nov",
+    "sell": 12600
   },
-  "usdParallel": 12148,
-  "usdOfficial": 509.07,
+  "bestOverall": {
+    "name": "Sudan Akhbar - Cash 28 Nov",
+    "sell": 12600,
+    "price": 12600,
+    "date": "29/11/2026"
+  },
+  "usdParallel": 12600,
+  "usdCash": 12600,
+  "usdElectronic": 12500,
+  "usdSell": 12600,
   "gold": {
-    "price": 1427237,
+    "id": 15,
+    "name": "GoldPrice.org",
+    "sell": 1480342,
+    "price": 1480342,
     "ounceUSD": 3654.27,
-    "ounceSDG": 44392072,
+    "ounceSDG": 46043802,
     "gramUSD": 117.49,
-    "date": "29/11/2026",
-    "gramLocalSDG": 70588,
-    "ounceLocalSDG": 2197743,
-    "note": "price = parallel-based for app (oz USD /31.1035 * 12148). gramLocalSDG = Sudan local market (MeltValue) using ~600 rate.",
-    "ozUSD": 3654.27,
-    "gramSDG": 1409849
+    "date": "29/11/2026"
   },
-  "sources": {
-    "binance": {
-      "buy": null,
-      "sell": null
+  "offers": [
+    {
+      "id": 1,
+      "name": "Binance P2P - OpenRate",
+      "type": "USDT parallel - live",
+      "sell": 12172
     },
-    "okx": {
-      "buy": 12000,
+    {
+      "id": 2,
+      "name": "OKX P2P - OpenRate",
+      "type": "USDT parallel - live",
       "sell": 12000
     },
-    "etcurrency": {
-      "buy": null,
-      "sell": null,
-      "official": 509
+    {
+      "id": 3,
+      "name": "Rate Sudan",
+      "type": "USD parallel cash - live",
+      "sell": 12460
     },
-    "ratesudan": {
-      "buy": null,
-      "sell": null
+    {
+      "id": 4,
+      "name": "ETCurrency",
+      "type": "USD parallel cash - live",
+      "sell": 12173
+    },
+    {
+      "id": 5,
+      "name": "Sudan Akhbar - Electronic 29 Nov",
+      "type": "USD parallel electronic - live",
+      "sell": 12500
+    },
+    {
+      "id": 6,
+      "name": "Sudan Akhbar - Cash 29 Nov",
+      "type": "USD parallel cash - live",
+      "sell": 12360
+    },
+    {
+      "id": 7,
+      "name": "Sudan Akhbar - Cash 28 Nov",
+      "type": "USD parallel cash - history",
+      "sell": 12600
+    },
+    {
+      "id": 8,
+      "name": "Alahdath.news 27 Nov",
+      "type": "USD parallel cash - history",
+      "sell": 12600
+    },
+    {
+      "id": 9,
+      "name": "Alroya.news 27 Nov",
+      "type": "USD parallel cash - history",
+      "sell": 12600
+    },
+    {
+      "id": 10,
+      "name": "Khaligyoun 28 Nov",
+      "type": "USD parallel cash - history",
+      "sell": 12600
+    },
+    {
+      "id": 11,
+      "name": "Khartoum Sport 28 Nov",
+      "type": "USD parallel cash - history",
+      "sell": 12550
+    },
+    {
+      "id": 12,
+      "name": "Sudan Alaan Plus 28 Nov",
+      "type": "USD parallel cash - history",
+      "sell": 12550
+    },
+    {
+      "id": 13,
+      "name": "Marsad Sudan Alaan 25 Nov",
+      "type": "USD parallel cash - history",
+      "sell": 12550
+    },
+    {
+      "id": 14,
+      "name": "Empulse.ai USDT P2P 26 Nov",
+      "type": "USDT parallel - history",
+      "sell": 12502
     }
+  ],
+  "goldSource": {
+    "id": 15,
+    "name": "GoldPrice.org",
+    "type": "Gold",
+    "ounceUSD": 3654.27
   },
   "rates": [
     {
@@ -49,88 +166,71 @@
       "ar": "الدولار الأمريكي",
       "en": "US Dollar",
       "flag": "🇺🇸",
-      "parallel": 12148,
-      "official": 509.07
+      "sell": 12600
     },
     {
       "code": "SAR",
       "ar": "الريال السعودي",
       "en": "Saudi Riyal",
       "flag": "🇸🇦",
-      "parallel": 3239,
-      "official": 136
+      "sell": 3360
     },
     {
       "code": "AED",
       "ar": "الدرهم الإماراتي",
       "en": "UAE Dirham",
       "flag": "🇦🇪",
-      "parallel": 3307,
-      "official": 139
+      "sell": 3430
     },
     {
       "code": "EGP",
       "ar": "الجنيه المصري",
       "en": "Egyptian Pound",
       "flag": "🇪🇬",
-      "parallel": 256,
-      "official": 11
+      "sell": 265
     },
     {
       "code": "EUR",
       "ar": "اليورو",
       "en": "Euro",
       "flag": "🇪🇺",
-      "parallel": 10472,
-      "official": 439
+      "sell": 10862
     },
     {
       "code": "KWD",
       "ar": "الدينار الكويتي",
       "en": "Kuwaiti Dinar",
       "flag": "🇰🇼",
-      "parallel": 39570,
-      "official": 1658
+      "sell": 41042
     },
     {
       "code": "QAR",
       "ar": "الريال القطري",
       "en": "Qatari Riyal",
       "flag": "🇶🇦",
-      "parallel": 3337,
-      "official": 140
+      "sell": 3462
     },
     {
       "code": "GBP",
       "ar": "الجنيه الإسترليني",
       "en": "British Pound",
       "flag": "🇬🇧",
-      "parallel": 9066,
-      "official": 380
+      "sell": 9403
     },
     {
       "code": "TRY",
       "ar": "الليرة التركية",
       "en": "Turkish Lira",
       "flag": "🇹🇷",
-      "parallel": 289,
-      "official": 12
+      "sell": 300
     },
     {
       "code": "ETB",
       "ar": "البير الإثيوبي",
       "en": "Ethiopian Birr",
       "flag": "🇪🇹",
-      "parallel": 78,
-      "official": 3
+      "sell": 81
     }
   ],
-  "bestSource": "okx",
-  "usdt": {
-    "sell": 12000,
-    "source": "okx"
-  },
-  "usd": {
-    "sell": 12000
-  }
+  "_warnings": []
 }
