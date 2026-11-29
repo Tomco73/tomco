@@ -1,26 +1,32 @@
-name: Update Rates
+name: Update rates
+
 on:
   schedule:
     - cron: '*/30 * * * *'
   workflow_dispatch:
+
 permissions:
   contents: write
+
 jobs:
   update-rates:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
+      - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Build rates.json
+
+      - name: Update rates
         run: node update-rates.mjs
+
       - name: Commit rates.json
         run: |
-          git config user.name "Tomco73"
-          git config user.email "mohaltoam@gmail.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add rates.json
-          git diff --cached --quiet || git commit -m "Update rates"
+          git diff --cached --quiet || git commit -m "chore: update rates"
           git push
