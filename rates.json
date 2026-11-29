@@ -1,63 +1,32 @@
 {
-  "updatedAt": "2026-11-25T07:27:33.986Z",
-  "updatedAtLocal": "٢٥‏/١١‏/٢٠٢٦، ٩:٢٧:٣٣ ص",
+  "updatedAt": "2026-11-29T11:18:59.113Z",
+  "updatedAtLocal": "٢٩‏/١١‏/٢٠٢٦، ١:١٨:٥٩ م",
   "bestUSDT": {
     "name": "Binance P2P",
-    "price": 12278.99
+    "price": 12114.98
   },
+  "bestPrice": 12114.98,
+  "usdt_sdg": 12114.98,
+  "bestGold": 3641.85,
+  "gold_per_gram_sdg": 1418520.1,
   "allSources": [
     {
       "name": "Binance P2P",
-      "price": 12278.99
+      "price": 12114.98
     },
     {
-      "name": "Binance P2P",
-      "price": 12222.06
+      "name": "Gold-API",
+      "price": 3650
     },
     {
-      "name": "Binance P2P",
-      "price": 12201
+      "name": "PAX Gold (CoinGecko)",
+      "price": 3641.85
     },
     {
-      "name": "Binance P2P",
-      "price": 12200.6
-    },
-    {
-      "name": "Binance P2P",
-      "price": 12200.15
-    },
-    {
-      "name": "Binance P2P",
-      "price": 12161.01
-    },
-    {
-      "name": "Binance P2P",
-      "price": 12050.05
-    },
-    {
-      "name": "Binance P2P",
-      "price": 12050
-    },
-    {
-      "name": "Binance P2P",
-      "price": 12050
-    },
-    {
-      "name": "Binance P2P",
-      "price": 12050
-    },
-    {
-      "name": "Binance P2P",
-      "price": 12000
-    },
-    {
-      "name": "Binance P2P",
-      "price": 11850
-    },
-    {
-      "name": "Binance P2P",
-      "price": 11800
+      "name": "Tether Gold (CoinGecko)",
+      "price": 3640.67
     }
   ],
-  "sourcesChecked": 13
+  "sourcesChecked": 4,
+  "note": "Blocked sources (Rate Sudan/Mtgr/OKX/KuCoin/GoldPrice) removed - they block GitHub servers"
 }

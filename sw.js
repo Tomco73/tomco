@@ -1,5 +1,9 @@
 /* TOMCO Service Worker - v7 (auto-update) */
+<<<<<<< HEAD
 const CACHE = 'tomco-v21';
+=======
+const CACHE = 'tomco-v19';
+>>>>>>> eb4d27a9b8837835c4a16a91939acf96d8bb3b04
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 /* 1) التثبيت: لو ملف واحد فشل (مثلاً أيقونة)، باقي الملفات تتخزن عادي
