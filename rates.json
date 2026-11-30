@@ -1,33 +1,33 @@
 {
-  "version": "V73",
-  "updated": "2026-11-30T16:17:37.439Z",
-  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٦:١٧:٣٩ م",
+  "version": "V76",
+  "updated": "2026-11-30T16:52:16.263Z",
+  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٦:٥٢:١٨ م",
   "usdt": {
-    "sell": 46873,
-    "buy": 1000,
-    "source": "Empulse.ai USDT P2P",
+    "sell": 12550,
+    "buy": 12425,
+    "source": "Sudan Alaan Plus",
     "fallback": false
   },
   "bestUSDT": {
-    "sell": 46873,
-    "buy": 1000,
-    "name": "Empulse.ai USDT P2P"
+    "sell": 12550,
+    "buy": 12425,
+    "name": "Sudan Alaan Plus"
   },
   "best_usdt": {
-    "sell": 46873,
-    "buy": 1000,
-    "name": "Empulse.ai USDT P2P"
+    "sell": 12550,
+    "buy": 12425,
+    "name": "Sudan Alaan Plus"
   },
   "usd_parallel": {
-    "sell": 38675,
-    "buy": 1090,
-    "source": "Rate Sudan",
+    "sell": 12550,
+    "buy": 12425,
+    "source": "Sudan Alaan Plus",
     "fallback": false
   },
   "bestUSD": {
-    "sell": 38675,
-    "buy": 1090,
-    "name": "Rate Sudan"
+    "sell": 12550,
+    "buy": 12425,
+    "name": "Sudan Alaan Plus"
   },
   "official": {
     "buy": null,
@@ -43,7 +43,7 @@
       "buy": 12050,
       "sell": 12172,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 2,
@@ -52,7 +52,7 @@
       "buy": 11880,
       "sell": 12000,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 3,
@@ -61,111 +61,85 @@
       "buy": 12190,
       "sell": 12190,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
-    },
-    {
-      "id": 4,
-      "name": "Empulse.ai USDT P2P",
-      "type": "USDT",
-      "buy": 1000,
-      "sell": 46873,
-      "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 5,
       "name": "Rate Sudan - USDT",
       "type": "USDT",
-      "buy": 1090,
-      "sell": 38675,
+      "buy": 12190,
+      "sell": 12190,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 7,
       "name": "ETCurrency - USDT",
       "type": "USDT",
-      "buy": 1000,
-      "sell": 26301,
+      "buy": 5252.5,
+      "sell": 5252.5,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 20,
       "name": "Rate Sudan",
-      "type": "USD parallel",
-      "buy": 1090,
-      "sell": 38675,
+      "type": "USDT",
+      "buy": 12190,
+      "sell": 12190,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 22,
       "name": "ETCurrency",
-      "type": "USD parallel",
-      "buy": 1000,
-      "sell": 26301,
+      "type": "USDT",
+      "buy": 5252.5,
+      "sell": 5252.5,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
-    },
-    {
-      "id": 26,
-      "name": "Khaligyoun",
-      "type": "USD parallel",
-      "buy": 2026,
-      "sell": 10250.76,
-      "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
-    },
-    {
-      "id": 27,
-      "name": "Khartoum Sport",
-      "type": "USD parallel",
-      "buy": 2025,
-      "sell": 8230,
-      "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 28,
       "name": "Sudan Alaan Plus",
-      "type": "USD parallel",
+      "type": "USDT",
       "buy": 12425,
       "sell": 12550,
       "live": true,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     },
     {
       "id": 42,
       "name": "Rate Sudan (تاريخي)",
-      "type": "USD parallel",
+      "type": "USDT",
       "buy": 12190,
       "sell": 12190,
       "live": false,
-      "updated": "2026-11-30T16:17:37.439Z"
+      "updated": "2026-11-30T16:52:16.263Z"
     }
   ],
-  "sources_count": 12,
-  "usdt_sources": 6,
-  "usd_sources": 6,
+  "sources_count": 9,
+  "usdt_sources": 9,
+  "usd_sources": 9,
   "sources": [
-    "Binance P2P - OpenRate (حي)",
-    "OKX P2P - OpenRate (حي)",
-    "KuCoin P2P - OpenRate (حي)",
-    "Empulse.ai USDT P2P (حي)",
-    "Rate Sudan (حي)",
-    "Mtgr-SD (حي)",
-    "ETCurrency (حي)",
-    "Sudan Akhbar (حي)",
-    "Alahdath (حي)",
-    "Alroya (حي)",
-    "Khaligyoun (حي)",
-    "Khartoum Sport (حي)",
-    "Sudan Alaan Plus (حي)",
-    "Marsad (حي)",
-    "Binance P2P (تاريخي)",
-    "OKX P2P (تاريخي)",
-    "Rate Sudan (تاريخي)",
-    "Mtgr-SD (تاريخي)"
-  ]
+    "Binance P2P - OpenRate (حي - USDT)",
+    "OKX P2P - OpenRate (حي - USDT)",
+    "KuCoin P2P - OpenRate (حي - USDT)",
+    "Empulse.ai USDT P2P (حي - USDT)",
+    "Rate Sudan (حي - USDT)",
+    "Mtgr-SD (حي - USDT)",
+    "ETCurrency (حي - USDT)",
+    "Sudan Akhbar (حي - USDT)",
+    "Alahdath (حي - USDT)",
+    "Alroya (حي - USDT)",
+    "Khaligyoun (حي - USDT)",
+    "Khartoum Sport (حي - USDT)",
+    "Sudan Alaan Plus (حي - USDT)",
+    "Marsad (حي - USDT)",
+    "Binance P2P (تاريخي - USDT)",
+    "OKX P2P (تاريخي - USDT)",
+    "Rate Sudan (تاريخي - USDT)",
+    "Mtgr-SD (تاريخي - USDT)"
+  ],
+  "rule": "V75: ALL SOURCES = USDT, HIGHEST SELL WINS"
 }
