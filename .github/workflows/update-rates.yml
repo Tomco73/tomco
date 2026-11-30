@@ -1,4 +1,4 @@
-name: Update Rates V75
+name: Update Rates V76
 on:
   schedule:
     - cron: '*/1 * * * *'
@@ -20,5 +20,5 @@ jobs:
           git config user.name "tomco-bot"
           git config user.email "tomco1tr@gmail.com"
           git add rates.json
-          git diff --cached --quiet || git commit -m "rates V75 $(date -u +%Y-%m-%d_%H:%M)"
+          git diff --cached --quiet || git commit -m "rates V76 $(date -u +%Y-%m-%d_%H:%M)"
           git push
