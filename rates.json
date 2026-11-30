@@ -1,145 +1,52 @@
 {
-  "version": "V76",
-  "updated": "2026-11-30T17:13:06.568Z",
-  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٧:١٣:٠٨ م",
+  "version": "V77",
+  "updated": "2026-11-30T17:22:41.416Z",
+  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٧:٢٢:٤٣ م",
   "usdt": {
-    "sell": 12550,
-    "buy": 12425,
-    "source": "Sudan Alaan Plus",
-    "fallback": false
+    "sell": 12191,
+    "buy": 12191,
+    "source": "Binance P2P",
+    "fallback": false,
+    "offers": [
+      {
+        "name": "Binance P2P",
+        "sell": 12191,
+        "buy": 12191
+      }
+    ]
   },
   "bestUSDT": {
-    "sell": 12550,
-    "buy": 12425,
-    "name": "Sudan Alaan Plus"
+    "sell": 12191,
+    "buy": 12191,
+    "name": "Binance P2P"
   },
   "best_usdt": {
-    "sell": 12550,
-    "buy": 12425,
-    "name": "Sudan Alaan Plus"
+    "sell": 12191,
+    "buy": 12191,
+    "name": "Binance P2P"
   },
   "usd_parallel": {
-    "sell": 12550,
-    "buy": 12425,
-    "source": "Sudan Alaan Plus",
+    "sell": 12191,
+    "buy": 12191,
+    "source": "Binance P2P",
     "fallback": false
   },
   "bestUSD": {
-    "sell": 12550,
-    "buy": 12425,
-    "name": "Sudan Alaan Plus"
+    "sell": 12191,
+    "buy": 12191,
+    "name": "Binance P2P"
   },
   "official": {
     "buy": null,
     "sell": null
   },
   "gold": null,
-  "gold_24": null,
-  "offers": [
+  "sources_count": 1,
+  "all_sources": [
     {
-      "id": 1,
-      "name": "Binance P2P - OpenRate",
-      "type": "USDT",
-      "buy": 12050,
-      "sell": 12172,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 2,
-      "name": "OKX P2P - OpenRate",
-      "type": "USDT",
-      "buy": 11880,
-      "sell": 12000,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 3,
-      "name": "KuCoin P2P - OpenRate",
-      "type": "USDT",
-      "buy": 12190,
-      "sell": 12190,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 5,
-      "name": "Rate Sudan - USDT",
-      "type": "USDT",
-      "buy": 12190,
-      "sell": 12190,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 7,
-      "name": "ETCurrency - USDT",
-      "type": "USDT",
-      "buy": 5200,
-      "sell": 5200,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 20,
-      "name": "Rate Sudan",
-      "type": "USDT",
-      "buy": 12190,
-      "sell": 12190,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 22,
-      "name": "ETCurrency",
-      "type": "USDT",
-      "buy": 5200,
-      "sell": 5200,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 28,
-      "name": "Sudan Alaan Plus",
-      "type": "USDT",
-      "buy": 12425,
-      "sell": 12550,
-      "live": true,
-      "updated": "2026-11-30T17:13:06.568Z"
-    },
-    {
-      "id": 42,
-      "name": "Rate Sudan (تاريخي)",
-      "type": "USDT",
-      "buy": 12190,
-      "sell": 12190,
-      "live": false,
-      "updated": "2026-11-30T17:13:06.568Z"
+      "name": "Binance P2P",
+      "sell": 12191,
+      "buy": 12191
     }
-  ],
-  "sources_count": 9,
-  "usdt_sources": 9,
-  "usd_sources": 9,
-  "sources": [
-    "Binance P2P - OpenRate (حي - USDT)",
-    "OKX P2P - OpenRate (حي - USDT)",
-    "KuCoin P2P - OpenRate (حي - USDT)",
-    "Empulse.ai USDT P2P (حي - USDT)",
-    "Rate Sudan (حي - USDT)",
-    "Mtgr-SD (حي - USDT)",
-    "ETCurrency (حي - USDT)",
-    "Sudan Akhbar (حي - USDT)",
-    "Alahdath (حي - USDT)",
-    "Alroya (حي - USDT)",
-    "Khaligyoun (حي - USDT)",
-    "Khartoum Sport (حي - USDT)",
-    "Sudan Alaan Plus (حي - USDT)",
-    "Marsad (حي - USDT)",
-    "Binance P2P (تاريخي - USDT)",
-    "OKX P2P (تاريخي - USDT)",
-    "Rate Sudan (تاريخي - USDT)",
-    "Mtgr-SD (تاريخي - USDT)"
-  ],
-  "rule": "V75: ALL SOURCES = USDT, HIGHEST SELL WINS"
+  ]
 }
