@@ -1,11 +1,14 @@
 // ============================================================
-// update-rates.mjs - TOMCO - V73 FULL
+// update-rates.mjs - TOMCO - V75 FULL - ALL SOURCES = USDT, HIGHEST SELL
 // USDT + USD Parallel + Gold + Official
 // LIVE-60s | Historical + Live Sources | Anti-Null Fallback
 // ============================================================
 // القاعدة:
-// - USDT: أعلى سعر بيع من السوق الموازي فقط (بدون الرسمي)
-// - USD موازي: أعلى سعر بيع من السوق الموازي فقط
+// *** قاعدة V75 الجديدة ***
+// - كل المصادر (حية + تاريخية) تشتغل على USDT فقط
+// - USDT المعروض = أعلى سعر بيع متاح من كل المصادر مجتمعة
+// - بدون الرسمي نهائياً
+// - USD الموازي = نفس أعلى سعر USDT (لأن كل المصادر موازية) - للتوافق مع التطبيق والذهب
 // - الرسمي: سعر البنك المركزي / بنك الخرطوم فقط
 // - الذهب: من أقل سعر شراء موازي (عيار 24 / جرام)
 // - لو كل مصادر USDT وقعت: نرجع لآخر سعر صحيح محفوظ، ما نعرض null أبداً
@@ -14,7 +17,7 @@
 import fs from 'node:fs';
 
 const TIMEOUT = 12000;
-const UA = 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120 Safari/537.36 TomcoBot/73';
+const UA = 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120 Safari/537.36 TomcoBot/75';
 
 const log = (...a) => console.log('[rates]', ...a);
 const nowISO = new Date().toISOString();
@@ -46,16 +49,63 @@ function num(v) {
   return Number.isFinite(n) ? n : null;
 }
 function inRange(v, lo, hi) { return v !== null && v >= lo && v <= hi; }
+// V75 RULE: السحب القديم كان بياخد أصغر وأكبر رقم في الصفحة كلها
+// (مثلا 1000 و 46873) ودي أرقام إعلانات وعدادات، ما سعر.
+// الجديد: لازم buy و sell يكونوا قريبين من بعض (فرق أقل من 5%)
+// ولازم يتكرروا قريب من كلمة USDT / دولار / بيع / شراء
 function extractBuySell(text, lo = 1000, hi = 50000) {
   if (!text) return null;
-  // نلتقط كل الأرقام الكبيرة وناخد أكبر رقمين منطقيين
-  const nums = [...text.matchAll(/(\d{1,3}(?:[,\s]\d{3})+|\d{4,5}(?:\.\d+)?)/g)]
-    .map(m => num(m[1])).filter(v => inRange(v, lo, hi));
-  if (!nums.length) return null;
-  // إزالة التكرار والترتيب
-  const uniq = [...new Set(nums)].sort((a,b) => a-b);
-  if (uniq.length === 1) return { buy: uniq[0], sell: uniq[0] };
-  return { buy: uniq[0], sell: uniq[uniq.length-1] };
+  // 1) دور على أنماط صريحة أولاً: بيع: 12,900 - شراء: 12,800
+  const patterns = [
+    /(بيع|sell|مبيع)[^0-9]{0,20}(\d{1,3}(?:[,\s]\d{3})+(?:\.\d+)?)/gi,
+    /(شراء|buy|مشترى)[^0-9]{0,20}(\d{1,3}(?:[,\s]\d{3})+(?:\.\d+)?)/gi,
+    /USDT[^0-9]{0,40}(\d{1,3}(?:[,\s]\d{3})+(?:\.\d+)?)/gi,
+    /(دولار|USD)[^0-9]{0,40}(\d{1,3}(?:[,\s]\d{3})+(?:\.\d+)?)/gi,
+  ];
+  // جرّب نمط "بيع X شراء Y" في نفس السطر
+  const pairRe = /(\d{1,3}(?:[,\s]\d{3})+)\D{0,30}(\d{1,3}(?:[,\s]\d{3})+)/g;
+  let best = null;
+  let m;
+  while ((m = pairRe.exec(text)) !== null) {
+    const a = num(m[1]), b = num(m[2]);
+    if (!inRange(a, lo, hi) || !inRange(b, lo, hi)) continue;
+    const loV = Math.min(a,b), hiV = Math.max(a,b);
+    const spread = (hiV - loV) / loV;
+    // الفرق بين البيع والشراء في السوق الموازي صغير جداً (أقل من 5%)
+    // لو الفرق أكبر من كده، دي أرقام ما ليها علاقة ببعض - ارفضها
+    if (spread > 0.05) continue;
+    // لازم يكون في سياق سعر قريب (200 حرف قبلها)
+    const ctx = text.slice(Math.max(0, m.index-200), m.index+50).toLowerCase();
+    if (!/(usdt|دولار|usd|بيع|شراء|sell|buy|جنيه|سعر|price|rate)/.test(ctx)) continue;
+    // خذ الزوج اللي فرقه أصغر (الأكثر منطقية)
+    if (!best || spread < best.spread) best = { buy: loV, sell: hiV, spread };
+  }
+  if (best) return { buy: best.buy, sell: best.sell };
+  // 2) لو ما لقينا زوج، دور على رقم واحد متكرر في سياق سعر
+  for (const re of patterns) {
+    const vals = [];
+    let mm;
+    while ((mm = re.exec(text)) !== null) {
+      const v = num(mm[2] || mm[1]);
+      if (inRange(v, lo, hi)) vals.push(v);
+    }
+    if (vals.length) {
+      // الوسيط - بيرفض القيم الشاذة زي 1000 و 46873
+      vals.sort((a,b)=>a-b);
+      const med = vals[Math.floor(vals.length/2)];
+      return { buy: med, sell: med };
+    }
+  }
+  return null;
+}
+
+// V75: فلتر أمان - أي عرض فرق بيعه وشراه أكتر من 5% يترفض
+function isSaneOffer(v) {
+  if (!v || !inRange(v.sell, 3000, 30000)) return false;
+  if (!inRange(v.buy, 3000, 30000)) return false;
+  const spread = Math.abs(v.sell - v.buy) / v.buy;
+  if (spread > 0.05) return false; // مثال المرفوض: بيع 46873 وشراء 1000 = فرق 4587%
+  return true;
 }
 
 // ---------- prev / fallback ----------
@@ -66,8 +116,10 @@ const prevById = new Map(prevOffers.map(o => [o.id, o]));
 const prevByName = new Map(prevOffers.map(o => [o.name, o]));
 
 // آخر سعر USDT صحيح محفوظ - الحل ضد null الدائم
-const lastGoodUSDT = num(prev.bestUSDT?.sell) || num(prev.usdt?.sell) || num(prev.best_usdt?.sell) || null;
-const lastGoodUSD  = num(prev.bestUSD?.sell) || num(prev.usd_parallel?.sell) || null;
+const _lgU = num(prev.bestUSDT?.sell)
+const lastGoodUSDT = (_lgU && _lgU >= 3000 && _lgU <= 30000) ? _lgU : null; // V75: لو القيمة القديمة نفسها كانت خربانة (46873) ارفضها || num(prev.usdt?.sell) || num(prev.best_usdt?.sell) || null;
+const _lgD = num(prev.bestUSD?.sell)
+const lastGoodUSD  = (_lgD && _lgD >= 3000 && _lgD <= 30000) ? _lgD : null; || num(prev.usd_parallel?.sell) || null;
 const lastGoodGold = num(prev.gold?.price_per_gram_24) || num(prev.gold_24?.sell) || null;
 
 // fb: fallback - لو المصدر الحي فشل، رجع آخر قيمة محفوظة لنفس المصدر
@@ -164,7 +216,7 @@ async function main() {
 
   const pick = (live, id, name) => live || fb(id, name) || null;
   const mk = (id, name, type, v, isHistorical=false) => {
-    if (!v || !inRange(v.sell, 1000, 50000)) return null;
+    if (!v || !isSaneOffer(v)) { if (v) log('REJECTED insane offer', name, v); return null; }
     return { id, name, type, buy: v.buy || v.sell, sell: v.sell, live: !isHistorical, updated: nowISO };
   };
 
@@ -183,24 +235,24 @@ async function main() {
   offers.push(mk(7,  'ETCurrency - USDT', 'USDT', pick(etCurr, 22, 'ETCurrency')));
 
   // ===== USD موازي - أعلى سعر بيع =====
-  offers.push(mk(20, 'Rate Sudan', 'USD parallel', pick(rateSudan, 20, 'Rate Sudan')));
-  offers.push(mk(21, 'Mtgr-SD', 'USD parallel', pick(mtgr, 21, 'Mtgr-SD')));
-  offers.push(mk(22, 'ETCurrency', 'USD parallel', pick(etCurr, 22, 'ETCurrency')));
-  offers.push(mk(23, 'Sudan Akhbar', 'USD parallel', pick(sudanAkhbar, 23, 'Sudan Akhbar')));
-  offers.push(mk(24, 'Alahdath', 'USD parallel', pick(alahdath, 24, 'Alahdath')));
-  offers.push(mk(25, 'Alroya', 'USD parallel', pick(alroya, 25, 'Alroya')));
-  offers.push(mk(26, 'Khaligyoun', 'USD parallel', pick(khaligyoun, 26, 'Khaligyoun')));
-  offers.push(mk(27, 'Khartoum Sport', 'USD parallel', pick(khSport, 27, 'Khartoum Sport')));
-  offers.push(mk(28, 'Sudan Alaan Plus', 'USD parallel', pick(alaanPlus, 28, 'Sudan Alaan Plus')));
-  offers.push(mk(29, 'Marsad', 'USD parallel', pick(marsad, 29, 'Marsad')));
+  offers.push(mk(20, 'Rate Sudan', 'USDT', pick(rateSudan, 20, 'Rate Sudan')));
+  offers.push(mk(21, 'Mtgr-SD', 'USDT', pick(mtgr, 21, 'Mtgr-SD')));
+  offers.push(mk(22, 'ETCurrency', 'USDT', pick(etCurr, 22, 'ETCurrency')));
+  offers.push(mk(23, 'Sudan Akhbar', 'USDT', pick(sudanAkhbar, 23, 'Sudan Akhbar')));
+  offers.push(mk(24, 'Alahdath', 'USDT', pick(alahdath, 24, 'Alahdath')));
+  offers.push(mk(25, 'Alroya', 'USDT', pick(alroya, 25, 'Alroya')));
+  offers.push(mk(26, 'Khaligyoun', 'USDT', pick(khaligyoun, 26, 'Khaligyoun')));
+  offers.push(mk(27, 'Khartoum Sport', 'USDT', pick(khSport, 27, 'Khartoum Sport')));
+  offers.push(mk(28, 'Sudan Alaan Plus', 'USDT', pick(alaanPlus, 28, 'Sudan Alaan Plus')));
+  offers.push(mk(29, 'Marsad', 'USDT', pick(marsad, 29, 'Marsad')));
 
   // ===== مصادر تاريخية - تستعمل كـ fallback فقط، ما بتغلب على الحي =====
   // لو كل المصادر الحية وقعت، دي بتحفظ آخر سعر صحيح
   const hist = [
     { id: 40, name: 'Binance P2P (تاريخي)', type: 'USDT' },
     { id: 41, name: 'OKX P2P (تاريخي)', type: 'USDT' },
-    { id: 42, name: 'Rate Sudan (تاريخي)', type: 'USD parallel' },
-    { id: 43, name: 'Mtgr-SD (تاريخي)', type: 'USD parallel' },
+    { id: 42, name: 'Rate Sudan (تاريخي)', type: 'USDT' },
+    { id: 43, name: 'Mtgr-SD (تاريخي)', type: 'USDT' },
   ];
   for (const h of hist) {
     const v = fb(h.id, h.name) || fb(h.id, h.name.replace(' (تاريخي)',''));
@@ -219,10 +271,11 @@ async function main() {
   };
 
   const usdtOffers = valid.filter(o => o.type.includes('USDT'));
-  const usdOffers  = valid.filter(o => o.type.includes('USD parallel'));
+  const usdOffers  = usdtOffers; // V75: كل المصادر USDT
 
   let bestUSDT = pickHighestSell(usdtOffers);
-  let bestUSD  = pickHighestSell(usdOffers);
+  // V75: كل المصادر USDT، فالدولار الموازي = نفس أعلى USDT
+  let bestUSD  = bestUSDT;
 
   // --- حماية Anti-Null: لو USDT فشل، ارجع لآخر سعر صحيح ---
   let usdtFallbackUsed = false;
@@ -255,7 +308,7 @@ async function main() {
   } catch(e) { log('gold fail', e.message); }
 
   const out = {
-    version: 'V73',
+    version: 'V75',
     updated: nowISO,
     updated_ar: new Date().toLocaleString('ar-SD', { timeZone: 'Africa/Khartoum' }),
     usdt: bestUSDT ? { sell: bestUSDT.sell, buy: bestUSDT.buy, source: bestUSDT.name, fallback: usdtFallbackUsed } : null,
@@ -272,12 +325,13 @@ async function main() {
     usd_sources: usdOffers.length,
     // كل المصادر: حية + تاريخية
     sources: [
-      'Binance P2P - OpenRate (حي)', 'OKX P2P - OpenRate (حي)', 'KuCoin P2P - OpenRate (حي)',
-      'Empulse.ai USDT P2P (حي)', 'Rate Sudan (حي)', 'Mtgr-SD (حي)', 'ETCurrency (حي)',
-      'Sudan Akhbar (حي)', 'Alahdath (حي)', 'Alroya (حي)', 'Khaligyoun (حي)',
-      'Khartoum Sport (حي)', 'Sudan Alaan Plus (حي)', 'Marsad (حي)',
-      'Binance P2P (تاريخي)', 'OKX P2P (تاريخي)', 'Rate Sudan (تاريخي)', 'Mtgr-SD (تاريخي)'
+      'Binance P2P - OpenRate (حي - USDT)', 'OKX P2P - OpenRate (حي - USDT)', 'KuCoin P2P - OpenRate (حي - USDT)',
+      'Empulse.ai USDT P2P (حي - USDT)', 'Rate Sudan (حي - USDT)', 'Mtgr-SD (حي - USDT)', 'ETCurrency (حي - USDT)',
+      'Sudan Akhbar (حي - USDT)', 'Alahdath (حي - USDT)', 'Alroya (حي - USDT)', 'Khaligyoun (حي - USDT)',
+      'Khartoum Sport (حي - USDT)', 'Sudan Alaan Plus (حي - USDT)', 'Marsad (حي - USDT)',
+      'Binance P2P (تاريخي - USDT)', 'OKX P2P (تاريخي - USDT)', 'Rate Sudan (تاريخي - USDT)', 'Mtgr-SD (تاريخي - USDT)'
     ],
+    rule: 'V75: ALL SOURCES = USDT, HIGHEST SELL WINS',
   };
 
   fs.writeFileSync('rates.json', JSON.stringify(out, null, 2));
