@@ -198,32 +198,35 @@ body[data-theme="light"] .reel span{color:#111}
 var BBAN_BANKS=[
 {code:'040',name:'بنك الخرطوم',app:'بنكك',icon:'🏦',mode:'gen',prefix:'040',suffix:'0001',accLen:7},
 {code:'24',name:'بنك أم درمان الوطني',app:'أوكاش',icon:'🏦',mode:'gen',prefix:'24',suffix:'00001',accLen:7},
-{code:'02',name:'بنك فيصل الإسلامي',app:'فوري',icon:'✈️',mode:'gen',prefix:'02',suffix:'0001',accLen:8},
-{code:'150000',name:'بنك النيل الأزرق المشرق',app:'مشرق',icon:'💧',mode:'gen',prefix:'150000',suffix:'',accLen:8},
-{code:'070',name:'محفظة كاشي',app:'ماي كاشي',icon:'💳',mode:'gen',prefix:'070',suffix:'98',accLen:9},
-{code:'180',name:'بنك السلام السوداني',app:'',icon:'🕌',mode:'copy'},
-{code:'110',name:'البنك السوداني الفرنسي',app:'',icon:'🐪',mode:'copy'},
-{code:'170',name:'بنك المال المتحد',app:'',icon:'🏛️',mode:'copy'},
-{code:'03',name:'البنك الزراعي السوداني',app:'الزراعي موبايل',icon:'🌾',mode:'copy'},
-{code:'222',name:'بنك المزارع التجاري',app:'مصرفك',icon:'🌿',mode:'copy'},
-{code:'130',name:'بنك التنمية الصناعية',app:'',icon:'🏛️',mode:'copy'},
-{code:'210',name:'البنك العقاري التجاري',app:'',icon:'🏛️',mode:'copy'},
-{code:'140',name:'البنك الإسلامي السوداني',app:'أمن بلس',icon:'🕌',mode:'copy'},
-{code:'090',name:'بنك الثروة الحيوانية',app:'',icon:'🏛️',mode:'copy'},
-{code:'NILE',name:'بنك النيل (ساهل)',app:'ساهل',icon:'🌊',mode:'copy'},
-{code:'160',name:'بنك الادخار والتنمية الاجتماعية',app:'',icon:'🏛️',mode:'copy'}
+{code:'02',name:'بنك فيصل الإسلامي',app:'فوري',icon:'🏦',mode:'gen',prefix:'02',suffix:'0001',accLen:8},
+{code:'150000',name:'بنك النيل الأزرق المشرق',app:'مشرق',icon:'🏦',mode:'gen',prefix:'',suffix:'150000',accLen:8,accFirst:true},
+{code:'070',name:'محفظة كاشي',app:'ماي كاشي',icon:'🏦',mode:'gen',prefix:'070',suffix:'98',accLen:9},
+{code:'180',name:'بنك السلام السوداني',app:'',icon:'🏦',mode:'gen',prefix:'00001',suffix:'180',accLen:6},
+{code:'110',name:'البنك السوداني الفرنسي',app:'',icon:'🏦',mode:'gen',prefix:'00001',suffix:'110',accLen:6},
+{code:'170',name:'بنك المال المتحد',app:'',icon:'🏦',mode:'gen',prefix:'00001',suffix:'170',accLen:6},
+{code:'03',name:'البنك الزراعي السوداني',app:'الزراعي موبايل',icon:'🏦',mode:'gen',prefix:'01001',suffix:'03',accLen:7},
+{code:'222',name:'بنك المزارع التجاري',app:'مصرفك',icon:'🏦',mode:'gen',prefix:'00001',suffix:'222',accLen:6},
+{code:'130',name:'بنك التنمية الصناعية',app:'',icon:'🏦',mode:'gen',prefix:'00001',suffix:'130',accLen:6},
+{code:'070B',name:'بنك البركة السوداني',app:'alBaraka',icon:'🏦',mode:'gen',prefix:'00001',suffix:'070',accLen:6},
+{code:'210',name:'البنك العقاري التجاري',app:'',icon:'🏦',mode:'gen',prefix:'00001',suffix:'210',accLen:6},
+{code:'140',name:'البنك الإسلامي السوداني',app:'أمن بلس',icon:'🏦',mode:'gen',prefix:'00001',suffix:'14000',accLen:4},
+{code:'090',name:'بنك الثروة الحيوانية',app:'',icon:'🏦',mode:'gen',prefix:'00001',suffix:'090',accLen:6},
+{code:'NILE',name:'بنك النيل (ساهل)',app:'ساهل',icon:'🏦',mode:'copy'},
+{code:'160',name:'بنك الادخار والتنمية الاجتماعية',app:'',icon:'🏦',mode:'copy'}
 ];
 var bbanBank=BBAN_BANKS[0];
-function bbanExample(b){ if(b.mode==='copy') return 'من تطبيق البنك'; if(b.code==='070') return '070••••••98'; return b.prefix+'••••••'+(b.suffix||''); }
+function bbanExample(b){ if(b.mode==='copy') return 'من تطبيق البنك'; if(b.code==='070') return '070••••••98'; if(b.accFirst) return '••••••••'+b.suffix; return (b.prefix||'')+'••••••'+(b.suffix||''); }
+function bbanPatternText(b){ if(b.mode==='copy') return ''; if(b.code==='070') return '070 + رقم حسابك + 98'; if(b.accFirst) return 'رقم حسابك ('+b.accLen+' أرقام) + '+b.suffix; return (b.prefix||'')+' + رقم حسابك ('+b.accLen+' أرقام) + '+(b.suffix||''); }
 function bbanFull(){
   if(bbanBank.mode==='copy') return '';
   var acc=(document.getElementById('bban-account')||{}).value||'';
   acc=acc.replace(/\D/g,'').slice(0,bbanBank.accLen||10);
   if(!acc) return '';
   if(bbanBank.code==='070'){ return '070'+acc.padStart(9,'0')+'98'; }
-  return bbanBank.prefix + acc + (bbanBank.suffix||'');
+  if(bbanBank.accFirst){ return acc.padStart(bbanBank.accLen,'0') + (bbanBank.suffix||''); }
+  return (bbanBank.prefix||'') + acc + (bbanBank.suffix||'');
 }
-function bbanGrouped(full){ var p=bbanBank.prefix||''; var s=bbanBank.suffix||''; var mid=full.slice(p.length, full.length-s.length); return s? p+' '+mid+' '+s : p+' '+mid; }
+function bbanGrouped(full){ var p=bbanBank.prefix||''; var s=bbanBank.suffix||''; if(bbanBank.code==='070') return '070 '+full.slice(3,-2)+' 98'; if(bbanBank.accFirst) return full.slice(0,full.length-s.length)+' '+s; return s? p+' '+full.slice(p.length, full.length-s.length)+' '+s : p+' '+full.slice(p.length); }
 function updateBban(){
   var full=bbanFull();
   // أولاً: حدّث اسم البنك + التطبيق + البطاقة + تلميح طول الحساب — قبل أي return
@@ -240,9 +243,9 @@ function updateBban(){
   if(!el) return;
   var m=document.getElementById('bban-msg');
   if(bbanBank.mode==='copy'){ el.textContent='••••••••••••••'; if(m) m.textContent='انسخ رقم BBAN من داخل تطبيق '+bbanBank.name+' — ما عندو صيغة يدوية'; return; }
-  if(!full){ el.textContent=bbanExample(bbanBank); if(m) m.textContent=''; return; }
+  if(!full){ el.textContent=bbanExample(bbanBank); if(m) m.textContent='صيغة '+bbanBank.name+': '+bbanPatternText(bbanBank); return; }
   el.textContent=bbanGrouped(full);
-  if(m) m.textContent='';
+  if(m) m.textContent='تم التوليد بصيغة '+bbanBank.name+': '+bbanPatternText(bbanBank);
 }
 function openBankPicker(){ var s=document.getElementById('bank-picker'); if(!s) return; renderBankList(); s.style.display='block'; }
 function closeBankPicker(){ var s=document.getElementById('bank-picker'); if(s) s.style.display='none'; }
@@ -260,7 +263,7 @@ function renderBankList(){
 function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById('bban-account'); if(inp) inp.value=''; updateBban(); closeBankPicker(); }
 </script><!-- STEP 4 FINAL — اختيار البنك: بحث + قائمة البنوك السودانية من الصور -->
 <!-- STEP 4 FIX — قائمة البنوك صفحة كاملة زي الفيديو: عنوان + بحث + قائمة -->
-<div id="bank-picker" style="display:none;position:fixed;inset:0;z-index:10000;background:#0A1628;overflow-y:auto;padding:16px 14px 28px"><div style="max-width:560px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="color:#fff;margin:6px 0 2px">اختر البنك (16 بنك EBS)</h2><button onclick="closeBankPicker()" style="background:transparent;border:none;color:#fff;font-size:22px">→</button></div><input id="bank-search" placeholder="ابحث باسم البنك أو التطبيق 🔍" oninput="renderBankList()" style="width:100%;box-sizing:border-box;background:#1E1E1E;color:#fff;border:1px solid #2E4A3A;border-radius:16px;padding:14px;font-size:16px;text-align:right;outline:none;margin-top:12px" /><div id="bank-list" style="margin-top:14px"></div></div></div>
+<div id="bank-picker" style="display:none;position:fixed;inset:0;z-index:10000;background:#0A1628;overflow-y:auto;padding:16px 14px 28px"><div style="max-width:560px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="color:#fff;margin:6px 0 2px">اختر البنك (17 بنك) 🏦</h2><button onclick="closeBankPicker()" style="background:transparent;border:none;color:#fff;font-size:22px">→</button></div><input id="bank-search" placeholder="ابحث باسم البنك أو التطبيق 🔍" oninput="renderBankList()" style="width:100%;box-sizing:border-box;background:#1E1E1E;color:#fff;border:1px solid #2E4A3A;border-radius:16px;padding:14px;font-size:16px;text-align:right;outline:none;margin-top:12px" /><div id="bank-list" style="margin-top:14px"></div></div></div>
 <button class="btn btn-gold" style="margin-top:18px;font-size:17px;padding:16px" onclick="closeBban()"><span data-ar="✕ إغلاق والعودة للتطبيق الرئيسي" data-en="✕ Close and return to the main app">✕ إغلاق والعودة للتطبيق الرئيسي</span></button></div></div>
 <div class="portals">
 <div class="portal active" id="p-cars" onclick="setPortal('cars')"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16.5v-3.2l1.9-5.2A2 2 0 0 1 6.8 6.6h10.4a2 2 0 0 1 1.9 1.5l1.9 5.2v3.2"/><path d="M3 16.5h18"/><circle cx="7.5" cy="16.5" r="1.7"/><circle cx="16.5" cy="16.5" r="1.7"/><path d="M5 20v-3.5M19 20v-3.5"/></svg></b><strong data-ar="السيارات" data-en="Cars">السيارات</strong><small data-ar="جديدة ومستعملة" data-en="New & Used">جديدة ومستعملة</small></div>
