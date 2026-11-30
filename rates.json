@@ -1,39 +1,39 @@
 {
   "version": "V77",
-  "updated": "2026-11-30T17:22:41.416Z",
-  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٧:٢٢:٤٣ م",
+  "updated": "2026-11-30T17:24:29.423Z",
+  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٧:٢٤:٣١ م",
   "usdt": {
-    "sell": 12191,
-    "buy": 12191,
+    "sell": 12192,
+    "buy": 12192,
     "source": "Binance P2P",
     "fallback": false,
     "offers": [
       {
         "name": "Binance P2P",
-        "sell": 12191,
-        "buy": 12191
+        "sell": 12192,
+        "buy": 12192
       }
     ]
   },
   "bestUSDT": {
-    "sell": 12191,
-    "buy": 12191,
+    "sell": 12192,
+    "buy": 12192,
     "name": "Binance P2P"
   },
   "best_usdt": {
-    "sell": 12191,
-    "buy": 12191,
+    "sell": 12192,
+    "buy": 12192,
     "name": "Binance P2P"
   },
   "usd_parallel": {
-    "sell": 12191,
-    "buy": 12191,
+    "sell": 12192,
+    "buy": 12192,
     "source": "Binance P2P",
     "fallback": false
   },
   "bestUSD": {
-    "sell": 12191,
-    "buy": 12191,
+    "sell": 12192,
+    "buy": 12192,
     "name": "Binance P2P"
   },
   "official": {
@@ -45,8 +45,8 @@
   "all_sources": [
     {
       "name": "Binance P2P",
-      "sell": 12191,
-      "buy": 12191
+      "sell": 12192,
+      "buy": 12192
     }
   ]
 }
