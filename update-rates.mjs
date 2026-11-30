@@ -1,4 +1,4 @@
-// TOMCO update-rates.mjs — V72 LIVE-60s
+// TOMCO update-rates.mjs — v52 LIVE-60s
 // كل المصادر حية وتتحدث كل 60 ثانية
 // الموازي + USDT = أعلى سعر بيع
 // الرسمي = من البنوك السودانية الرسمية فقط = أعلى سعر رسمي
@@ -22,7 +22,7 @@ function pickHighestOfficial(offers){ const valid=offers.filter(o=>inRange(o.sel
 function calcGoldGramBuy(ozUSD, highestBuy){ if(!inRange(ozUSD,1000,10000)||!inRange(highestBuy)) throw new Error('calcGoldGramBuy: bad input'); return Math.round((ozUSD/31.1035)*highestBuy); }
 function buildRates(highestSell){ const cross={SAR:3.75,AED:3.673,EGP:47.5,EUR:1.16,KWD:0.307,QAR:3.64,GBP:1.34,TRY:42.0,ETB:155.0}; const meta={SAR:['الريال السعودي','Saudi Riyal','🇸🇦'],AED:['الدرهم الإماراتي','UAE Dirham','🇦🇪'],EGP:['الجنيه المصري','Egyptian Pound','🇪🇬'],EUR:['اليورو','Euro','🇪🇺'],KWD:['الدينار الكويتي','Kuwaiti Dinar','🇰🇼'],QAR:['الريال القطري','Qatari Riyal','🇶🇦'],GBP:['الجنيه الإسترليني','British Pound','🇬🇧'],TRY:['الليرة التركية','Turkish Lira','🇹🇷'],ETB:['البير الإثيوبي','Ethiopian Birr','🇪🇹']}; const rates=[{code:'USD',ar:'الدولار الأمريكي',en:'US Dollar',flag:'🇺🇸',sell:highestSell}]; for(const [code,per] of Object.entries(cross)) rates.push({code,ar:meta[code][0],en:meta[code][1],flag:meta[code][2],sell:Math.round(highestSell/per)}); return rates; }
 
-async function fetchText(url,timeoutMs=12000){ try{ const c=new AbortController(); const t=setTimeout(()=>c.abort(),timeoutMs); const r=await fetch(url,{headers:{'user-agent':'Mozilla/5.0 TOMCO V72','accept-language':'ar,en;q=0.9'},signal:c.signal}); clearTimeout(t); if(!r.ok) return ''; return await r.text(); }catch{ return ''; } }
+async function fetchText(url,timeoutMs=12000){ try{ const c=new AbortController(); const t=setTimeout(()=>c.abort(),timeoutMs); const r=await fetch(url,{headers:{'user-agent':'Mozilla/5.0 TOMCO v52','accept-language':'ar,en;q=0.9'},signal:c.signal}); clearTimeout(t); if(!r.ok) return ''; return await r.text(); }catch{ return ''; } }
 function nums(txt){ const out=[]; const re=/(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{4,}(?:\.\d+)?)/g; let m; while((m=re.exec(txt))!==null){ const v=parseFloat(m[1].replace(/,/g,'')); if(v>100&&v<100000) out.push(v); } return out; }
 // استخراج بيع + شراء من صفحة: أول رقم كبير = شراء، الثاني = بيع (نمط أغلب مواقع السودان) - مع فلترة نطاق الموازي
 function extractBuySell(html,lo=10000,hi=14000){ const f=nums(html).filter(v=>v>=lo&&v<=hi); if(f.length>=2) return {buy:f[0], sell:f[1]}; if(f.length===1) return {buy:Math.round(f[0]*0.99), sell:f[0]}; return {buy:null,sell:null}; }
@@ -112,7 +112,7 @@ async function fetchAll(prev={}){
   const rates = buildRates(best.sell);
   const officialRates = buildRates(bestOfficial.sell);
   const data={
-    updatedAt: nowISO(), date: dateSD(), time: timeHM(), updateIntervalSec: 60, version:'V72', source:'TOMCO V72 LIVE-60s - parallel highest sell, official banks only highest, gold highest buy only',
+    updatedAt: nowISO(), date: dateSD(), time: timeHM(), updateIntervalSec: 60, source:'TOMCO v52 LIVE-60s - parallel highest sell, official banks only highest, gold highest buy only',
     sourceCount:{ total: offers.length + officialOffers.length + 1, sellSources: offers.length, officialSources: officialOffers.length, usdtSources: usdtOffers.length, usdSources: usdOffers.length, goldSources: 1, label:`${offers.length+officialOffers.length+1} مصدر متصل — ${offers.length} موازي + ${officialOffers.length} بنوك رسمية + 1 دهب` },
     usdt:{ name: bestUSDT.name, sell: bestUSDT.sell, buy: bestUSDT.buy, price: bestUSDT.sell, sourceCount: usdtOffers.length, sourceCountLabel:'3 مصادر USDT حي - أعلى بيع', time: timeHM(), date: dateSD() },
     usdParallelObj:{ name: bestUSD.name, sell: bestUSD.sell, buy: bestUSD.buy, price: bestUSD.sell, sourceCount: usdOffers.length, sourceCountLabel:'11 مصدر دولار موازي حي - أعلى بيع', time: timeHM(), date: dateSD() },
