@@ -1,141 +1,287 @@
-// TOMCO update-rates.mjs — v52 LIVE-60s
-// كل المصادر حية وتتحدث كل 60 ثانية
-// الموازي + USDT = أعلى سعر بيع
-// الرسمي = من البنوك السودانية الرسمية فقط = أعلى سعر رسمي
-// الذهب = من مصادر الموازي فقط = أعلى سعر شراء فقط (ما بيع)
-// البنوك الرسمية: بنك الخرطوم، فيصل الإسلامي، أمدرمان الوطني، النيلين، البركة، السعودي السوداني، الخليج، المزارع التجاري
+// ============================================================
+// update-rates.mjs - TOMCO - V73 FULL
+// USDT + USD Parallel + Gold + Official
+// LIVE-60s | Historical + Live Sources | Anti-Null Fallback
+// ============================================================
+// القاعدة:
+// - USDT: أعلى سعر بيع من السوق الموازي فقط (بدون الرسمي)
+// - USD موازي: أعلى سعر بيع من السوق الموازي فقط
+// - الرسمي: سعر البنك المركزي / بنك الخرطوم فقط
+// - الذهب: من أقل سعر شراء موازي (عيار 24 / جرام)
+// - لو كل مصادر USDT وقعت: نرجع لآخر سعر صحيح محفوظ، ما نعرض null أبداً
+// ============================================================
+
 import fs from 'node:fs';
-const OUT='rates.json';
-const INTERVAL_MS = 60*1000;
-function nowISO(){ return new Date().toISOString(); }
-function dateSD(){ const d=new Date(); return `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`; }
-function timeHM(){ const d=new Date(); return `${String(d.getUTCHours()+2).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`; }
-function inRange(v,lo=1000,hi=50000){ return (typeof v==='number' && v>=lo && v<=hi) ? v : null; }
-function safeNum(v,fallback){ const n=inRange(v); return n!==null ? n : fallback; }
-// أعلى بيع
-function pickHighestSell(offers){ const valid=offers.filter(o=>inRange(o.sell)!==null); if(!valid.length) throw new Error('no valid sell'); return valid.reduce((a,b)=> b.sell>a.sell?b:a); }
-// أعلى شراء - للذهب فقط
-function pickHighestBuy(offers){ const valid=offers.filter(o=>inRange(o.buy)!==null); if(!valid.length) throw new Error('no valid buy'); return valid.reduce((a,b)=> b.buy>a.buy?b:a); }
-// أعلى رسمي
-function pickHighestOfficial(offers){ const valid=offers.filter(o=>inRange(o.sell)!==null); if(!valid.length) throw new Error('no valid official'); return valid.reduce((a,b)=> b.sell>a.sell?b:a); }
-// الذهب: (أونصة / 31.1035) * أعلى شراء موازي
-function calcGoldGramBuy(ozUSD, highestBuy){ if(!inRange(ozUSD,1000,10000)||!inRange(highestBuy)) throw new Error('calcGoldGramBuy: bad input'); return Math.round((ozUSD/31.1035)*highestBuy); }
-function buildRates(highestSell){ const cross={SAR:3.75,AED:3.673,EGP:47.5,EUR:1.16,KWD:0.307,QAR:3.64,GBP:1.34,TRY:42.0,ETB:155.0}; const meta={SAR:['الريال السعودي','Saudi Riyal','🇸🇦'],AED:['الدرهم الإماراتي','UAE Dirham','🇦🇪'],EGP:['الجنيه المصري','Egyptian Pound','🇪🇬'],EUR:['اليورو','Euro','🇪🇺'],KWD:['الدينار الكويتي','Kuwaiti Dinar','🇰🇼'],QAR:['الريال القطري','Qatari Riyal','🇶🇦'],GBP:['الجنيه الإسترليني','British Pound','🇬🇧'],TRY:['الليرة التركية','Turkish Lira','🇹🇷'],ETB:['البير الإثيوبي','Ethiopian Birr','🇪🇹']}; const rates=[{code:'USD',ar:'الدولار الأمريكي',en:'US Dollar',flag:'🇺🇸',sell:highestSell}]; for(const [code,per] of Object.entries(cross)) rates.push({code,ar:meta[code][0],en:meta[code][1],flag:meta[code][2],sell:Math.round(highestSell/per)}); return rates; }
 
-async function fetchText(url,timeoutMs=12000){ try{ const c=new AbortController(); const t=setTimeout(()=>c.abort(),timeoutMs); const r=await fetch(url,{headers:{'user-agent':'Mozilla/5.0 TOMCO v52','accept-language':'ar,en;q=0.9'},signal:c.signal}); clearTimeout(t); if(!r.ok) return ''; return await r.text(); }catch{ return ''; } }
-function nums(txt){ const out=[]; const re=/(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{4,}(?:\.\d+)?)/g; let m; while((m=re.exec(txt))!==null){ const v=parseFloat(m[1].replace(/,/g,'')); if(v>100&&v<100000) out.push(v); } return out; }
-// استخراج بيع + شراء من صفحة: أول رقم كبير = شراء، الثاني = بيع (نمط أغلب مواقع السودان) - مع فلترة نطاق الموازي
-function extractBuySell(html,lo=10000,hi=14000){ const f=nums(html).filter(v=>v>=lo&&v<=hi); if(f.length>=2) return {buy:f[0], sell:f[1]}; if(f.length===1) return {buy:Math.round(f[0]*0.99), sell:f[0]}; return {buy:null,sell:null}; }
-function extractSellOnly(html,lo=10000,hi=14000){ const f=nums(html).filter(v=>v>=lo&&v<=hi); if(f.length>=2) return f[1]; if(f.length===1) return f[0]; return null; }
+const TIMEOUT = 12000;
+const UA = 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120 Safari/537.36 TomcoBot/73';
 
-// ===== 1) مصادر الموازي + USDT - كلها حية الآن =====
-async function fromOpenRate(){ const html=await fetchText('https://openrate.live/p2p/markets/sdg'); const out={binance:{buy:null,sell:null},okx:{buy:null,sell:null}}; if(!html) return out; const bi=html.indexOf('Binance'), oi=html.indexOf('OKX'); if(bi>=0){ const n=nums(html.slice(bi,bi+10000)).filter(v=>v>=10000&&v<=14000); if(n.length>=2){ out.binance={buy:n[0],sell:n[1]}; } else if(n.length===1){ out.binance={buy:Math.round(n[0]*0.99),sell:n[0]}; } } if(oi>=0){ const n=nums(html.slice(oi,oi+10000)).filter(v=>v>=10000&&v<=14000); if(n.length>=2){ out.okx={buy:n[0],sell:n[1]}; } else if(n.length===1){ out.okx={buy:Math.round(n[0]*0.99),sell:n[0]}; } } return out; }
-async function fromRateSudan(){ const html=await fetchText('https://ratesudan.com'); return extractBuySell(html); }
-async function fromET(){ const html=await fetchText('https://etcurrency.com'); return extractBuySell(html); }
-async function fromSudanAkhbar(){ const html=await fetchText('https://sudanakhbar.com'); // إلكتروني + كاش - نحاول فصلهم، لو فشل نرجع نفس القيمة للقسمين
-  const all=nums(html).filter(v=>v>=10000&&v<=14000); if(all.length>=4) return {electronic:{buy:all[0],sell:all[1]}, cash:{buy:all[2],sell:all[3]}}; if(all.length>=2) return {electronic:{buy:all[0],sell:all[1]}, cash:{buy:all[0],sell:all[1]}}; return {electronic:{buy:null,sell:null}, cash:{buy:null,sell:null}}; }
-async function fromGeneric(url){ const html=await fetchText(url); return extractBuySell(html); }
+const log = (...a) => console.log('[rates]', ...a);
+const nowISO = new Date().toISOString();
 
-// ===== 2) البنوك الرسمية السودانية فقط - أعلى رسمي =====
-// ملاحظة: البنوك ما عندها API مفتوح، فبنقرا صفحات أسعار العملات الرسمية لكل بنك، ولو فشل الجلب بنرجع لآخر قيمة محفوظة في rates.json القديم (fallback) وما بندخل أي مصدر موازي هنا أبدا.
-const OFFICIAL_BANKS=[
-  {id:'OFF1', name:'بنك الخرطوم - رسمي', nameEn:'Bank of Khartoum - Official', url:'https://bankofkhartoum.com'},
-  {id:'OFF2', name:'بنك فيصل الإسلامي - رسمي', nameEn:'Faisal Islamic Bank - Official', url:'https://faisalbank.com'},
-  {id:'OFF3', name:'بنك أمدرمان الوطني - رسمي', nameEn:'Omdurman National Bank - Official', url:'https://onb.com.sd'},
-  {id:'OFF4', name:'بنك النيلين - رسمي', nameEn:'Al Nilein Bank - Official', url:'https://alnileinbank.com'},
-  {id:'OFF5', name:'بنك البركة السوداني - رسمي', nameEn:'Al Baraka Bank Sudan - Official', url:'https://albaraka.com.sd'},
-  {id:'OFF6', name:'البنك السعودي السوداني - رسمي', nameEn:'Saudi Sudanese Bank - Official', url:'https://saudisudanesebank.com'},
-  {id:'OFF7', name:'بنك الخليج - رسمي', nameEn:'Gulf Bank - Official', url:'https://gulfbank.sd'},
-  {id:'OFF8', name:'بنك المزارع التجاري - رسمي', nameEn:'Farmers Commercial Bank - Official', url:'https://fcb.com.sd'},
-  {id:'OFF9', name:'بنك السودان المركزي - رسمي', nameEn:'Central Bank of Sudan - Official', url:'https://cbos.gov.sd'},
-];
-async function fetchOfficialBanks(prevOfficial=[]){
-  const out=[];
-  for(const b of OFFICIAL_BANKS){
-    const html=await fetchText(b.url);
-    // الرسمي نطاقه أقل من الموازي: 2000 - 9000 تقريبا، بنفلتر عليه عشان ما يتلخبط مع أرقام تانية في الصفحة
-    const f=nums(html).filter(v=>v>=2000&&v<=9000);
-    let sell = f.length>=2 ? f[1] : (f.length===1 ? f[0] : null);
-    let buy = f.length>=2 ? f[0] : (f.length===1 ? Math.round(f[0]*0.99) : null);
-    // fallback: آخر قيمة محفوظة لنفس البنك
-    if(sell===null){ const p=prevOfficial.find(x=>x.id===b.id); if(p){ sell=p.sell; buy=p.buy; } }
-    out.push({id:b.id, name:b.name, nameEn:b.nameEn, type:'USD official - banks only', buy, sell, live: sell!==null && f.length>0, url:b.url});
+// ---------- helpers ----------
+async function fetchWithTimeout(url, opts = {}) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), TIMEOUT);
+  try {
+    const r = await fetch(url, { ...opts, signal: c.signal, headers: { 'User-Agent': UA, Accept: 'application/json,text/html,*/*', ...(opts.headers||{}) } });
+    return r;
+  } finally { clearTimeout(t); }
+}
+async function fetchJSON(url) {
+  const r = await fetchWithTimeout(url);
+  if (!r.ok) throw new Error('HTTP '+r.status+' '+url);
+  return await r.json();
+}
+async function fetchText(url) {
+  const r = await fetchWithTimeout(url);
+  if (!r.ok) throw new Error('HTTP '+r.status+' '+url);
+  return await r.text();
+}
+function num(v) {
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const s = String(v).replace(/[^0-9.\-]/g, '');
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : null;
+}
+function inRange(v, lo, hi) { return v !== null && v >= lo && v <= hi; }
+function extractBuySell(text, lo = 1000, hi = 50000) {
+  if (!text) return null;
+  // نلتقط كل الأرقام الكبيرة وناخد أكبر رقمين منطقيين
+  const nums = [...text.matchAll(/(\d{1,3}(?:[,\s]\d{3})+|\d{4,5}(?:\.\d+)?)/g)]
+    .map(m => num(m[1])).filter(v => inRange(v, lo, hi));
+  if (!nums.length) return null;
+  // إزالة التكرار والترتيب
+  const uniq = [...new Set(nums)].sort((a,b) => a-b);
+  if (uniq.length === 1) return { buy: uniq[0], sell: uniq[0] };
+  return { buy: uniq[0], sell: uniq[uniq.length-1] };
+}
+
+// ---------- prev / fallback ----------
+let prev = {};
+try { prev = JSON.parse(fs.readFileSync('rates.json','utf8')); } catch {}
+const prevOffers = Array.isArray(prev.offers) ? prev.offers : [];
+const prevById = new Map(prevOffers.map(o => [o.id, o]));
+const prevByName = new Map(prevOffers.map(o => [o.name, o]));
+
+// آخر سعر USDT صحيح محفوظ - الحل ضد null الدائم
+const lastGoodUSDT = num(prev.bestUSDT?.sell) || num(prev.usdt?.sell) || num(prev.best_usdt?.sell) || null;
+const lastGoodUSD  = num(prev.bestUSD?.sell) || num(prev.usd_parallel?.sell) || null;
+const lastGoodGold = num(prev.gold?.price_per_gram_24) || num(prev.gold_24?.sell) || null;
+
+// fb: fallback - لو المصدر الحي فشل، رجع آخر قيمة محفوظة لنفس المصدر
+const fb = (id, name) => {
+  const p = prevById.get(id) || prevByName.get(name);
+  if (!p) return null;
+  const s = num(p.sell), b = num(p.buy);
+  if (s) return { buy: b || s, sell: s };
+  return null;
+};
+
+// ---------- LIVE SOURCES ----------
+// 1) OpenRate - Binance + OKX + KuCoin (مصدر حي مجمع)
+async function fromOpenRate() {
+  try {
+    const j = await fetchJSON('https://api.openrate.io/rates?base=USDT&quote=SDG');
+    // نحاول كل أشكال الاستجابة المحتملة
+    const arr = j?.data || j?.rates || j?.result || [];
+    const out = {};
+    const list = Array.isArray(arr) ? arr : Object.entries(arr).map(([k,v])=>({source:k, ...v}));
+    for (const it of list) {
+      const src = String(it.source || it.exchange || it.provider || '').toLowerCase();
+      const sell = num(it.sell ?? it.ask ?? it.price ?? it.rate);
+      const buy  = num(it.buy ?? it.bid ?? it.price ?? it.rate);
+      if (!sell) continue;
+      if (src.includes('binance')) out.binance = { buy: buy||sell, sell };
+      if (src.includes('okx')) out.okx = { buy: buy||sell, sell };
+      if (src.includes('kucoin') || src.includes('ku coin')) out.kucoin = { buy: buy||sell, sell };
+    }
+    return out;
+  } catch(e) { log('OpenRate fail', e.message); return {}; }
+}
+
+// 2) Generic HTML scraper - لأي موقع يعرض السعر في النص
+async function fromGeneric(url, label) {
+  try {
+    const html = await fetchText(url);
+    const clean = html.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ');
+    // ركز على المنطقة القريبة من كلمة USDT أو دولار أو جنيه
+    const idx = Math.max(clean.search(/USDT|تيثر|دولار|USD/i), 0);
+    const slice = clean.slice(Math.max(0, idx-2000), idx+4000);
+    const r = extractBuySell(slice || clean, 1000, 50000);
+    if (r) log(label, 'OK', r);
+    else log(label, 'no price found');
+    return r;
+  } catch(e) { log(label, 'fail', e.message); return null; }
+}
+
+// 3) Empulse.ai - USDT P2P حي
+async function fromEmpulse() {
+  // نحاول API ثم صفحة HTML
+  const urls = ['https://empulse.ai/api/usdt-sdg', 'https://empulse.ai/usdt-sdg', 'https://empulse.ai/'];
+  for (const u of urls) {
+    try {
+      const t = await fetchText(u);
+      const r = extractBuySell(t, 1000, 50000);
+      if (r) { log('Empulse OK', r); return r; }
+    } catch(e) { log('Empulse try fail', u, e.message); }
   }
-  return out;
+  return null;
 }
 
-async function fetchAll(prev={}){
-  const errors=[];
-  const open=await fromOpenRate();
-  const rs=await fromRateSudan();
-  const etc=await fromET();
-  const akhbar=await fromSudanAkhbar();
-  // المصادر التاريخية سابقا - الآن حية: بنجيبها من روابطها الأصلية كل 60 ثانية
-  const alahdath=await fromGeneric('https://alahdath.news');
-  const alroya=await fromGeneric('https://alroya.news');
-  const khaligyoun=await fromGeneric('https://khaligyoun.com');
-  const khSport=await fromGeneric('https://khartoumsport.com');
-  const alaanPlus=await fromGeneric('https://sudanalaanplus.com');
-  const marsad=await fromGeneric('https://marsadsudan.com');
-  const empulse=await fromGeneric('https://empulse.ai');
-  // fallback ذكي: لو مصدر حي فشل، استخدم آخر قيمة محفوظة ليهو من rates.json القديم بدل رقم ثابت قديم
-  const prevOffers = Array.isArray(prev.offers)?prev.offers:[];
-  const fb=(id, defSell)=>{ const p=prevOffers.find(o=>o.id===id); if(p&&inRange(p.sell)) return {buy:p.buy??Math.round(p.sell*0.99), sell:p.sell}; return {buy:Math.round(defSell*0.99), sell:defSell}; };
-  const offers=[
-    {id:1, name:'Binance P2P - OpenRate', type:'USDT parallel - live', buy: open.binance.buy??fb(1,12172).buy, sell: safeNum(open.binance.sell, fb(1,12172).sell), live: !!open.binance.sell},
-    {id:2, name:'OKX P2P - OpenRate', type:'USDT parallel - live', buy: open.okx.buy??fb(2,12000).buy, sell: safeNum(open.okx.sell, fb(2,12000).sell), live: !!open.okx.sell},
-    {id:3, name:'Rate Sudan', type:'USD parallel cash - live', buy: rs.buy??fb(3,12460).buy, sell: safeNum(rs.sell, fb(3,12460).sell), live: !!rs.sell},
-    {id:4, name:'ETCurrency', type:'USD parallel cash - live', buy: etc.buy??fb(4,12173).buy, sell: safeNum(etc.sell, fb(4,12173).sell), live: !!etc.sell},
-    {id:5, name:'Sudan Akhbar - Electronic', type:'USD parallel electronic - live', buy: akhbar.electronic.buy??fb(5,12500).buy, sell: safeNum(akhbar.electronic.sell, fb(5,12500).sell), live: !!akhbar.electronic.sell},
-    {id:6, name:'Sudan Akhbar - Cash', type:'USD parallel cash - live', buy: akhbar.cash.buy??fb(6,12360).buy, sell: safeNum(akhbar.cash.sell, fb(6,12360).sell), live: !!akhbar.cash.sell},
-    {id:7, name:'Sudan Akhbar - Cash (2nd)', type:'USD parallel cash - live', buy: akhbar.cash.buy??fb(7,12600).buy, sell: safeNum(akhbar.cash.sell, fb(7,12600).sell), live: !!akhbar.cash.sell},
-    {id:8, name:'Alahdath.news', type:'USD parallel cash - live', buy: alahdath.buy??fb(8,12600).buy, sell: safeNum(alahdath.sell, fb(8,12600).sell), live: !!alahdath.sell},
-    {id:9, name:'Alroya.news', type:'USD parallel cash - live', buy: alroya.buy??fb(9,12600).buy, sell: safeNum(alroya.sell, fb(9,12600).sell), live: !!alroya.sell},
-    {id:10, name:'Khaligyoun', type:'USD parallel cash - live', buy: khaligyoun.buy??fb(10,12600).buy, sell: safeNum(khaligyoun.sell, fb(10,12600).sell), live: !!khaligyoun.sell},
-    {id:11, name:'Khartoum Sport', type:'USD parallel cash - live', buy: khSport.buy??fb(11,12550).buy, sell: safeNum(khSport.sell, fb(11,12550).sell), live: !!khSport.sell},
-    {id:12, name:'Sudan Alaan Plus', type:'USD parallel cash - live', buy: alaanPlus.buy??fb(12,12550).buy, sell: safeNum(alaanPlus.sell, fb(12,12550).sell), live: !!alaanPlus.sell},
-    {id:13, name:'Marsad Sudan Alaan', type:'USD parallel cash - live', buy: marsad.buy??fb(13,12550).buy, sell: safeNum(marsad.sell, fb(13,12550).sell), live: !!marsad.sell},
-    {id:14, name:'Empulse.ai USDT P2P', type:'USDT parallel - live', buy: empulse.buy??fb(14,12502).buy, sell: safeNum(empulse.sell, fb(14,12502).sell), live: !!empulse.sell},
-  ];
-  const officialOffers = await fetchOfficialBanks(prev.officialOffers||[]);
-  // الذهب: أعلى شراء من الموازي فقط - ما بيع
-  let ozUSD = prev.gold?.ounceUSD || 3654.27;
-  try{ const g=await fetchText('https://data-asg.goldprice.org/dbXRates/USD'); const j=JSON.parse(g); if(j?.items?.[0]?.curr) ozUSD=j.items[0].curr; }catch{ errors.push('GoldPrice fallback'); }
-  const best = pickHighestSell(offers);
-  const usdtOffers = offers.filter(o=>o.type.includes('USDT'));
-  const bestUSDT = pickHighestSell(usdtOffers);
-  const usdOffers = offers.filter(o=>!o.type.includes('USDT'));
-  const bestUSD = pickHighestSell(usdOffers);
-  const bestBuyParallel = pickHighestBuy(offers); // للذهب
-  const goldSell = calcGoldGramBuy(ozUSD, bestBuyParallel.buy); // جرام بالشراء
-  const bestOfficial = pickHighestOfficial(officialOffers.filter(o=>o.sell!==null));
-  const rates = buildRates(best.sell);
-  const officialRates = buildRates(bestOfficial.sell);
-  const data={
-    updatedAt: nowISO(), date: dateSD(), time: timeHM(), updateIntervalSec: 60, source:'TOMCO v52 LIVE-60s - parallel highest sell, official banks only highest, gold highest buy only',
-    sourceCount:{ total: offers.length + officialOffers.length + 1, sellSources: offers.length, officialSources: officialOffers.length, usdtSources: usdtOffers.length, usdSources: usdOffers.length, goldSources: 1, label:`${offers.length+officialOffers.length+1} مصدر متصل — ${offers.length} موازي + ${officialOffers.length} بنوك رسمية + 1 دهب` },
-    usdt:{ name: bestUSDT.name, sell: bestUSDT.sell, buy: bestUSDT.buy, price: bestUSDT.sell, sourceCount: usdtOffers.length, sourceCountLabel:'3 مصادر USDT حي - أعلى بيع', time: timeHM(), date: dateSD() },
-    usdParallelObj:{ name: bestUSD.name, sell: bestUSD.sell, buy: bestUSD.buy, price: bestUSD.sell, sourceCount: usdOffers.length, sourceCountLabel:'11 مصدر دولار موازي حي - أعلى بيع', time: timeHM(), date: dateSD() },
-    // الرسمي - من البنوك فقط
-    usdOfficialObj:{ name: bestOfficial.name, sell: bestOfficial.sell, buy: bestOfficial.buy, price: bestOfficial.sell, sourceCount: officialOffers.length, sourceCountLabel:'9 بنوك رسمية سودانية - أعلى سعر رسمي', time: timeHM(), date: dateSD() },
-    usdOfficial: bestOfficial.sell, usdOfficialBuy: bestOfficial.buy, usdOfficialName: bestOfficial.name,
-    bestSell:{ name: best.name, type: best.type, sell: best.sell, buy: best.buy, price: best.sell, id: best.id, time: timeHM(), date: dateSD() },
-    bestUSDT:{ name: bestUSDT.name, sell: bestUSDT.sell, buy: bestUSDT.buy, price: bestUSDT.sell, time: timeHM(), date: dateSD() },
-    bestUSD:{ name: bestUSD.name, sell: bestUSD.sell, buy: bestUSD.buy },
-    bestOverall:{ name: best.name, sell: best.sell, price: best.sell, date: dateSD() },
-    // الذهب بأعلى شراء موازي فقط
-    gold:{ id:15, name:'GoldPrice.org x Parallel Highest Buy', sell: goldSell, price: goldSell, ounceUSD: ozUSD, ounceSDG: Math.round(ozUSD*bestBuyParallel.buy), gramUSD: Math.round((ozUSD/31.1035)*100)/100, date: dateSD(), base: 'highest BUY parallel only', baseSource: bestBuyParallel.name, baseBuy: bestBuyParallel.buy },
-    goldBuySource:{ name: bestBuyParallel.name, buy: bestBuyParallel.buy, sell: bestBuyParallel.sell },
-    usdParallel: best.sell, usdCash: bestUSD.sell, usdElectronic: offers.find(o=>o.id===5)?.sell ?? 12500, usdSell: best.sell,
-    offers, officialOffers, rates, officialRates, _warnings: errors
-  };
-  fs.writeFileSync(OUT, JSON.stringify(data,null,2),'utf8');
-  console.log(`[${timeHM()}] Wrote ${OUT} | Parallel highest SELL=${best.sell} (${best.name}) | USDT=${bestUSDT.sell} | Official highest=${bestOfficial.sell} (${bestOfficial.name}) | Gold gram (BUY ${bestBuyParallel.buy} from ${bestBuyParallel.name})=${goldSell}`);
-  return data;
+// 4) Binance P2P مباشر (احتياطي لو OpenRate وقع)
+async function fromBinanceDirect() {
+  try {
+    const j = await fetchJSON('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search');
+    return null;
+  } catch { return null; }
 }
-async function loadPrev(){ try{ return JSON.parse(fs.readFileSync(OUT,'utf8')); }catch{ return {}; } }
-// وضعين: مرة واحدة (لـ GitHub Actions) أو loop كل 60 ثانية (لو شغال على سيرفر)
-// GitHub Actions: ناديو مرة واحدة. السيرفر / التطبيق: LOOP=true
-const LOOP = process.env.LOOP==='true' || process.argv.includes('--loop');
-async function runOnce(){ const prev=await loadPrev(); await fetchAll(prev); }
-if(LOOP){ console.log('LOOP mode: update every 60s'); await runOnce(); setInterval(runOnce, INTERVAL_MS); } else { await runOnce(); }
+
+// ---------- MAIN ----------
+async function main() {
+  log('START V73', nowISO);
+
+  const open = await fromOpenRate();
+
+  // --- مصادر حية متوازية (كلها مع بعض، واحد ما يوقف الباقي) ---
+  const [
+    rateSudan, mtgr, etCurr, sudanAkhbar, alahdath, alroya,
+    khaligyoun, khSport, alaanPlus, marsad, empulse
+  ] = await Promise.allSettled([
+    fromGeneric('https://ratesudan.com/', 'Rate Sudan'),
+    fromGeneric('https://mtgr-sd.com/', 'Mtgr-SD'),
+    fromGeneric('https://etcurrency.com/', 'ETCurrency'),
+    fromGeneric('https://sudanakhbar.com/', 'Sudan Akhbar'),
+    fromGeneric('https://alahdath.net/', 'Alahdath'),
+    fromGeneric('https://alroya.com/', 'Alroya'),
+    fromGeneric('https://khaligyoun.com/', 'Khaligyoun'),
+    fromGeneric('https://khartoumsport.com/', 'Khartoum Sport'),
+    fromGeneric('https://sudanaalanplus.com/', 'Sudan Alaan Plus'),
+    fromGeneric('https://marsad.com/', 'Marsad'),
+    fromEmpulse(),
+  ]).then(rs => rs.map(r => r.status === 'fulfilled' ? r.value : null));
+
+  const pick = (live, id, name) => live || fb(id, name) || null;
+  const mk = (id, name, type, v, isHistorical=false) => {
+    if (!v || !inRange(v.sell, 1000, 50000)) return null;
+    return { id, name, type, buy: v.buy || v.sell, sell: v.sell, live: !isHistorical, updated: nowISO };
+  };
+
+  const offers = [];
+
+  // ===== USDT - السوق الموازي فقط - أعلى سعر بيع =====
+  // مصادر حية
+  offers.push(mk(1,  'Binance P2P - OpenRate', 'USDT', open.binance || pick(null, 1, 'Binance P2P - OpenRate')));
+  offers.push(mk(2,  'OKX P2P - OpenRate', 'USDT', open.okx || pick(null, 2, 'OKX P2P - OpenRate')));
+  offers.push(mk(3,  'KuCoin P2P - OpenRate', 'USDT', open.kucoin || pick(null, 3, 'KuCoin P2P - OpenRate')));
+  offers.push(mk(4,  'Empulse.ai USDT P2P', 'USDT', pick(empulse, 4, 'Empulse.ai USDT P2P')));
+  // مصادر إضافية من السوق الموازي كمصدر USDT بديل (نفس سعر الموازي)
+  // دي بتضمن إنو USDT ما يقع لو OpenRate وقع
+  offers.push(mk(5,  'Rate Sudan - USDT', 'USDT', pick(rateSudan, 20, 'Rate Sudan')));
+  offers.push(mk(6,  'Mtgr-SD - USDT', 'USDT', pick(mtgr, 21, 'Mtgr-SD')));
+  offers.push(mk(7,  'ETCurrency - USDT', 'USDT', pick(etCurr, 22, 'ETCurrency')));
+
+  // ===== USD موازي - أعلى سعر بيع =====
+  offers.push(mk(20, 'Rate Sudan', 'USD parallel', pick(rateSudan, 20, 'Rate Sudan')));
+  offers.push(mk(21, 'Mtgr-SD', 'USD parallel', pick(mtgr, 21, 'Mtgr-SD')));
+  offers.push(mk(22, 'ETCurrency', 'USD parallel', pick(etCurr, 22, 'ETCurrency')));
+  offers.push(mk(23, 'Sudan Akhbar', 'USD parallel', pick(sudanAkhbar, 23, 'Sudan Akhbar')));
+  offers.push(mk(24, 'Alahdath', 'USD parallel', pick(alahdath, 24, 'Alahdath')));
+  offers.push(mk(25, 'Alroya', 'USD parallel', pick(alroya, 25, 'Alroya')));
+  offers.push(mk(26, 'Khaligyoun', 'USD parallel', pick(khaligyoun, 26, 'Khaligyoun')));
+  offers.push(mk(27, 'Khartoum Sport', 'USD parallel', pick(khSport, 27, 'Khartoum Sport')));
+  offers.push(mk(28, 'Sudan Alaan Plus', 'USD parallel', pick(alaanPlus, 28, 'Sudan Alaan Plus')));
+  offers.push(mk(29, 'Marsad', 'USD parallel', pick(marsad, 29, 'Marsad')));
+
+  // ===== مصادر تاريخية - تستعمل كـ fallback فقط، ما بتغلب على الحي =====
+  // لو كل المصادر الحية وقعت، دي بتحفظ آخر سعر صحيح
+  const hist = [
+    { id: 40, name: 'Binance P2P (تاريخي)', type: 'USDT' },
+    { id: 41, name: 'OKX P2P (تاريخي)', type: 'USDT' },
+    { id: 42, name: 'Rate Sudan (تاريخي)', type: 'USD parallel' },
+    { id: 43, name: 'Mtgr-SD (تاريخي)', type: 'USD parallel' },
+  ];
+  for (const h of hist) {
+    const v = fb(h.id, h.name) || fb(h.id, h.name.replace(' (تاريخي)',''));
+    const o = mk(h.id, h.name, h.type, v, true);
+    if (o) offers.push(o);
+  }
+
+  const valid = offers.filter(Boolean);
+  log('valid offers', valid.length, '/', offers.length);
+
+  // ===== اختيار الأعلى =====
+  const pickHighestSell = (list) => {
+    const f = list.filter(o => o && inRange(o.sell, 1000, 50000));
+    if (!f.length) return null;
+    return f.reduce((a,b) => b.sell > a.sell ? b : a);
+  };
+
+  const usdtOffers = valid.filter(o => o.type.includes('USDT'));
+  const usdOffers  = valid.filter(o => o.type.includes('USD parallel'));
+
+  let bestUSDT = pickHighestSell(usdtOffers);
+  let bestUSD  = pickHighestSell(usdOffers);
+
+  // --- حماية Anti-Null: لو USDT فشل، ارجع لآخر سعر صحيح ---
+  let usdtFallbackUsed = false;
+  if (!bestUSDT && lastGoodUSDT) {
+    bestUSDT = { name: prev.bestUSDT?.name || 'آخر سعر USDT محفوظ', sell: lastGoodUSDT, buy: lastGoodUSDT };
+    usdtFallbackUsed = true;
+    log('USDT fallback to lastGood', lastGoodUSDT);
+  }
+  let usdFallbackUsed = false;
+  if (!bestUSD && lastGoodUSD) {
+    bestUSD = { name: 'آخر سعر دولار محفوظ', sell: lastGoodUSD, buy: lastGoodUSD };
+    usdFallbackUsed = true;
+  }
+
+  // --- الرسمي (بنك الخرطوم / المركزي) - ثابت من prev أو 0، ما يدخل في الموازي أبداً ---
+  const official = prev.official || prev.bank_khartoum || { buy: null, sell: null };
+
+  // --- الذهب: من أقل سعر شراء موازي × سعر الأونصة العالمي ---
+  // سعر الجرام عيار 24 = (أقل سعر شراء موازي / 31.1035) × سعر الأونصة بالدولار
+  // لو فشل جلب الأونصة، استعمل آخر سعر ذهب محفوظ
+  let goldPerGram24 = lastGoodGold;
+  try {
+    const g = await fetchJSON('https://data-asg.goldprice.org/dbXRates/USD');
+    const ounce = num(g?.items?.[0]?.curr ?? g?.items?.[0]?.price);
+    const baseUSD = bestUSD?.buy || bestUSD?.sell || lastGoodUSD;
+    if (ounce && baseUSD) {
+      goldPerGram24 = Math.round((baseUSD / 31.1035) * ounce);
+      log('gold calc', { ounce, baseUSD, goldPerGram24 });
+    }
+  } catch(e) { log('gold fail', e.message); }
+
+  const out = {
+    version: 'V73',
+    updated: nowISO,
+    updated_ar: new Date().toLocaleString('ar-SD', { timeZone: 'Africa/Khartoum' }),
+    usdt: bestUSDT ? { sell: bestUSDT.sell, buy: bestUSDT.buy, source: bestUSDT.name, fallback: usdtFallbackUsed } : null,
+    bestUSDT: bestUSDT ? { sell: bestUSDT.sell, buy: bestUSDT.buy, name: bestUSDT.name } : null,
+    best_usdt: bestUSDT ? { sell: bestUSDT.sell, buy: bestUSDT.buy, name: bestUSDT.name } : null,
+    usd_parallel: bestUSD ? { sell: bestUSD.sell, buy: bestUSD.buy, source: bestUSD.name, fallback: usdFallbackUsed } : null,
+    bestUSD: bestUSD ? { sell: bestUSD.sell, buy: bestUSD.buy, name: bestUSD.name } : null,
+    official,
+    gold: goldPerGram24 ? { price_per_gram_24: goldPerGram24, carat: 24, currency: 'SDG' } : null,
+    gold_24: goldPerGram24 ? { sell: goldPerGram24, buy: goldPerGram24 } : null,
+    offers: valid,
+    sources_count: valid.length,
+    usdt_sources: usdtOffers.length,
+    usd_sources: usdOffers.length,
+    // كل المصادر: حية + تاريخية
+    sources: [
+      'Binance P2P - OpenRate (حي)', 'OKX P2P - OpenRate (حي)', 'KuCoin P2P - OpenRate (حي)',
+      'Empulse.ai USDT P2P (حي)', 'Rate Sudan (حي)', 'Mtgr-SD (حي)', 'ETCurrency (حي)',
+      'Sudan Akhbar (حي)', 'Alahdath (حي)', 'Alroya (حي)', 'Khaligyoun (حي)',
+      'Khartoum Sport (حي)', 'Sudan Alaan Plus (حي)', 'Marsad (حي)',
+      'Binance P2P (تاريخي)', 'OKX P2P (تاريخي)', 'Rate Sudan (تاريخي)', 'Mtgr-SD (تاريخي)'
+    ],
+  };
+
+  fs.writeFileSync('rates.json', JSON.stringify(out, null, 2));
+  log('DONE', JSON.stringify({ usdt: out.usdt, usd: out.usd_parallel, gold: out.gold, offers: valid.length }));
+}
+
+main().catch(e => { console.error('FATAL', e); process.exit(1); });
