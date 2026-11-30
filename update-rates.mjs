@@ -68,5 +68,22 @@ const data={
   sources_count: offers.length,
   all_sources: offers
 };
+
+// V78 FIX: index.html كان يقرأ مفتاح مختلف فتظهر "غير متوفر"
+// نكتب السعر بكل الصيغ الممكنة في نفس الملف
+data.usdt_price = best.sell;
+data.usdt_sell = best.sell;
+data.USDT = best.sell;
+data.usdtPrice = best.sell;
+data.usdt = { ...data.usdt, price: best.sell, value: best.sell, rate: best.sell, price_sdg: best.sell };
+data.bestUSDT = { ...data.bestUSDT, price: best.sell, value: best.sell, rate: best.sell };
+data.best_usdt = { ...data.best_usdt, price: best.sell, value: best.sell, rate: best.sell };
+data.usd_parallel = { ...data.usd_parallel, price: best.sell, value: best.sell, rate: best.sell };
+data.bestUSD = { ...data.bestUSD, price: best.sell, value: best.sell, rate: best.sell };
+data.USD = best.sell;
+data.usd = best.sell;
+data.version = 'V79';
+data.updatedAt = data.updated; // كان الكود يفتش updatedAt ويرفض السعر لو ما لقاه
+
 fs.writeFileSync('rates.json', JSON.stringify(data,null,2));
 log('WROTE V77 best=', best);
