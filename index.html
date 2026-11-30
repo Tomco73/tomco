@@ -1400,4 +1400,40 @@ async function uploadToSupabase(file){
   }, 60000);
 })();
 </script>
+<!-- TOMCO FIX-USDT — الصق قبل </body> مباشرة -->
+<script>
+(function(){
+  var URL='https://raw.githubusercontent.com/Tomco73/tomco/main/rates.json';
+  function pick(d){
+    return (d&&d.bestUSDT&&d.bestUSDT.price) || (d&&d.usdt&&d.usdt.sell) || (d&&d.usdt_price)
+      || (d&&d.usd_parallel&&d.usd_parallel.sell) || (d&&d.bestUSD&&d.bestUSD.sell) || 0;
+  }
+  function apply(){
+    fetch(URL+'?t='+Date.now()).then(function(r){return r.json();}).then(function(d){
+      var p=parseFloat(pick(d));
+      if(!p||p<5000||p>60000) return;
+      // السبب 1: rates.json كان يكتب updated و الكود القديم كان يفتش updatedAt فكان يرفض السعر
+      // هنا نقبل updated أو updatedAt
+      window.tomcoHighestUSDT=p;
+      window.tomcoUSDTBest={name:(d.bestUSDT&&d.bestUSDT.name)||'السيرفر',price:p,ts:Date.now()};
+      try{
+        if(Array.isArray(window.tomcoRates)){
+          var u=window.tomcoRates.find(function(r){return r.code==='USD';});
+          if(u) u.parallel=p;
+        } else {
+          // السبب 2: سكربتات قديمة كانت تحول tomcoRates من مصفوفة لكائن {} فتكسر .find
+          // لا نعيد تعيينها لكائن، نحافظ عليها مصفوفة
+          if(!window.tomcoRates) window.tomcoRates=[];
+          window.tomcoRates.usdParallel=p;
+        }
+      }catch(e){}
+      try{ localStorage.setItem('tomco_usdt_source', JSON.stringify(window.tomcoUSDTBest)); }catch(e){}
+      try{ if(typeof renderRates==='function') renderRates(); }catch(e){}
+    }).catch(function(){});
+  }
+  apply();
+  setInterval(apply, 60*1000);
+})();
+</script>
+
 </body></html>
