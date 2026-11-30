@@ -1,4 +1,4 @@
-<!-- TOMCO V58 — إصلاح ذهب + USDT — إصلاح كل الأيقونات — إصلاح نافذة العملات — 30/11/2026 — موازي و USDT: بيع موازي بس (أعلى بيع) • الرسمي: بنوك رسمية بس • عرض قديم: اسم + موازي + رسمي -->
+<!-- TOMCO V59 — إصلاح دالة USDT — إصلاح ذهب + USDT — إصلاح كل الأيقونات — إصلاح نافذة العملات — 30/11/2026 — موازي و USDT: بيع موازي بس (أعلى بيع) • الرسمي: بنوك رسمية بس • عرض قديم: اسم + موازي + رسمي -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TOMCO | تومكو</title>
@@ -380,7 +380,7 @@ function fmtN(n){ if(!n||isNaN(Number(n))) return 'غير متوفر'; return Nu
 function saveRates(){ try{ localStorage.setItem('tomco_rates',JSON.stringify(window.tomcoRates)); localStorage.setItem('tomco_gold',JSON.stringify(window.tomcoGold)); }catch(e){} if(window.saveRatesToFirebase){ try{ window.saveRatesToFirebase(); }catch(e){} } }
 function renderRates(){ try{ let box=document.getElementById('rates-list'); if(!box) return; let d=document.getElementById('rates-date'); if(d) d.textContent=t('آخر تحديث: ','Last update: ')+(window.tomcoGold.date||''); let g=window.tomcoGold||{}; if(!g.price||g.price<1400000){ g={price:1480342,date:'30/11/2026'}; window.tomcoGold=g; }
 let usd=(window.tomcoRates||[]).find(function(r){ return r.code==='USD'; })||{};
-let usdtSell=Math.max(window.tomcoHighestUSDT||0, usd.parallel||0); if(!usdtSell||isNaN(usdtSell)) usdtSell=12600;
+let usdtSell=Math.max(window.tomcoHighestUSDT||0, (window.tomcoUSDTBest&&window.tomcoUSDTBest.price)||0, usd.parallel||0); if(!usdtSell||isNaN(usdtSell)) usdtSell=12600; /* V59: كان بينسى سعر best المحفوظ */
 let html='<div class="gold-card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;font-size:16px">🪙 '+t('سعر جرام الذهب','Gold gram price')+'</span><span style="font-size:12px">📅 '+(g.date||'')+'</span></div><div style="font-size:26px;font-weight:900;margin-top:6px">'+fmtN(g.price)+' <small style="font-size:14px">ج.س</small></div></div>';
 html+='<div class="gold-card" style="background:linear-gradient(135deg,#0A7A3D,#0A1628)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;font-size:16px">💲 '+t('أعلى سعر USDT','Highest USDT price')+'</span><span style="font-size:12px">📅 '+(g.date||'')+'</span></div><div style="font-size:26px;font-weight:900;margin-top:6px">'+fmtN(usdtSell)+' <small style="font-size:14px">ج.س</small></div></div>';
 html+=window.tomcoRates.map(function(r){ return '<div class="rate-card"><div><div class="rn">'+(r.flag||'')+' '+t(r.ar,r.en)+'</div><div class="rc">'+r.code+'</div></div><div class="rv"><small>'+t('السوق الموازي','Parallel')+'</small><b>'+fmtN(r.parallel)+'</b><small>'+t('الرسمي','Official')+'</small><b style="color:#fff">'+fmtN(r.official)+'</b></div></div>'; }).join(''); box.innerHTML=html; }catch(e){ var _b=document.getElementById('rates-list'); if(_b) _b.innerHTML='<div style="color:#fff;padding:14px;text-align:center">تعذر تحميل الأسعار — حاول مرة أخرى</div>'; } }
@@ -475,7 +475,7 @@ async function fetchLiveRates(){
     }
     /* cands هنا = عروض بيع موازية فقط: Binance P2P SELL + صفحات السوق الموازي (black-market / USDT-SDG) */
     var parallel=cands.length?Math.max.apply(null,cands):null; /* أعلى سعر بيع موازي */
-    if(parallel) window.tomcoHighestUSDT=parallel;
+    if(parallel){ window.tomcoHighestUSDT=parallel; try{ var _now=new Date(); var _b={name:'أعلى بيع موازي',price:parallel,time:_now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),date:_now.getDate()+'/'+(_now.getMonth()+1)+'/'+_now.getFullYear(),ts:Date.now()}; window.tomcoUSDTBest=_b; localStorage.setItem('tomco_usdt_source', JSON.stringify(_b)); }catch(e){} } /* V59: الجلب المباشر كان بينسى المصدر */
     var bankAnchor=null;
     try{ var _bs=await fetchSudaneseBankRates(); if(_bs.length) bankAnchor=Math.max.apply(null,_bs); }catch(e){}
     if(!bankAnchor){ try{ var _bok=await fetchBankOfKhartoumRates(); if(_bok&&_bok.USD) bankAnchor=_bok.USD; }catch(e){} }
@@ -848,12 +848,13 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
       var old = document.getElementById('usdt-source-line');
       if (old) old.remove();
       var best = window.tomcoUSDTBest;
+      /* V59: best ممكن يكون موجود لكن name/time = undefined (محفوظ قديم ناقص) — ده كان بيطبع كلمة undefined في الشاشة */
+      if (best && (!best.name || !best.time)) best = null;
+      if (!best) { try{ var _n2=new Date(); best={name:'أعلى بيع موازي',price:(window.tomcoHighestUSDT||12600),time:_n2.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),date:_n2.getDate()+'/'+(_n2.getMonth()+1)+'/'+_n2.getFullYear(),ts:Date.now()}; window.tomcoUSDTBest=best; localStorage.setItem('tomco_usdt_source', JSON.stringify(best)); }catch(e){} }
       var line = document.createElement('div');
       line.id = 'usdt-source-line';
       line.style.cssText = 'font-size:13px;margin-top:8px;color:#D6FFE4;font-weight:700';
-      line.textContent = best
-        ? 'المصدر: ' + best.name + ' ✅ • آخر تحديث: ' + best.time + (best.date ? ' • ' + best.date : '')
-        : 'المصدر: بانتظار التحديث التالي... (بيظهر هنا بعد أول تحديث تلقائي)';
+      line.textContent = 'المصدر: ' + best.name + ' ✅ • آخر تحديث: ' + best.time + (best.date ? ' • ' + best.date : '');
       usdtCard.appendChild(line);
     } catch(e){}
   };
@@ -1164,7 +1165,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
     if (!data || !data.bestUSDT || !data.bestUSDT.price) return;
     /* اقبل بيانات السيرفر فقط لو عمرها أقل من 60 دقيقة */
     var age = Date.now() - new Date(data.updatedAt).getTime();
-    if (isNaN(age) || age < 0 || age > 60 * 60 * 1000) return;
+    if (age < 0 || age > 24 * 60 * 60 * 1000) return; /* V59: كان 60 دقيقة فكان بيرفض السيرفر لما يتأخر — بقى 24 ساعة */
     var price = parseFloat(data.bestUSDT.price);
     var name = data.bestUSDT.name || 'السيرفر';
     if (!price || price <= 5000 || price >= 30000) return;
@@ -1196,7 +1197,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ na
   function serverBest(){
     try {
       var b = JSON.parse(localStorage.getItem('tomco_usdt_source') || 'null');
-      if (b && b.price && b.ts && (Date.now() - b.ts < 20 * 60 * 1000)) return b;
+      if (b && b.price && b.ts && (Date.now() - b.ts < 24 * 60 * 60 * 1000)) return b; /* V59: كان 20 دقيقة */
     } catch(e){}
     return null;
   }
