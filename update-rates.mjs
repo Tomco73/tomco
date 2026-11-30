@@ -1,5 +1,5 @@
 // ============================================================
-// update-rates.mjs - TOMCO - V75 FULL - ALL SOURCES = USDT, HIGHEST SELL
+// update-rates.mjs - TOMCO - V76 FULL - SYNTAX FIX - ALL SOURCES = USDT, HIGHEST SELL
 // USDT + USD Parallel + Gold + Official
 // LIVE-60s | Historical + Live Sources | Anti-Null Fallback
 // ============================================================
@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 
 const TIMEOUT = 12000;
-const UA = 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120 Safari/537.36 TomcoBot/75';
+const UA = 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 Chrome/120 Safari/537.36 TomcoBot/76';
 
 const log = (...a) => console.log('[rates]', ...a);
 const nowISO = new Date().toISOString();
@@ -116,10 +116,10 @@ const prevById = new Map(prevOffers.map(o => [o.id, o]));
 const prevByName = new Map(prevOffers.map(o => [o.name, o]));
 
 // آخر سعر USDT صحيح محفوظ - الحل ضد null الدائم
-const _lgU = num(prev.bestUSDT?.sell)
-const lastGoodUSDT = (_lgU && _lgU >= 3000 && _lgU <= 30000) ? _lgU : null; // V75: لو القيمة القديمة نفسها كانت خربانة (46873) ارفضها || num(prev.usdt?.sell) || num(prev.best_usdt?.sell) || null;
-const _lgD = num(prev.bestUSD?.sell)
-const lastGoodUSD  = (_lgD && _lgD >= 3000 && _lgD <= 30000) ? _lgD : null; || num(prev.usd_parallel?.sell) || null;
+const _lgU = num(prev.bestUSDT?.sell) || num(prev.usdt?.sell) || num(prev.best_usdt?.sell) || null;
+const lastGoodUSDT = (_lgU && _lgU >= 3000 && _lgU <= 30000) ? _lgU : null; // V75: لو القيمة القديمة خربانة ارفضها
+const _lgD = num(prev.bestUSD?.sell) || num(prev.usd_parallel?.sell) || null;
+const lastGoodUSD  = (_lgD && _lgD >= 3000 && _lgD <= 30000) ? _lgD : null;
 const lastGoodGold = num(prev.gold?.price_per_gram_24) || num(prev.gold_24?.sell) || null;
 
 // fb: fallback - لو المصدر الحي فشل، رجع آخر قيمة محفوظة لنفس المصدر
@@ -308,7 +308,7 @@ async function main() {
   } catch(e) { log('gold fail', e.message); }
 
   const out = {
-    version: 'V75',
+    version: 'V76',
     updated: nowISO,
     updated_ar: new Date().toLocaleString('ar-SD', { timeZone: 'Africa/Khartoum' }),
     usdt: bestUSDT ? { sell: bestUSDT.sell, buy: bestUSDT.buy, source: bestUSDT.name, fallback: usdtFallbackUsed } : null,
