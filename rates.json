@@ -1,453 +1,171 @@
 {
-  "updatedAt": "2026-11-30T14:29:18.043Z",
-  "date": "30/11/2026",
-  "time": "16:29",
-  "updateIntervalSec": 60,
-  "source": "TOMCO v52 LIVE-60s - parallel highest sell, official banks only highest, gold highest buy only",
-  "sourceCount": {
-    "total": 24,
-    "sellSources": 14,
-    "officialSources": 9,
-    "usdtSources": 3,
-    "usdSources": 11,
-    "goldSources": 1,
-    "label": "24 مصدر متصل — 14 موازي + 9 بنوك رسمية + 1 دهب"
-  },
+  "version": "V73",
+  "updated": "2026-11-30T16:17:37.439Z",
+  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٦:١٧:٣٩ م",
   "usdt": {
-    "name": "Empulse.ai USDT P2P",
-    "sell": 12461,
-    "buy": 12461,
-    "price": 12461,
-    "sourceCount": 3,
-    "sourceCountLabel": "3 مصادر USDT حي - أعلى بيع",
-    "time": "16:29",
-    "date": "30/11/2026"
-  },
-  "usdParallelObj": {
-    "name": "Sudan Akhbar - Cash (2nd)",
-    "sell": 12600,
-    "buy": 12474,
-    "price": 12600,
-    "sourceCount": 11,
-    "sourceCountLabel": "11 مصدر دولار موازي حي - أعلى بيع",
-    "time": "16:29",
-    "date": "30/11/2026"
-  },
-  "usdOfficialObj": {
-    "name": "بنك البركة السوداني - رسمي",
-    "sell": 6900,
-    "buy": 3000,
-    "price": 6900,
-    "sourceCount": 9,
-    "sourceCountLabel": "9 بنوك رسمية سودانية - أعلى سعر رسمي",
-    "time": "16:29",
-    "date": "30/11/2026"
-  },
-  "usdOfficial": 6900,
-  "usdOfficialBuy": 3000,
-  "usdOfficialName": "بنك البركة السوداني - رسمي",
-  "bestSell": {
-    "name": "Sudan Akhbar - Cash (2nd)",
-    "type": "USD parallel cash - live",
-    "sell": 12600,
-    "buy": 12474,
-    "price": 12600,
-    "id": 7,
-    "time": "16:29",
-    "date": "30/11/2026"
+    "sell": 46873,
+    "buy": 1000,
+    "source": "Empulse.ai USDT P2P",
+    "fallback": false
   },
   "bestUSDT": {
-    "name": "Empulse.ai USDT P2P",
-    "sell": 12461,
-    "buy": 12461,
-    "price": 12461,
-    "time": "16:29",
-    "date": "30/11/2026"
+    "sell": 46873,
+    "buy": 1000,
+    "name": "Empulse.ai USDT P2P"
+  },
+  "best_usdt": {
+    "sell": 46873,
+    "buy": 1000,
+    "name": "Empulse.ai USDT P2P"
+  },
+  "usd_parallel": {
+    "sell": 38675,
+    "buy": 1090,
+    "source": "Rate Sudan",
+    "fallback": false
   },
   "bestUSD": {
-    "name": "Sudan Akhbar - Cash (2nd)",
-    "sell": 12600,
-    "buy": 12474
+    "sell": 38675,
+    "buy": 1090,
+    "name": "Rate Sudan"
   },
-  "bestOverall": {
-    "name": "Sudan Akhbar - Cash (2nd)",
-    "sell": 12600,
-    "price": 12600,
-    "date": "30/11/2026"
+  "official": {
+    "buy": null,
+    "sell": null
   },
-  "gold": {
-    "id": 15,
-    "name": "GoldPrice.org x Parallel Highest Buy",
-    "sell": 1465538,
-    "price": 1465538,
-    "ounceUSD": 3654.27,
-    "ounceSDG": 45583364,
-    "gramUSD": 117.49,
-    "date": "30/11/2026",
-    "base": "highest BUY parallel only",
-    "baseSource": "Sudan Akhbar - Cash (2nd)",
-    "baseBuy": 12474
-  },
-  "goldBuySource": {
-    "name": "Sudan Akhbar - Cash (2nd)",
-    "buy": 12474,
-    "sell": 12600
-  },
-  "usdParallel": 12600,
-  "usdCash": 12600,
-  "usdElectronic": 12500,
-  "usdSell": 12600,
+  "gold": null,
+  "gold_24": null,
   "offers": [
     {
       "id": 1,
       "name": "Binance P2P - OpenRate",
-      "type": "USDT parallel - live",
+      "type": "USDT",
       "buy": 12050,
       "sell": 12172,
-      "live": false
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
       "id": 2,
       "name": "OKX P2P - OpenRate",
-      "type": "USDT parallel - live",
+      "type": "USDT",
       "buy": 11880,
       "sell": 12000,
-      "live": false
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
       "id": 3,
-      "name": "Rate Sudan",
-      "type": "USD parallel cash - live",
+      "name": "KuCoin P2P - OpenRate",
+      "type": "USDT",
       "buy": 12190,
       "sell": 12190,
-      "live": true
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
       "id": 4,
-      "name": "ETCurrency",
-      "type": "USD parallel cash - live",
-      "buy": 11098,
-      "sell": 10767,
-      "live": true
+      "name": "Empulse.ai USDT P2P",
+      "type": "USDT",
+      "buy": 1000,
+      "sell": 46873,
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
       "id": 5,
-      "name": "Sudan Akhbar - Electronic",
-      "type": "USD parallel electronic - live",
-      "buy": 12375,
-      "sell": 12500,
-      "live": false
-    },
-    {
-      "id": 6,
-      "name": "Sudan Akhbar - Cash",
-      "type": "USD parallel cash - live",
-      "buy": 12236,
-      "sell": 12360,
-      "live": false
+      "name": "Rate Sudan - USDT",
+      "type": "USDT",
+      "buy": 1090,
+      "sell": 38675,
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
       "id": 7,
-      "name": "Sudan Akhbar - Cash (2nd)",
-      "type": "USD parallel cash - live",
-      "buy": 12474,
-      "sell": 12600,
-      "live": false
+      "name": "ETCurrency - USDT",
+      "type": "USDT",
+      "buy": 1000,
+      "sell": 26301,
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
-      "id": 8,
-      "name": "Alahdath.news",
-      "type": "USD parallel cash - live",
-      "buy": 12474,
-      "sell": 12600,
-      "live": false
+      "id": 20,
+      "name": "Rate Sudan",
+      "type": "USD parallel",
+      "buy": 1090,
+      "sell": 38675,
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
-      "id": 9,
-      "name": "Alroya.news",
-      "type": "USD parallel cash - live",
-      "buy": 12474,
-      "sell": 12600,
-      "live": false
+      "id": 22,
+      "name": "ETCurrency",
+      "type": "USD parallel",
+      "buy": 1000,
+      "sell": 26301,
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
-      "id": 10,
+      "id": 26,
       "name": "Khaligyoun",
-      "type": "USD parallel cash - live",
-      "buy": 10250.76,
+      "type": "USD parallel",
+      "buy": 2026,
       "sell": 10250.76,
-      "live": true
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
-      "id": 11,
+      "id": 27,
       "name": "Khartoum Sport",
-      "type": "USD parallel cash - live",
-      "buy": 12425,
-      "sell": 12550,
-      "live": false
+      "type": "USD parallel",
+      "buy": 2025,
+      "sell": 8230,
+      "live": true,
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
-      "id": 12,
+      "id": 28,
       "name": "Sudan Alaan Plus",
-      "type": "USD parallel cash - live",
+      "type": "USD parallel",
       "buy": 12425,
       "sell": 12550,
-      "live": false
-    },
-    {
-      "id": 13,
-      "name": "Marsad Sudan Alaan",
-      "type": "USD parallel cash - live",
-      "buy": 12425,
-      "sell": 12550,
-      "live": false
-    },
-    {
-      "id": 14,
-      "name": "Empulse.ai USDT P2P",
-      "type": "USDT parallel - live",
-      "buy": 12461,
-      "sell": 12461,
-      "live": true
-    }
-  ],
-  "officialOffers": [
-    {
-      "id": "OFF1",
-      "name": "بنك الخرطوم - رسمي",
-      "nameEn": "Bank of Khartoum - Official",
-      "type": "USD official - banks only",
-      "buy": 2018,
-      "sell": 3000,
       "live": true,
-      "url": "https://bankofkhartoum.com"
+      "updated": "2026-11-30T16:17:37.439Z"
     },
     {
-      "id": "OFF2",
-      "name": "بنك فيصل الإسلامي - رسمي",
-      "nameEn": "Faisal Islamic Bank - Official",
-      "type": "USD official - banks only",
-      "buy": 3148,
-      "sell": 3180,
+      "id": 42,
+      "name": "Rate Sudan (تاريخي)",
+      "type": "USD parallel",
+      "buy": 12190,
+      "sell": 12190,
       "live": false,
-      "url": "https://faisalbank.com"
-    },
-    {
-      "id": "OFF3",
-      "name": "بنك أمدرمان الوطني - رسمي",
-      "nameEn": "Omdurman National Bank - Official",
-      "type": "USD official - banks only",
-      "buy": 3158,
-      "sell": 3190,
-      "live": false,
-      "url": "https://onb.com.sd"
-    },
-    {
-      "id": "OFF4",
-      "name": "بنك النيلين - رسمي",
-      "nameEn": "Al Nilein Bank - Official",
-      "type": "USD official - banks only",
-      "buy": 3138,
-      "sell": 3170,
-      "live": false,
-      "url": "https://alnileinbank.com"
-    },
-    {
-      "id": "OFF5",
-      "name": "بنك البركة السوداني - رسمي",
-      "nameEn": "Al Baraka Bank Sudan - Official",
-      "type": "USD official - banks only",
-      "buy": 3000,
-      "sell": 6900,
-      "live": true,
-      "url": "https://albaraka.com.sd"
-    },
-    {
-      "id": "OFF6",
-      "name": "البنك السعودي السوداني - رسمي",
-      "nameEn": "Saudi Sudanese Bank - Official",
-      "type": "USD official - banks only",
-      "buy": 3153,
-      "sell": 3185,
-      "live": false,
-      "url": "https://saudisudanesebank.com"
-    },
-    {
-      "id": "OFF7",
-      "name": "بنك الخليج - رسمي",
-      "nameEn": "Gulf Bank - Official",
-      "type": "USD official - banks only",
-      "buy": 3119,
-      "sell": 3150,
-      "live": false,
-      "url": "https://gulfbank.sd"
-    },
-    {
-      "id": "OFF8",
-      "name": "بنك المزارع التجاري - رسمي",
-      "nameEn": "Farmers Commercial Bank - Official",
-      "type": "USD official - banks only",
-      "buy": 3109,
-      "sell": 3140,
-      "live": false,
-      "url": "https://fcb.com.sd"
-    },
-    {
-      "id": "OFF9",
-      "name": "بنك السودان المركزي - رسمي",
-      "nameEn": "Central Bank of Sudan - Official",
-      "type": "USD official - banks only",
-      "buy": 2000,
-      "sell": 2004,
-      "live": true,
-      "url": "https://cbos.gov.sd"
+      "updated": "2026-11-30T16:17:37.439Z"
     }
   ],
-  "rates": [
-    {
-      "code": "USD",
-      "ar": "الدولار الأمريكي",
-      "en": "US Dollar",
-      "flag": "🇺🇸",
-      "sell": 12600
-    },
-    {
-      "code": "SAR",
-      "ar": "الريال السعودي",
-      "en": "Saudi Riyal",
-      "flag": "🇸🇦",
-      "sell": 3360
-    },
-    {
-      "code": "AED",
-      "ar": "الدرهم الإماراتي",
-      "en": "UAE Dirham",
-      "flag": "🇦🇪",
-      "sell": 3430
-    },
-    {
-      "code": "EGP",
-      "ar": "الجنيه المصري",
-      "en": "Egyptian Pound",
-      "flag": "🇪🇬",
-      "sell": 265
-    },
-    {
-      "code": "EUR",
-      "ar": "اليورو",
-      "en": "Euro",
-      "flag": "🇪🇺",
-      "sell": 10862
-    },
-    {
-      "code": "KWD",
-      "ar": "الدينار الكويتي",
-      "en": "Kuwaiti Dinar",
-      "flag": "🇰🇼",
-      "sell": 41042
-    },
-    {
-      "code": "QAR",
-      "ar": "الريال القطري",
-      "en": "Qatari Riyal",
-      "flag": "🇶🇦",
-      "sell": 3462
-    },
-    {
-      "code": "GBP",
-      "ar": "الجنيه الإسترليني",
-      "en": "British Pound",
-      "flag": "🇬🇧",
-      "sell": 9403
-    },
-    {
-      "code": "TRY",
-      "ar": "الليرة التركية",
-      "en": "Turkish Lira",
-      "flag": "🇹🇷",
-      "sell": 300
-    },
-    {
-      "code": "ETB",
-      "ar": "البير الإثيوبي",
-      "en": "Ethiopian Birr",
-      "flag": "🇪🇹",
-      "sell": 81
-    }
-  ],
-  "officialRates": [
-    {
-      "code": "USD",
-      "ar": "الدولار الأمريكي",
-      "en": "US Dollar",
-      "flag": "🇺🇸",
-      "sell": 6900
-    },
-    {
-      "code": "SAR",
-      "ar": "الريال السعودي",
-      "en": "Saudi Riyal",
-      "flag": "🇸🇦",
-      "sell": 1840
-    },
-    {
-      "code": "AED",
-      "ar": "الدرهم الإماراتي",
-      "en": "UAE Dirham",
-      "flag": "🇦🇪",
-      "sell": 1879
-    },
-    {
-      "code": "EGP",
-      "ar": "الجنيه المصري",
-      "en": "Egyptian Pound",
-      "flag": "🇪🇬",
-      "sell": 145
-    },
-    {
-      "code": "EUR",
-      "ar": "اليورو",
-      "en": "Euro",
-      "flag": "🇪🇺",
-      "sell": 5948
-    },
-    {
-      "code": "KWD",
-      "ar": "الدينار الكويتي",
-      "en": "Kuwaiti Dinar",
-      "flag": "🇰🇼",
-      "sell": 22476
-    },
-    {
-      "code": "QAR",
-      "ar": "الريال القطري",
-      "en": "Qatari Riyal",
-      "flag": "🇶🇦",
-      "sell": 1896
-    },
-    {
-      "code": "GBP",
-      "ar": "الجنيه الإسترليني",
-      "en": "British Pound",
-      "flag": "🇬🇧",
-      "sell": 5149
-    },
-    {
-      "code": "TRY",
-      "ar": "الليرة التركية",
-      "en": "Turkish Lira",
-      "flag": "🇹🇷",
-      "sell": 164
-    },
-    {
-      "code": "ETB",
-      "ar": "البير الإثيوبي",
-      "en": "Ethiopian Birr",
-      "flag": "🇪🇹",
-      "sell": 45
-    }
-  ],
-  "_warnings": [
-    "GoldPrice fallback"
+  "sources_count": 12,
+  "usdt_sources": 6,
+  "usd_sources": 6,
+  "sources": [
+    "Binance P2P - OpenRate (حي)",
+    "OKX P2P - OpenRate (حي)",
+    "KuCoin P2P - OpenRate (حي)",
+    "Empulse.ai USDT P2P (حي)",
+    "Rate Sudan (حي)",
+    "Mtgr-SD (حي)",
+    "ETCurrency (حي)",
+    "Sudan Akhbar (حي)",
+    "Alahdath (حي)",
+    "Alroya (حي)",
+    "Khaligyoun (حي)",
+    "Khartoum Sport (حي)",
+    "Sudan Alaan Plus (حي)",
+    "Marsad (حي)",
+    "Binance P2P (تاريخي)",
+    "OKX P2P (تاريخي)",
+    "Rate Sudan (تاريخي)",
+    "Mtgr-SD (تاريخي)"
   ]
 }
