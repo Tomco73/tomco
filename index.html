@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TOMCO | تومكو</title>
+<title>TOMCO V | تومكو</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0A1628">
 <meta name="mobile-web-app-capable" content="yes">
@@ -291,7 +291,7 @@ function shareBban(){
 }
 function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById('bban-account'); if(inp) inp.value=''; updateBban(); closeBankPicker(); }
 </script><!-- STEP 4 FINAL — اختيار البنك: بحث + قائمة البنوك السودانية من الصور -->
-<!-- STEP 4 FIX — قائمة البنوك صفحة كاملة زي الفيديو: عنوان + بحث + قائمة -->
+<!-- STEP 4 FIX — قائمة البنوك صفحة كاملة: عنوان + بحث + قائمة -->
 <div id="bank-picker" style="display:none;position:fixed;inset:0;z-index:10000;background:#0A1628;overflow-y:auto;padding:16px 14px 28px"><div style="max-width:560px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="color:#fff;margin:6px 0 2px">اختر البنك (17 بنك) 🏦</h2><button onclick="closeBankPicker()" style="background:transparent;border:none;color:#fff;font-size:22px">→</button></div><input id="bank-search" placeholder="ابحث باسم البنك أو التطبيق 🔍" oninput="renderBankList()" style="width:100%;box-sizing:border-box;background:#1E1E1E;color:#fff;border:1px solid #2E4A3A;border-radius:16px;padding:14px;font-size:16px;text-align:right;outline:none;margin-top:12px" /><div id="bank-list" style="margin-top:14px"></div></div></div>
 <button class="btn btn-gold" style="margin-top:18px;font-size:17px;padding:16px" onclick="closeBban()"><span data-ar="✕ إغلاق والعودة للتطبيق الرئيسي" data-en="✕ Close and return to the main app">✕ إغلاق والعودة للتطبيق الرئيسي</span></button></div></div>
 <div class="portals">
@@ -1569,7 +1569,77 @@ async function uploadToSupabase(file){
   }, 60000);
 })();
 </script>
-<!-- TOMCO FIX-USDT — الصق قبل </body> مباشرة -->
+<!-- TOMCO FIX-USDT — الصق قبل 
+<!-- TOMCO V - FIX v3: تفعيل أيقونات القصص - قراءة مباشرة من products (let) وليس window.products -->
+<script>
+(function(){
+  function listFor(cat){
+    try{
+      var arr = (typeof products !== 'undefined' && products) ? products : [];
+      var list = arr.filter(function(p){ return p && p.cat===cat; });
+      list.sort(function(a,b){ return (Number(b.id)||0) - (Number(a.id)||0); });
+      return list;
+    }catch(e){ return []; }
+  }
+  function latestIn(cat){ var l=listFor(cat); return l.length ? l[0] : null; }
+  window.tomcoLatestId = function(cat){ var p=latestIn(cat); return p ? p.id : null; };
+  window.tomcoStoryImg = function(cat, fallback){
+    var p = latestIn(cat);
+    if(!p) return fallback;
+    if(p.gallery && p.gallery[0]) return p.gallery[0];
+    return p.img || fallback;
+  };
+  function seenMap(){ try{ return JSON.parse(localStorage.getItem('tomco_story_seen')||'{}'); }catch(e){ return {}; } }
+  window.tomcoStorySeen = seenMap;
+
+  window.renderStories = function(){
+    var box = document.getElementById('reels'); if(!box) return;
+    var seen = seenMap();
+    var isAr = (typeof lang !== 'undefined' ? lang : 'ar') === 'ar';
+    var defs = [
+      {cat:'cars',  label: isAr?'وصل حديثاً 🚗':'Just arrived 🚗', fb:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=200'},
+      {cat:'real',  label: isAr?'جولة في الفيلا 🏠':'Villa tour 🏠', fb:'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=200'},
+      {cat:'goods', label: isAr?'بضاعة جديدة 🛒':'New goods 🛒', fb:'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=200'}
+    ];
+    box.innerHTML = defs.map(function(r){
+      var latest = latestIn(r.cat);
+      var lid = latest ? latest.id : null;
+      var unseen = !!(lid && String(seen[r.cat]) !== String(lid));
+      var img = window.tomcoStoryImg(r.cat, r.fb);
+      return '<div class="reel '+(unseen?'unseen':'')+'" onclick="openStory(\''+r.cat+'\')"><div class="circ"><img src="'+img+'" alt=""></div><span>'+r.label+'</span></div>';
+    }).join('');
+  };
+
+  window.openStory = function(cat){
+    var latest = latestIn(cat);
+    if(!latest){
+      var msg = (typeof t2==='function') ? t2('لا يوجد عرض جديد في هذا القسم بعد','No new offer in this section yet') : 'لا يوجد عرض جديد في هذا القسم بعد';
+      alert(msg); return;
+    }
+    var seen = seenMap(); seen[cat] = latest.id;
+    localStorage.setItem('tomco_story_seen', JSON.stringify(seen));
+    window.renderStories();
+    if(typeof openP === 'function') openP(latest.id);
+  };
+
+  // حدّث القصص بعد أي render، وبعد تحميل Firebase بفترات مختلفة
+  try{
+    var _r = (typeof render === 'function') ? render : null;
+    if(_r && !window.__tomcoStoriesHooked){
+      window.__tomcoStoriesHooked = true;
+      window.render = function(){ var out=_r.apply(this, arguments); try{ window.renderStories(); }catch(e){} return out; };
+    }
+  }catch(e){}
+  setTimeout(window.renderStories, 500);
+  setTimeout(window.renderStories, 2000);
+  setTimeout(window.renderStories, 5000);
+  // زر طوارئ في الكونسول للفحص: tomcoDebugStories()
+  window.tomcoDebugStories = function(){
+    return {cars: latestIn('cars'), real: latestIn('real'), goods: latestIn('goods'), total: (typeof products!=='undefined'?products.length:0)};
+  };
+})();
+</script>
+</body> مباشرة -->
 <script>
 (function(){
   var URL='https://raw.githubusercontent.com/Tomco73/tomco/main/rates.json';
