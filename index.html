@@ -1606,7 +1606,7 @@ async function uploadToSupabase(file){
 </script>
 
 
-<!-- TOMCO VISITORS V5 - إحصائيات ثابتة آخر الموقع لكل الزوار + لوحة المالك -->
+<!-- TOMCO VISITORS V6 - إصلاح التكرار: إخفاء لوحة الزوار داخل صفحة المالك -->
 <script>
 (function(){
   function getClient(){
@@ -1632,20 +1632,30 @@ async function uploadToSupabase(file){
       var data = res.data || []; var now = new Date();
       var active = data.filter(function(v){ return (now - new Date(v.last_seen)) < 5*60*1000; }).length;
       var today = data.filter(function(v){ return new Date(v.created_at).toDateString() === now.toDateString(); }).length;
-      // لوحة المالك
       var a = document.getElementById('tomcoActiveNow'); if(a) a.textContent = active;
       var tt = document.getElementById('tomcoTodayVisitors'); if(tt) tt.textContent = today;
       var tot = document.getElementById('tomcoTotalVisitors'); if(tot) tot.textContent = data.length;
-      // لوحة الزوار الثابتة آخر الموقع
       var a2 = document.getElementById('tomcoActiveNowGlobal'); if(a2) a2.textContent = active;
       var t2 = document.getElementById('tomcoTodayVisitorsGlobal'); if(t2) t2.textContent = today;
       var tot2 = document.getElementById('tomcoTotalVisitorsGlobal'); if(tot2) tot2.textContent = data.length;
       return {active:active, today:today, total:data.length};
     }catch(e){ return null; }
   };
-  // تحميل أولي + تحديث كل 30 ثانية في كل الموقع
-  setTimeout(function(){ if(window.tomcoLoadStats) window.tomcoLoadStats(); }, 1500);
-  setInterval(function(){ if(window.tomcoLoadStats) window.tomcoLoadStats(); }, 30000);
+  // منع التكرار: لو لوحة المالك ظاهرة، أخفي لوحة الزوار العامة
+  function fixDuplicate(){
+    try{
+      var ob = document.getElementById('owner-box');
+      var g = document.getElementById('tomcoStatsGlobal');
+      if(!ob || !g) return;
+      var ownerVisible = ob.style.display !== 'none' && ob.offsetParent !== null;
+      // owner-box جوة صفحة حسابي، لو الصفحة دي مفتوحة والمالك مسجل دخول، أخفي العامة
+      var acc = document.getElementById('page-account');
+      var accActive = acc && acc.classList.contains('active');
+      if(ownerVisible && accActive){ g.style.display = 'none'; } else { g.style.display = 'block'; }
+    }catch(e){}
+  }
+  setTimeout(function(){ if(window.tomcoLoadStats) window.tomcoLoadStats(); fixDuplicate(); }, 1500);
+  setInterval(function(){ if(window.tomcoLoadStats) window.tomcoLoadStats(); fixDuplicate(); }, 3000);
 })();
 </script>
 </body></html>
