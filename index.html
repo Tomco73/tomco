@@ -1624,6 +1624,8 @@ async function uploadToSupabase(file){
     setTimeout(tomcoTrackVisitor, 60000);
   }
   var tries = 0; var wait = setInterval(function(){ tries++; if(getClient() || tries > 20){ clearInterval(wait); tomcoTrackVisitor(); } }, 500);
+  function tomcoFormatNum(n){ n = Number(n)||0; if(n < 1000) return String(n); if(n < 1000000) return (n/1000).toFixed(1).replace(/\.0$/,'') + 'K'; if(n < 1000000000) return (n/1000000).toFixed(1).replace(/\.0$/,'') + 'M'; return (n/1000000000).toFixed(1).replace(/\.0$/,'') + 'B'; }
+  function tomcoSetNum(id, n){ var el = document.getElementById(id); if(el){ el.textContent = tomcoFormatNum(n); el.title = String(n); } }
   window.tomcoLoadStats = async function(){
     try{
       var client = getClient(); if(!client) return null;
@@ -1632,12 +1634,12 @@ async function uploadToSupabase(file){
       var data = res.data || []; var now = new Date();
       var active = data.filter(function(v){ return (now - new Date(v.last_seen)) < 5*60*1000; }).length;
       var today = data.filter(function(v){ return new Date(v.created_at).toDateString() === now.toDateString(); }).length;
-      var a = document.getElementById('tomcoActiveNow'); if(a) a.textContent = active;
-      var tt = document.getElementById('tomcoTodayVisitors'); if(tt) tt.textContent = today;
-      var tot = document.getElementById('tomcoTotalVisitors'); if(tot) tot.textContent = data.length;
-      var a2 = document.getElementById('tomcoActiveNowGlobal'); if(a2) a2.textContent = active;
-      var t2 = document.getElementById('tomcoTodayVisitorsGlobal'); if(t2) t2.textContent = today;
-      var tot2 = document.getElementById('tomcoTotalVisitorsGlobal'); if(tot2) tot2.textContent = data.length;
+      tomcoSetNum('tomcoActiveNow', active);
+      tomcoSetNum('tomcoTodayVisitors', today);
+      tomcoSetNum('tomcoTotalVisitors', data.length);
+      tomcoSetNum('tomcoActiveNowGlobal', active);
+      tomcoSetNum('tomcoTodayVisitorsGlobal', today);
+      tomcoSetNum('tomcoTotalVisitorsGlobal', data.length);
       return {active:active, today:today, total:data.length};
     }catch(e){ return null; }
   };
