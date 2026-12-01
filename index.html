@@ -353,7 +353,6 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
   </div>
   <div style="font-size:12px;color:#aaa;margin-top:8px">تحديث تلقائي كل 30 ثانية وانت داخل لوحة المالك</div>
 </div>
-<!-- نهاية إحصائيات تومكو -->
 </div></div></div>
 
 <div class="box" id="contact-box" style="border:2px solid #C9A227"><h3 data-ar="💬 راسل الإدارة" data-en="💬 Contact Management">💬 راسل الإدارة</h3><p data-ar="عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك خلال 24 ساعة." data-en="Have a problem or suggestion? Message us and we will reply within 24 hours.">عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك خلال 24 ساعة.</p><button class="btn btn-gold" onclick="toggleContact()"><span data-ar="💬 افتح نموذج المراسلة" data-en="💬 Open contact form">💬 افتح نموذج المراسلة</span></button>
@@ -1597,23 +1596,29 @@ async function uploadToSupabase(file){
 </script>
 
 
-<!-- TOMCO VISITORS - عداد الزوار والناشطين - يعمل في الخلفية فقط -->
+<!-- TOMCO VISITORS V4 - FIX: supabaseClient is let not window -->
 <script>
 (function(){
+  function getClient(){
+    try{ if(typeof window !== 'undefined' && window.supabaseClient) return window.supabaseClient; }catch(e){}
+    try{ if(typeof supabaseClient !== 'undefined' && supabaseClient) return supabaseClient; }catch(e){}
+    return null;
+  }
   async function tomcoTrackVisitor(){
     try{
-      if(!window.supabaseClient) return;
-      let sid = localStorage.getItem('tomco_session');
+      var client = getClient(); if(!client) return;
+      var sid = localStorage.getItem('tomco_session');
       if(!sid){ sid = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); localStorage.setItem('tomco_session', sid); }
-      await window.supabaseClient.from('site_visitors').upsert({ session_id: sid, page: location.pathname + location.search, device: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'phone' : 'desktop', last_seen: new Date().toISOString() }, { onConflict: 'session_id' });
-    }catch(e){}
+      var r = await client.from('site_visitors').upsert({ session_id: sid, page: location.pathname, device: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'phone' : 'desktop', last_seen: new Date().toISOString() }, { onConflict: 'session_id' });
+      if(r && r.error) console.log('tomco visitor error', r.error);
+    }catch(e){ console.log('tomco visitor fail', e); }
     setTimeout(tomcoTrackVisitor, 60000);
   }
-  var tries = 0; var wait = setInterval(function(){ tries++; if(window.supabaseClient || tries > 20){ clearInterval(wait); tomcoTrackVisitor(); } }, 500);
+  var tries = 0; var wait = setInterval(function(){ tries++; if(getClient() || tries > 20){ clearInterval(wait); tomcoTrackVisitor(); } }, 500);
   window.tomcoLoadStats = async function(){
     try{
-      if(!window.supabaseClient) return null;
-      var res = await window.supabaseClient.from('site_visitors').select('session_id,last_seen,created_at');
+      var client = getClient(); if(!client) return null;
+      var res = await client.from('site_visitors').select('session_id,last_seen,created_at');
       if(res.error) throw res.error;
       var data = res.data || []; var now = new Date();
       var active = data.filter(function(v){ return (now - new Date(v.last_seen)) < 5*60*1000; }).length;
@@ -1622,9 +1627,8 @@ async function uploadToSupabase(file){
       var tt = document.getElementById('tomcoTodayVisitors'); if(tt) tt.textContent = today;
       var tot = document.getElementById('tomcoTotalVisitors'); if(tot) tot.textContent = data.length;
       return {active:active, today:today, total:data.length};
-    }catch(e){ return null; }
+    }catch(e){ console.log('tomco stats fail', e); return null; }
   };
-  // تحديث تلقائي لما تكون لوحة المالك مفتوحة
   setInterval(function(){
     try{
       var ob = document.getElementById('owner-box');
