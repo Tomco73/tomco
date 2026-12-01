@@ -1,56 +1,56 @@
 {
   "version": "V79",
-  "updated": "2026-11-30T17:48:10.477Z",
-  "updated_ar": "٣٠‏/١١‏/٢٠٢٦، ٧:٤٨:١٣ م",
+  "updated": "2026-12-01T07:04:45.141Z",
+  "updated_ar": "١‏/١٢‏/٢٠٢٦، ٩:٠٤:٤٧ ص",
   "usdt": {
-    "sell": 12183.73,
-    "buy": 12183.73,
+    "sell": 12175.02,
+    "buy": 12175.02,
     "source": "Binance P2P",
     "fallback": false,
     "offers": [
       {
         "name": "Binance P2P",
-        "sell": 12183.73,
-        "buy": 12183.73
+        "sell": 12175.02,
+        "buy": 12175.02
       }
     ],
-    "price": 12183.73,
-    "value": 12183.73,
-    "rate": 12183.73,
-    "price_sdg": 12183.73
+    "price": 12175.02,
+    "value": 12175.02,
+    "rate": 12175.02,
+    "price_sdg": 12175.02
   },
   "bestUSDT": {
-    "sell": 12183.73,
-    "buy": 12183.73,
+    "sell": 12175.02,
+    "buy": 12175.02,
     "name": "Binance P2P",
-    "price": 12183.73,
-    "value": 12183.73,
-    "rate": 12183.73
+    "price": 12175.02,
+    "value": 12175.02,
+    "rate": 12175.02
   },
   "best_usdt": {
-    "sell": 12183.73,
-    "buy": 12183.73,
+    "sell": 12175.02,
+    "buy": 12175.02,
     "name": "Binance P2P",
-    "price": 12183.73,
-    "value": 12183.73,
-    "rate": 12183.73
+    "price": 12175.02,
+    "value": 12175.02,
+    "rate": 12175.02
   },
   "usd_parallel": {
-    "sell": 12183.73,
-    "buy": 12183.73,
+    "sell": 12175.02,
+    "buy": 12175.02,
     "source": "Binance P2P",
     "fallback": false,
-    "price": 12183.73,
-    "value": 12183.73,
-    "rate": 12183.73
+    "price": 12175.02,
+    "value": 12175.02,
+    "rate": 12175.02
   },
   "bestUSD": {
-    "sell": 12183.73,
-    "buy": 12183.73,
+    "sell": 12175.02,
+    "buy": 12175.02,
     "name": "Binance P2P",
-    "price": 12183.73,
-    "value": 12183.73,
-    "rate": 12183.73
+    "price": 12175.02,
+    "value": 12175.02,
+    "rate": 12175.02
   },
   "official": {
     "buy": null,
@@ -61,15 +61,15 @@
   "all_sources": [
     {
       "name": "Binance P2P",
-      "sell": 12183.73,
-      "buy": 12183.73
+      "sell": 12175.02,
+      "buy": 12175.02
     }
   ],
-  "usdt_price": 12183.73,
-  "usdt_sell": 12183.73,
-  "USDT": 12183.73,
-  "usdtPrice": 12183.73,
-  "USD": 12183.73,
-  "usd": 12183.73,
-  "updatedAt": "2026-11-30T17:48:10.477Z"
+  "usdt_price": 12175.02,
+  "usdt_sell": 12175.02,
+  "USDT": 12175.02,
+  "usdtPrice": 12175.02,
+  "USD": 12175.02,
+  "usd": 12175.02,
+  "updatedAt": "2026-12-01T07:04:45.141Z"
 }
