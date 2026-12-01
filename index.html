@@ -260,6 +260,32 @@ function renderBankList(){
   });
   list.innerHTML=html||'<div style="color:#9FB3C8;text-align:center;padding:20px">لا توجد نتائج</div>';
 }
+function bbanShowMsg(txt){ var m=document.getElementById('bban-msg'); if(m) m.textContent=txt; }
+function bbanCopyText(txt, done){
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ done(true); }).catch(function(){ bbanCopyFallback(txt, done); }); }
+  else bbanCopyFallback(txt, done);
+}
+function bbanCopyFallback(txt, done){
+  try{
+    var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy');
+    document.body.removeChild(ta); done(!!ok);
+  }catch(e){ done(false); }
+}
+function copyBban(){
+  if(bbanBank.mode==='copy'){ bbanShowMsg('انسخ الرقم من داخل تطبيق '+bbanBank.name); return; }
+  var full=bbanFull();
+  if(!full){ bbanShowMsg('⚠️ اكتب رقم حسابك أولاً — بعدين اضغط نسخ'); var inp=document.getElementById('bban-account'); if(inp) inp.focus(); return; }
+  bbanCopyText(full, function(ok){ bbanShowMsg(ok ? '✅ تم النسخ: '+full : 'انسخ يدوياً: '+full); });
+}
+function shareBban(){
+  if(bbanBank.mode==='copy'){ bbanShowMsg('انسخ الرقم من داخل تطبيق '+bbanBank.name); return; }
+  var full=bbanFull();
+  if(!full){ bbanShowMsg('⚠️ اكتب رقم حسابك أولاً — بعدين اضغط مشاركة'); var inp=document.getElementById('bban-account'); if(inp) inp.focus(); return; }
+  var text='رقم BBAN — '+bbanBank.name+': '+full;
+  if(navigator.share){ navigator.share({text:text}).then(function(){ bbanShowMsg('✅ تمت المشاركة'); }).catch(function(){ bbanCopyText(full, function(){ bbanShowMsg('✅ تم النسخ — شاركو من أي مكان: '+full); }); }); }
+  else bbanCopyText(full, function(){ bbanShowMsg('✅ تم النسخ — شاركو من أي مكان: '+full); });
+}
 function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById('bban-account'); if(inp) inp.value=''; updateBban(); closeBankPicker(); }
 </script><!-- STEP 4 FINAL — اختيار البنك: بحث + قائمة البنوك السودانية من الصور -->
 <!-- STEP 4 FIX — قائمة البنوك صفحة كاملة زي الفيديو: عنوان + بحث + قائمة -->
