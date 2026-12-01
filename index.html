@@ -343,7 +343,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <p style="font-size:12px;color:#666;margin:10px 0 0">رتّب العملات بالأسهم ⬆️ ⬇️ — الترتيب البتختارو هنا بيظهر للزوار بنفس الشكل.</p><div id="admin-rates-list" style="margin-top:10px"></div>
 </div>
 
-<!-- 📊 إحصائيات تومكو - داخل لوحة تحكم المالك فقط - آخر اللوحة -->
+<!-- 📊 إحصائيات تومكو - داخل لوحة تحكم المالك فقط -->
 <div style="margin-top:18px;background:#0A1628;border:2px solid #C9A227;border-radius:16px;padding:14px;text-align:center">
   <div style="font-weight:900;font-size:17px;color:#fff;margin-bottom:10px">📊 إحصائيات تومكو</div>
   <div style="display:flex;gap:8px;justify-content:center">
@@ -355,6 +355,16 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 </div>
 </div></div></div>
 
+
+<!-- 📊 إحصائيات تومكو - ثابتة آخر الموقع لكل الزوار - بدون سطر التحديث -->
+<div class="box" id="tomcoStatsGlobal" style="background:#0A1628;border:2px solid #C9A227;border-radius:16px;padding:14px;text-align:center">
+  <div style="font-weight:900;font-size:17px;color:#fff;margin-bottom:10px">📊 إحصائيات تومكو</div>
+  <div style="display:flex;gap:8px;justify-content:center">
+    <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">👥 الناشطين الآن<br><b id="tomcoActiveNowGlobal" style="font-size:22px">...</b></div>
+    <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">📅 زوار اليوم<br><b id="tomcoTodayVisitorsGlobal" style="font-size:22px">...</b></div>
+    <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">🌍 إجمالي الزوار<br><b id="tomcoTotalVisitorsGlobal" style="font-size:22px">...</b></div>
+  </div>
+</div>
 <div class="box" id="contact-box" style="border:2px solid #C9A227"><h3 data-ar="💬 راسل الإدارة" data-en="💬 Contact Management">💬 راسل الإدارة</h3><p data-ar="عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك خلال 24 ساعة." data-en="Have a problem or suggestion? Message us and we will reply within 24 hours.">عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك خلال 24 ساعة.</p><button class="btn btn-gold" onclick="toggleContact()"><span data-ar="💬 افتح نموذج المراسلة" data-en="💬 Open contact form">💬 افتح نموذج المراسلة</span></button>
 <div id="contact-form" style="display:none;margin-top:12px">
 <input id="c-first" placeholder="الاسم الأول" data-ph-ar="الاسم الأول" data-ph-en="First name">
@@ -1596,7 +1606,7 @@ async function uploadToSupabase(file){
 </script>
 
 
-<!-- TOMCO VISITORS V4 - FIX: supabaseClient is let not window -->
+<!-- TOMCO VISITORS V5 - إحصائيات ثابتة آخر الموقع لكل الزوار + لوحة المالك -->
 <script>
 (function(){
   function getClient(){
@@ -1609,9 +1619,8 @@ async function uploadToSupabase(file){
       var client = getClient(); if(!client) return;
       var sid = localStorage.getItem('tomco_session');
       if(!sid){ sid = 'sess_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); localStorage.setItem('tomco_session', sid); }
-      var r = await client.from('site_visitors').upsert({ session_id: sid, page: location.pathname, device: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'phone' : 'desktop', last_seen: new Date().toISOString() }, { onConflict: 'session_id' });
-      if(r && r.error) console.log('tomco visitor error', r.error);
-    }catch(e){ console.log('tomco visitor fail', e); }
+      await client.from('site_visitors').upsert({ session_id: sid, page: location.pathname, device: /Android|iPhone|iPad/i.test(navigator.userAgent) ? 'phone' : 'desktop', last_seen: new Date().toISOString() }, { onConflict: 'session_id' });
+    }catch(e){}
     setTimeout(tomcoTrackVisitor, 60000);
   }
   var tries = 0; var wait = setInterval(function(){ tries++; if(getClient() || tries > 20){ clearInterval(wait); tomcoTrackVisitor(); } }, 500);
@@ -1623,18 +1632,20 @@ async function uploadToSupabase(file){
       var data = res.data || []; var now = new Date();
       var active = data.filter(function(v){ return (now - new Date(v.last_seen)) < 5*60*1000; }).length;
       var today = data.filter(function(v){ return new Date(v.created_at).toDateString() === now.toDateString(); }).length;
+      // لوحة المالك
       var a = document.getElementById('tomcoActiveNow'); if(a) a.textContent = active;
       var tt = document.getElementById('tomcoTodayVisitors'); if(tt) tt.textContent = today;
       var tot = document.getElementById('tomcoTotalVisitors'); if(tot) tot.textContent = data.length;
+      // لوحة الزوار الثابتة آخر الموقع
+      var a2 = document.getElementById('tomcoActiveNowGlobal'); if(a2) a2.textContent = active;
+      var t2 = document.getElementById('tomcoTodayVisitorsGlobal'); if(t2) t2.textContent = today;
+      var tot2 = document.getElementById('tomcoTotalVisitorsGlobal'); if(tot2) tot2.textContent = data.length;
       return {active:active, today:today, total:data.length};
-    }catch(e){ console.log('tomco stats fail', e); return null; }
+    }catch(e){ return null; }
   };
-  setInterval(function(){
-    try{
-      var ob = document.getElementById('owner-box');
-      if(ob && ob.style.display !== 'none' && ob.offsetParent !== null){ if(window.tomcoLoadStats) window.tomcoLoadStats(); }
-    }catch(e){}
-  }, 30000);
+  // تحميل أولي + تحديث كل 30 ثانية في كل الموقع
+  setTimeout(function(){ if(window.tomcoLoadStats) window.tomcoLoadStats(); }, 1500);
+  setInterval(function(){ if(window.tomcoLoadStats) window.tomcoLoadStats(); }, 30000);
 })();
 </script>
 </body></html>
