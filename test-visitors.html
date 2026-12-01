@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فحص الزوار</title><style>body{font-family:system-ui;padding:16px;background:#0A1628;color:#fff} .box{background:#fff;color:#111;border-radius:12px;padding:14px;margin:10px 0} pre{white-space:pre-wrap;word-break:break-word;font-size:13px} button{padding:12px 18px;border-radius:999px;border:0;background:#C9A227;font-weight:900}</style></head><body>
+<h2>🔍 فحص عداد الزوار</h2>
+<div class="box"><b>1. اتصال Supabase:</b><div id="s1">جاري الفحص...</div></div>
+<div class="box"><b>2. قراءة الجدول:</b><div id="s2">...</div></div>
+<div class="box"><b>3. تسجيل زائر تجريبي:</b><div id="s3">...</div></div>
+<button onclick="location.reload()">إعادة الفحص</button>
+<pre id="log"></pre>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var SUPABASE_URL = "https://yypiogsqlfzcgxzdlqir.supabase.co";
+var SUPABASE_ANON = "sb_publishable_qKSAczKQEHh2EwREg3Hqow_dnYOR459";
+function log(m){ document.getElementById('log').textContent += m + "\n"; }
+async function run(){
+  try{
+    if(!window.supabase){ document.getElementById('s1').textContent = '❌ مكتبة Supabase ما اتحملت - مشكلة انترنت'; return; }
+    var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+    document.getElementById('s1').textContent = '✅ تم إنشاء العميل - ' + SUPABASE_URL;
+    var r1 = await client.from('site_visitors').select('session_id,last_seen,created_at').limit(5);
+    if(r1.error){ document.getElementById('s2').textContent = '❌ خطأ قراءة: ' + r1.error.message + ' | كود: ' + r1.error.code; log('READ ERROR: ' + JSON.stringify(r1.error)); }
+    else { document.getElementById('s2').textContent = '✅ القراءة نجحت - عدد الصفوف: ' + (r1.data||[]).length; log('READ OK: ' + JSON.stringify(r1.data)); }
+    var sid = 'test_' + Date.now();
+    var r2 = await client.from('site_visitors').upsert({session_id: sid, page: '/test', device: 'test', last_seen: new Date().toISOString()}, {onConflict: 'session_id'});
+    if(r2.error){ document.getElementById('s3').textContent = '❌ خطأ تسجيل: ' + r2.error.message + ' | كود: ' + r2.error.code; log('INSERT ERROR: ' + JSON.stringify(r2.error)); }
+    else { document.getElementById('s3').textContent = '✅ التسجيل نجح! العداد شغال - احذف الصف test_ من الجدول'; log('INSERT OK'); }
+  }catch(e){ log('EXCEPTION: ' + e.message); document.getElementById('s1').textContent = '❌ استثناء: ' + e.message; }
+}
+run();
+</script></body></html>
