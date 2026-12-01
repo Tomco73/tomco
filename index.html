@@ -20,7 +20,10 @@ header{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;paddin
 .logo{font-weight:900;font-size:24px;letter-spacing:1px}.logo span{color:var(--gold)}
 .search{flex:1;background:#fff;border-radius:999px;padding:9px 12px;display:flex;gap:6px}.search input{border:0;outline:0;width:100%;font-size:14px;font-family:inherit}
 .lang{background:var(--gold);border:0;padding:8px 12px;border-radius:999px;font-weight:900;cursor:pointer}
-.reels{display:flex;gap:12px;overflow:auto;padding:12px 14px}.reel{min-width:78px;text-align:center;cursor:pointer}.reel .circ{width:66px;height:66px;border-radius:50%;border:3px solid var(--gold);overflow:hidden;margin:auto}.reel img{width:100%;height:100%;object-fit:cover}.reel span{font-size:11px;font-weight:700}
+.reels{display:flex;gap:12px;overflow:auto;padding:12px 14px}.reel{min-width:78px;text-align:center;cursor:pointer;position:relative}.reel .circ{width:66px;height:66px;border-radius:50%;border:3px solid #ddd;overflow:hidden;margin:auto;position:relative}
+.reel.unseen .circ{border-color:#C9A227;box-shadow:0 0 0 3px rgba(201,162,39,.25),0 0 14px rgba(201,162,39,.65);animation:tomcoPulse 1.6s infinite}
+.reel.unseen .circ::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;background:#FF3B30;border:2px solid #fff;border-radius:50%;z-index:2}
+@keyframes tomcoPulse{0%{box-shadow:0 0 0 0 rgba(201,162,39,.55)}100%{box-shadow:0 0 0 10px rgba(201,162,39,0)}}.reel img{width:100%;height:100%;object-fit:cover}.reel span{font-size:11px;font-weight:700}
 .hero{margin:0 14px;background:linear-gradient(135deg,#0A1628,#1B4F72);color:#fff;border-radius:20px;padding:20px}.hero h1{font-size:24px}.hero h1 span{color:var(--gold)}.hero p{opacity:.85;margin-top:8px}.hero .trust{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.hero .trust span{background:rgba(255,255,255,.15);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .portals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}.portal{background:#fff;border-radius:20px;padding:18px 10px;text-align:center;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.06);border:2px solid transparent}.portal.active{border-color:var(--gold)}.portal b{font-size:32px;display:block}.portal strong{display:block;margin-top:6px}.portal small{color:#666}
 .filters{display:flex;gap:8px;padding:0 14px 12px;overflow:auto}.filters button{white-space:nowrap;border:1px solid #ddd;background:#fff;padding:9px 15px;border-radius:999px;font-weight:700;cursor:pointer;font-family:inherit}.filters button.active{background:var(--navy);color:#fff}
@@ -417,7 +420,15 @@ let list=products.filter(p=> (q?true:p.cat==portal) && (q?true:(filter=='الك�
  document.getElementById('grid-cars').innerHTML=products.filter(p=>p.cat=='cars').map(card).join('');
  document.getElementById('grid-real').innerHTML=products.filter(p=>p.cat=='real').map(card).join('');
  document.getElementById('grid-goods').innerHTML=products.filter(p=>p.cat=='goods').map(card).join('');
- document.getElementById('reels').innerHTML=[[t('وصل حديثاً 🚗','Just arrived 🚗'),'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=200'],[t('جولة في الفيلا 🏠','Villa tour 🏠'),'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=200'],[t('بضاعة جديدة 🛒','New goods 🛒'),'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=200']].map(r=>`<div class="reel" onclick="alert(t2('افتح فيديوهاتنا على تيك توك / انستقرام','Open our videos on TikTok / Instagram'))"><div class="circ"><img src="${r[1]}"></div><span>${r[0]}</span></div>`).join('');
+ /* TOMCO STORIES: latest offer per category + unseen alert */
+function tomcoStorySeen(){try{return JSON.parse(localStorage.getItem('tomco_story_seen')||'{}')}catch(e){return{}}}
+function tomcoLatestId(cat){let list=products.filter(p=>p.cat==cat);return list.length?list[list.length-1].id:null}
+function tomcoStoryImg(cat,fallback){let id=tomcoLatestId(cat);let p=products.find(x=>x.id==id);return p?p.img:fallback}
+document.getElementById('reels').innerHTML=[
+ {cat:'cars',label:t('وصل حديثاً 🚗','Just arrived 🚗'),fb:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=200'},
+ {cat:'real',label:t('جولة في الفيلا 🏠','Villa tour 🏠'),fb:'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=200'},
+ {cat:'goods',label:t('بضاعة جديدة 🛒','New goods 🛒'),fb:'https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=200'}
+].map(r=>{let lid=tomcoLatestId(r.cat);let seen=tomcoStorySeen();let unseen=lid&&String(seen[r.cat])!==String(lid);return `<div class="reel ${unseen?'unseen':''}" onclick="openStory('${r.cat}')"><div class="circ"><img src="${tomcoStoryImg(r.cat,r.fb)}"></div><span>${r.label}</span></div>`}).join('');
  document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
  let cl=document.getElementById('cart-list');
  if(cl){cl.innerHTML=cart.length?cart.map((it,i)=>{let p=products.find(x=>x.id==it.id);return `<p>${p?t(p.ar,p.en):''} × ${it.qty} - ${(p?livePrice(p)*it.qty:0).toLocaleString()} <button onclick="removeCart(${i})">✕</button></p>`}).join(''):t('السلة فارغة','Cart is empty'); document.getElementById('cart-total').textContent=cart.length?`${t('الإجمالي:','Total:')} ${cart.reduce((a,it)=>{let p=products.find(x=>x.id==it.id);return a+(p?livePrice(p)*it.qty:0)},0).toLocaleString()} ${lang=='ar'?'ج.س':'SDG'}`:'';}
@@ -453,6 +464,15 @@ function galGo(i){galShow(i);galHold10();}
 let heroIdx=0, heroTimer=null;
 function heroShow(i){let imgs=document.querySelectorAll('#hero-carousel img');if(!imgs.length)return;heroIdx=(i+imgs.length)%imgs.length;imgs.forEach((im,j)=>im.classList.toggle('on',j===heroIdx));document.querySelectorAll('.hero-dots button').forEach((d,j)=>d.classList.toggle('on',j===heroIdx));let lb=document.getElementById('hero-label');if(lb){let cur=imgs[heroIdx];lb.textContent=lang=='ar'?cur.dataset.ar:cur.dataset.en;}}
 function heroStart(){if(heroTimer)clearInterval(heroTimer);heroTimer=setInterval(()=>heroShow(heroIdx+1),4000);}
+
+function openStory(cat){
+ let list=products.filter(p=>p.cat==cat);
+ if(!list.length){alert(t2('لا يوجد عرض جديد في هذا القسم بعد','No new offer in this section yet'));return}
+ let latest=list[list.length-1];
+ let seen=tomcoStorySeen(); seen[cat]=latest.id; localStorage.setItem('tomco_story_seen',JSON.stringify(seen));
+ // open latest offer INSIDE site, do not leave site
+ openP(latest.id);
+}
 function openP(id){let p=products.find(x=>x.id==id);views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
  let specHtml=Object.entries(p.spec||{}).map(([k,v])=>`<div><b>${specLabel(k)}</b>${specVal(v)}</div>`).join('');
  galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div><p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
@@ -462,6 +482,7 @@ function openP(id){let p=products.find(x=>x.id==id);views[id]=(views[id]||0)+1;l
  <button class="btn btn-green" style="margin-top:10px" onclick="waInquiry(${p.id})">💬 ${t2('تواصل معي الآن - واتساب','Contact Me Now - WhatsApp')}</button>
  <button class="btn btn-gold" style="margin-top:8px" onclick="shareP(${p.id})">🔗 ${t2('مشاركة العرض','Share Offer')}</button>
  ${p.cat=='goods'?(p.status=='تم البيع'?`<button class="btn" style="margin-top:8px;background:#ccc;color:#666" disabled>✅ ${t('تم البيع - العرض ده اتباع','Sold - this offer is sold')}</button>`:`<button class="btn" style="margin-top:8px" onclick="addCart(${p.id});closeModal()">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}
+ <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;background:#000;color:#fff" onclick="window.open('https://www.tiktok.com/@tomco.app','_blank')">🎵 ${t2('شاهد في تيك توك','Watch on TikTok')}</button><button class="btn" style="flex:1;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);color:#fff" onclick="window.open('https://www.instagram.com/tomco202','_blank')">📸 ${t2('شاهد في انستقرام','Watch on Instagram')}</button></div>
  <button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #ddd" onclick="closeModal()">${t2('إغلاق','Close')}</button>`;
  document.getElementById('modal').classList.add('open');render();galStart();}
 function closeModal(){document.getElementById('modal').classList.remove('open');galStop();if(galHold)clearTimeout(galHold);}
