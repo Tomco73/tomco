@@ -404,7 +404,7 @@ let lang=(localStorage.getItem('tomco_lang')||'ar');
 let portal='cars';
 let filter='الكل';
 let products=[]; // Tomco V - No demo offers - real offers come from Firestore only
-try{ var _lp=JSON.parse(localStorage.getItem('tomco_products')||'[]'); if(_lp.length){ var _clean=_lp.filter(function(x){ return [401,402,403,501,502,503,601,602,603].indexOf(Number(x.id))===-1; }); if(_clean.length!==_lp.length) localStorage.setItem('tomco_products', JSON.stringify(_clean)); } }catch(e){} - real offers come from Firestore only
+try{ var _lp=JSON.parse(localStorage.getItem('tomco_products')||'[]'); if(_lp.length){ var _clean=_lp.filter(function(x){ return [401,402,403,501,502,503,601,602,603].indexOf(Number(x.id))===-1; }); if(_clean.length!==_lp.length) localStorage.setItem('tomco_products', JSON.stringify(_clean)); } }catch(e){}
 let saved=[];
 let cart=JSON.parse(localStorage.getItem('tomco_cart')||'[]');
 let views=JSON.parse(localStorage.getItem('tomco_views')||'{}');
