@@ -434,12 +434,12 @@ let list=products.filter(p=> (q?true:p.cat==portal) && (q?true:(filter=='الك�
  document.getElementById('grid-goods').innerHTML=products.filter(p=>p.cat=='goods').map(card).join('');
  /* TOMCO STORIES: latest offer per category + unseen alert */
 function tomcoStorySeen(){try{return JSON.parse(localStorage.getItem('tomco_story_seen')||'{}')}catch(e){return{}}}
-function tomcoLatestId(cat){let list=products.filter(p=>p.cat==cat);return list.length?list[0].id:null} // FIX: products sorted newest-first, so [0] is newest
+function tomcoLatestId(cat){let list=products.filter(p=>p.cat==cat && p.status=='متاح');return list.length?list[0].id:null} // newest AVAILABLE only
 function tomcoStoryImg(cat,fallback){let id=tomcoLatestId(cat);let p=products.find(x=>x.id==id);return p?p.img:fallback}
 document.getElementById('reels').innerHTML=[
- {cat:'cars',label:t('وصل حديثاً 🚗','Just arrived 🚗'),fb:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="%23E8E8E8"/><text x="100" y="115" font-size="70" text-anchor="middle">🚗</text></svg>'},
- {cat:'real',label:t('جولة في الفيلا 🏠','Villa tour 🏠'),fb:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="%23E8E8E8"/><text x="100" y="115" font-size="70" text-anchor="middle">🏠</text></svg>'},
- {cat:'goods',label:t('بضاعة جديدة 🛒','New goods 🛒'),fb:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="%23E8E8E8"/><text x="100" y="115" font-size="70" text-anchor="middle">🛒</text></svg>'}
+ {cat:'cars',label:t('وصل حديثاً 🚗','Just arrived 🚗'),fb:'data:image/svg+xml;utf8,[STRIPPED]'},
+ {cat:'real',label:t('جولة في الفيلا 🏠','Villa tour 🏠'),fb:'data:image/svg+xml;utf8,[STRIPPED]'},
+ {cat:'goods',label:t('بضاعة جديدة 🛒','New goods 🛒'),fb:'data:image/svg+xml;utf8,[STRIPPED]'}
 ].map(r=>{let lid=tomcoLatestId(r.cat);let seen=tomcoStorySeen();let unseen=lid&&String(seen[r.cat])!==String(lid);return `<div class="reel ${unseen?'unseen':''}" onclick="openStory('${r.cat}')"><div class="circ"><img src="${tomcoStoryImg(r.cat,r.fb)}"></div><span>${r.label}</span></div>`}).join('');
  document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
  let cl=document.getElementById('cart-list');
@@ -478,9 +478,9 @@ function heroShow(i){let imgs=document.querySelectorAll('#hero-carousel img');if
 function heroStart(){if(heroTimer)clearInterval(heroTimer);heroTimer=setInterval(()=>heroShow(heroIdx+1),4000);}
 
 function openStory(cat){
- let list=products.filter(p=>p.cat==cat);
- if(!list.length){alert(t2('لا يوجد عرض جديد في هذا القسم بعد','No new offer in this section yet'));return}
- let latest=list[0]; // FIX: newest, not oldest
+ let list=products.filter(p=>p.cat==cat && p.status=='متاح');
+ if(!list.length){alert(t2('لا يوجد عرض متاح في هذا القسم بعد','No available offer in this section yet'));return}
+ let latest=list[0]; // newest available
  let seen=tomcoStorySeen(); seen[cat]=latest.id; localStorage.setItem('tomco_story_seen',JSON.stringify(seen));
  // open latest offer INSIDE site, do not leave site
  openP(latest.id);
@@ -725,7 +725,8 @@ async function seedIfEmpty(){ return; /* seeding disabled - no demo offers */
 if(db){
   onSnapshot(colRef(), async (snap)=>{
     if(snap.empty){ products=[]; try{ render(); renderAdmin(); }catch(e){} return; }
-    const list=[]; snap.forEach(d=>{ const v=d.data(); v.id=Number(d.id)||v.id; list.push(v); }); // No auto-delete anymore - your real offers are safe
+    const DEMO_IDS=[401,402,403,501,502,503,601,602,603];
+    const list=[]; snap.forEach(d=>{ const v=d.data(); v.id=Number(d.id)||v.id; if(DEMO_IDS.indexOf(Number(v.id))!==-1){ try{ deleteDoc(doc(db,"products",String(v.id))); }catch(e){} return; } list.push(v); });
     list.sort((a,b)=>b.id-a.id);
     products=list; try{ window.purgeSoldOld(); }catch(e){} try{ render(); renderAdmin(); }catch(e){}
   }, (e)=>{ console.log("Firestore listen failed",e); });
