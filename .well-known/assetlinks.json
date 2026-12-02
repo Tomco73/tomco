@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.tomco_three.twa",
+        "sha256_cert_fingerprints": ["BA:5B:65:4E:FD:1E:1A:1A:5F:70:50:BB:C9:AA:2C:80:9D:46:35:CA:B0:97:EB:1F:BD:91:A2:0B:B8:3C:D5:88"]
+      }
+    }]
