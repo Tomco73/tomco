@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <script>
-/* TOMCO V99 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
+/* TOMCO V114 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
 (function(){ try{
   if((location.search||'').indexOf('fresh=1')===-1) return;
@@ -1113,8 +1113,7 @@ window.tomcoMergeProducts=function(cloudList){
     merged=merged.filter(function(pp){
       if(!pp || pp.id==null) return false;
       if(!Number.isFinite(Number(pp.id))) return false; /* V105: marker doc */
-      var _wtM=0; try{ _wtM=Number(localStorage.getItem('tomco_wipe_ts')||0)||0; }catch(e){}
-      if(_wtM && Number(pp.id)<_wtM) return false; /* V105: pre-wipe offer - never come back */
+      /* TOMCO FIX - V114: wipe_ts filter REMOVED - never drop offers by wipe time. */
       var inCloud=(cloudList||[]).some(function(c){return String(c.id)===String(pp.id);});
       if(inCloud) return true;
       return (now-Number(pp.id))<FRESH;
@@ -1143,13 +1142,13 @@ window.tomcoRepushLocalOffers=async function(cloudList){
     var DEMO=[401,402,403,501,502,503,601,602,603];
     var LEGACY='1795639736670';
     var cloudIds={}; (cloudList||[]).forEach(function(c){ if(c&&c.id!=null) cloudIds[String(c.id)]=1; });
-    var _wtR=0; try{ _wtR=Number(localStorage.getItem('tomco_wipe_ts')||0)||0; }catch(e){}
+    /* TOMCO FIX - V114: wipe_ts REMOVED from re-push. */
     var cands=(products||[]).filter(function(pp){
       if(!pp || pp.id==null) return false;
       if(cloudIds[String(pp.id)]) return false; // already in cloud
       if(DEMO.indexOf(Number(pp.id))!==-1) return false;
       if(String(pp.id)===LEGACY) return false; // never touch the old broken offer
-      if(_wtR && Number(pp.id)<_wtR) return false; // V105: never re-push pre-wipe offers
+      /* TOMCO FIX - V114: pre-wipe re-push block REMOVED. */
       if((now-Number(pp.id))>7*24*60*60*1000) return false; // only recent offers (last 7 days)
       var g=pp.gallery||[];
       if(g.length) return true;
@@ -1178,6 +1177,8 @@ window.tomcoRepushLocalOffers=async function(cloudList){
    than wipeTs, and the guard (tomcoGuardList) deletes any cloud offer older than wipeTs. */
 window.tomcoWipeTs=function(){ try{ var t=Number(localStorage.getItem('tomco_wipe_ts')||0); return t||0; }catch(e){ return 0; } };
 window.tomcoWipeAll=async function(){
+  /* TOMCO FIX - V114: wipe is MANUAL-ONLY. Never auto-run. Double-confirm required. */
+  try{ if(!confirm('تحذير: مسح شامل!\n\nحيمسح كل العروض من السحابة. متأكد؟')) return; if(!confirm('تأكيد أخير: امسح كل العروض؟')) return; }catch(e){ return; }
   if(window.__tomcoWipeRunning) return; window.__tomcoWipeRunning=true;
   try{
     var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents';
@@ -1237,18 +1238,11 @@ window.tomcoClearOldLocal=function(cut){
   }catch(e){}
 };
 window.tomcoGuardList=function(list){
-  var wt=0; try{ wt=Number(localStorage.getItem('tomco_wipe_ts')||0)||0; }catch(e){}
-  if(!wt) return list;
-  var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents';
-  return (list||[]).filter(function(o){
-    if(!o || o.id==null) return false;
-    if(!Number.isFinite(Number(o.id))) return false;
-    if(Number(o.id)<wt){
-      try{ fetch(FS+'/products/'+encodeURIComponent(String(o.id)), {method:'DELETE', headers: window.tomcoAuthHeadersSync()}); }catch(e){}
-      return false;
-    }
-    return true;
-  });
+  /* TOMCO FIX - V114: guard DISABLED. It used to delete/hide every offer with
+     id < tomco_wipe_ts (and wipe_ts was re-stamped on every page load), so a
+     just-added offer appeared once and then vanished from display while
+     still existing in Firestore. Now: pass-through, never deletes, never hides. */
+  return list;
 };
 window.loadProductsFromCloud=async function(){
   var done=false;
@@ -1313,7 +1307,7 @@ window.loadProductsFromCloud=async function(){
   }catch(e){}
 };
 
-setTimeout(function(){ try{ window.tomcoWipeAll(); }catch(e){} }, 100); /* V105: wipe-all runs BEFORE the first list load */
+/* TOMCO FIX - V114: AUTO-WIPE REMOVED. tomcoWipeAll must NEVER run on page load. Wipe is manual-only. */
 setTimeout(function(){ try{ window.loadProductsFromCloud(); }catch(e){} }, 1000);
 setTimeout(function(){ try{ window.tomcoRepushLocalOffers(null); }catch(e){} }, 3000); /* V95: re-push on its own timer, not tied to list fetch */
 setInterval(function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} } }, 60000);
