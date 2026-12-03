@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <script>
-/* TOMCO V114 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
+/* TOMCO V115 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
 (function(){ try{
   if((location.search||'').indexOf('fresh=1')===-1) return;
@@ -546,7 +546,7 @@ window.handleImgFiles=async function(input){ let files=Array.prototype.slice.cal
 window.renderImgPreviews=function(){ let box=document.getElementById('img-previews'); let cnt=document.getElementById('img-count'); if(!box) return; let imgs=(window.pendingGallery||[]).filter(Boolean); box.innerHTML=imgs.map(function(d,i){ return '<div style="position:relative"><img src="'+d+'" style="width:100%;height:90px;object-fit:cover;border-radius:10px"><span style="position:absolute;top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px">'+(i+1)+'</span></div>'; }).join(''); if(cnt) cnt.textContent=imgs.length? (lang=='ar'?'تم اختيار '+imgs.length+' من 6 صور ✅':'Picked '+imgs.length+' of 6 photos ✅') : ''; };
 window.handleImgFile=function(idx,input){ let files=input.files?Array.prototype.slice.call(input.files):[]; if(files.length){ let dt=new DataTransfer(); files.forEach(function(f){dt.items.add(f);}); let fake={files:dt.files}; window.handleImgFiles(fake); } };
 window.clearImgPickers=function(){ window.pendingGallery=['','','','','','']; let box=document.getElementById('img-previews'); if(box) box.innerHTML=''; let cnt=document.getElementById('img-count'); if(cnt) cnt.textContent=''; document.querySelectorAll('#img-pickers input[type=file]').forEach(function(el){el.value='';}); };
-function getGallery(p){if(p.gallery&&p.gallery.length)return p.gallery.slice(0,6);let base=p.img.split('?')[0];let q=p.img.includes('?')?'?'+p.img.split('?')[1]:'?w=800';let sep=q.includes('w=')?'&':'?';let vars=['','&crop=top','&crop=bottom','&crop=left','&crop=right','&crop=entropy'];return vars.map(v=>base+q+sep.replace('&','')+v).slice(0,6);}
+function getGallery(p){if(p.gallery&&p.gallery.length)return p.gallery.slice(0,6);var _gi=p.img||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800';p.img=_gi;let base=_gi.split('?')[0];let q=p.img.includes('?')?'?'+p.img.split('?')[1]:'?w=800';let sep=q.includes('w=')?'&':'?';let vars=['','&crop=top','&crop=bottom','&crop=left','&crop=right','&crop=entropy'];return vars.map(v=>base+q+sep.replace('&','')+v).slice(0,6);}
 function galShow(i){if(!galList.length)return;galIdx=(i+galList.length)%galList.length;let im=document.getElementById('gal-img');if(im)im.src=galList[galIdx];let c=document.getElementById('gal-count');if(c)c.textContent=(galIdx+1)+' / '+galList.length;document.querySelectorAll('.g-dot').forEach((d,j)=>d.classList.toggle('on',j===galIdx));document.querySelectorAll('.g-thumbs img').forEach((t,j)=>t.classList.toggle('on',j===galIdx));}
 function galNext(){galShow(galIdx+1);}
 function galPrev(){galShow(galIdx-1);}
@@ -584,6 +584,9 @@ async function openStory(cat){
   if(!target){
     var inCat=products.filter(function(p){return p.cat==cat;});
     var list=inCat.filter(function(p){return p.status=='متاح';});
+    /* TOMCO FIX - V115: if nothing is marked متاح, an offer whose status field is
+       simply missing must still open (never open محجوز / تم البيع). */
+    if(!list.length){ list=inCat.filter(function(p){ return !p.status || String(p.status).trim()===''; }); }
     if(!list.length){
       if(inCat.length){alert(t2('في '+inCat.length+' عرض في هذا القسم لكن لا يوجد عرض متاح الآن','There are '+inCat.length+' offers in this section but none is available right now'));}
       else{alert(t2('لا يوجد عرض في هذا القسم بعد','No offer in this section yet'));}
@@ -591,13 +594,45 @@ async function openStory(cat){
     }
     target=list.slice().sort(function(a,b){return (Number(b.id)||0)-(Number(a.id)||0);})[0];
   }
-  var exists=products.some(function(p){return String(p.id)===String(target.id);});
-  if(!exists){ products.unshift(target); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} }
+  /* TOMCO FIX - V115: normalize the cloud target (a doc missing img/gallery/spec
+     used to make openP throw silently, so the story "refused" to open).
+     Replace any stale local copy with the full cloud copy. */
+  try{
+    target.img = target.img || (target.gallery&&target.gallery[0]) || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800';
+    target.gallery = (target.gallery&&target.gallery.length) ? target.gallery.slice(0,6) : [target.img];
+    target.spec = target.spec || {};
+    target.ar = target.ar || target.en || '';
+    target.en = target.en || target.ar || '';
+    target.status = target.status || 'متاح';
+    var _ex = products.findIndex(function(pp){ return String(pp.id)===String(target.id); });
+    if(_ex>=0){ products[_ex]=target; } else { products.unshift(target); }
+    try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){}
+  }catch(e){}
   var seen=tomcoStorySeen(); seen[cat]=target.id; try{localStorage.setItem('tomco_story_seen',JSON.stringify(seen));}catch(e){}
   /* TOMCO V90 - mark seen BEFORE opening, so a failure while opening can never leave the dot stuck */
-  try{openP(target.id);}catch(e){} try{render();}catch(e){}
+  var _opened=false;
+  try{ openP(target.id); _opened=true; }catch(e){}
+  /* TOMCO FIX - V115: FALLBACK OPEN. If openP throws for any reason, render the
+     offer directly instead of silently refusing. */
+  if(!_opened){
+    try{
+      var _g=(target.gallery&&target.gallery.length)?target.gallery:[target.img];
+      var _sh=document.getElementById('sheet');
+      if(_sh){
+        _sh.innerHTML='<div class="g-gal"><img id="gal-img" src="'+_g[0]+'" onclick="galHold10()"></div>'
+          +'<h2>'+(lang=='ar'?(target.ar||''):(target.en||target.ar||''))+'</h2>'
+          +'<div class="price" style="font-size:20px">'+(target.priceTxt||'')+'</div>'
+          +'<p>#'+target.id+'</p>'
+          +(target.desc?'<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">'+target.desc+'</div>':'')
+          +'<button class="btn btn-green" style="margin-top:10px" onclick="waInquiry('+target.id+')">💬 '+(lang=='ar'?'تواصل معي الآن - واتساب':'Contact Me Now - WhatsApp')+'</button>'
+          +'<button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #ddd" onclick="closeModal()">'+(lang=='ar'?'إغلاق':'Close')+'</button>';
+        document.getElementById('modal').classList.add('open');
+      }
+    }catch(e2){}
+  }
+  try{render();}catch(e){}
 }
-function openP(id){let p=products.find(x=>x.id==id);views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
+function openP(id){let p=products.find(x=>x.id==id);if(!p){alert(t2('العرض ده ما اتلقى في القائمة - حدّث الصفحة وحاول تاني','Offer not found in the list - reload and retry'));return;}views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
  let specHtml=Object.entries(p.spec||{}).map(([k,v])=>`<div><b>${specLabel(k)}</b>${specVal(v)}</div>`).join('');
  galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div><p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
  <div class="spec">${specHtml}</div>
