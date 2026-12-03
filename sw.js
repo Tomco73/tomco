@@ -1,6 +1,6 @@
-/* Tomco SW V107 - network-first for pages, cache-first for assets, wipe old caches.
+/* Tomco SW V99 - network-first for pages, cache-first for assets, wipe old caches.
    Byte-change in THIS file is what forces every phone to drop the stale tomco-v6 cache. */
-var CACHE='tomco-v107';
+var CACHE='tomco-v99';
 self.addEventListener('install', function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(['/']); }).catch(function(){}));
