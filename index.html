@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <script>
-/* TOMCO V131 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
+/* TOMCO V132 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
 (function(){ try{
   if((location.search||'').indexOf('fresh=1')===-1) return;
@@ -1623,7 +1623,7 @@ window.addProduct=async function(){
       }
       alert(t2('تعذر الحفظ في السحابة:\n'+(_rb&&_rb.error?_rb.error:(e.message||e))+'\n\nلو ما سجلت دخول كمالك، افتح حسابي وسجّل دخول أولاً','Could not save to the cloud:\n'+(_rb&&_rb.error?_rb.error:(e.message||e))+'\n\nIf you are not logged in as owner, open My Account and log in first')); return;
     }catch(_e2){ alert(t2('تعذر الحفظ في السحابة:\n'+(_e2.message||_e2),'Could not save to the cloud:\n'+(_e2.message||_e2))); return; }
-  }check Firestore rules')); } }
+  } }
   if(!db){ alert(t2('Firebase غير متصل - المنتج حيتحفظ في هاتفك فقط وما حيظهر للزوار','Firebase NOT connected - product will save locally only and will NOT show to visitors')); }
   products.unshift(np); localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
 };
