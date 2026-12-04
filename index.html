@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <script>
-/* TOMCO V127 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
+/* TOMCO V126 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
 (function(){ try{
   if((location.search||'').indexOf('fresh=1')===-1) return;
@@ -398,6 +398,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <div style="font-weight:900">☁️ مزامنة السحابة</div>
 <div id="tomco-sync-status" style="font-size:13px;color:#ccc;margin-top:6px">اضغط فحص المزامنة عشان تعرف شنو في ذاكرة الهاتف بس وشنو وصل السحابة.</div>
 <button class="btn" style="margin-top:8px" onclick="window.tomcoSyncCheck&&window.tomcoSyncCheck()">🔄 فحص المزامنة</button>
+<button class="btn" style="margin-top:8px;background:#7A1010;border-color:#FF6B6B" onclick="window.tomcoDeleteLegacyOffer&&window.tomcoDeleteLegacyOffer()">🗑️ حذف العرض القديم 1795639736670</button>
 </div><div id="admin-panel" style="display:block;margin-top:14px">
 <select id="a-cat"><option data-ar="سيارات" data-en="Cars">سيارات</option><option data-ar="عقارات" data-en="Real Estate">عقارات</option><option data-ar="بضائع" data-en="Goods">بضائع</option></select>
 <input id="a-title-ar" placeholder="الاسم بالعربي - مثال: تويوتا لاندكروزر 2022" data-ph-ar="الاسم بالعربي - مثال: تويوتا لاندكروزر 2022" data-ph-en="Name in Arabic">
@@ -1193,7 +1194,78 @@ window.tomcoSyncCheck=async function(){
   }catch(e){ lines.push('❌ الفحص نفسو فشل: '+(e.message||e)); show(); }
 };
 
- for(var k in f) o[k]=fsDecode(f[k]); return o; }
+window.tomcoDeleteLegacyOffer=async function(){
+  /* TOMCO V113 - DELETE LEGACY OFFER 1795639736670 (user order: "امسح").
+     The old Nov 25 offer is hidden from display, has broken gallery data, and is the
+     multi-MB doc that chokes the full-list GET. Deletion uses the OWNER's own login
+     token (REST DELETE) - never any hardcoded credential. Verifies with a GET after:
+     404 = really gone. */
+  var LEGACY='1795639736670';
+  try{
+    if(!confirm('حذف نهائي - ما بيرجع!\n\nحيتمسح العرض القديم '+LEGACY+' من Firestore نهائياً.\nما في عروض ظاهرة حتتأثر.\n\nمتأكد؟')) return;
+    if(!confirm('تأكيد أخير: امسح العرض القديم '+LEGACY+'؟')) return;
+    var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){}
+    if(!tok){ alert('سجّل دخول كمالك أولاً من حسابي، وبعدين اضغط الزر تاني'); return; }
+    var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents';
+    var st=document.getElementById('tomco-sync-status'); if(st) st.innerHTML='جارٍ حذف العرض القديم...';
+    var del=await fetch(FS+'/products/'+LEGACY, {method:'DELETE', headers:{Authorization:'Bearer '+tok}});
+    if(!del.ok && del.status!==404){ var t=''; try{ t=await del.text(); }catch(e){} alert('تعذّر الحذف: HTTP '+del.status+'\n'+(t||'').slice(0,200)); if(st) st.innerHTML='تعذّر حذف العرض القديم: HTTP '+del.status; return; }
+    await new Promise(function(r){setTimeout(r,1200);});
+    var chk=await fetch(FS+'/products/'+LEGACY);
+    if(chk.status===404){
+      if(st) st.innerHTML='✅ العرض القديم '+LEGACY+' اتمسح نهائياً من السحابة.';
+      try{ if(window.loadProductsFromCloud) await window.loadProductsFromCloud(); }catch(e){}
+      try{ render(); renderAdmin(); }catch(e){}
+      alert('✅ تم الحذف نهائياً\n\nالعرض القديم '+LEGACY+' اتمسح من Firestore.\nافتح فحص المزامنة للتأكد: المفروض يقول 0 عرض في السحابة.');
+    } else {
+      if(st) st.innerHTML='⚠️ الحذف ما اتأكد - المستند لسه موجود (HTTP '+chk.status+'). حاول تاني.';
+      alert('⚠️ الحذف ما اتأكد\n\nالمستند لسه موجود. حاول تاني، ولو اتكررت افتح Firestore من الكونسول وامسحو يدوياً.');
+    }
+  }catch(e){ alert('تعذّر الحذف: '+(e.message||e)); }
+};
+window.__cloudSaveProduct=async function(np, gallery){
+  try{
+    var gal=((gallery||np.gallery||[]).slice(0,6));
+    var hasData=gal.some(function(x){return typeof x==='string' && x.indexOf('data:')===0;});
+    if(hasData){
+      if(typeof window.tomcoUploadImages!=='function') return {ok:false, error:'دالة الرفع ما اتحمّلت - حدّث الصفحة وحاول تاني'};
+      var up0=await window.tomcoUploadImages(np.id, gal);
+      if(!up0 || up0.error || !up0.urls || !up0.urls.length) return {ok:false, error:'Supabase: '+(up0&&up0.error?up0.error:'فشل رفع الصور')};
+      np.gallery=up0.urls; np.img=up0.urls[0];
+    }
+    var bad=(np.gallery||[]).some(function(x){return typeof x==='string' && x.indexOf('data:')===0;}) || (typeof np.img==='string' && np.img.indexOf('data:')===0);
+    if(bad) return {ok:false, error:'رفض الحفظ: الصور لسه بصيغة data: وما اترفعت لـ Supabase'};
+    function fsVal(v){
+      if(v===null||v===undefined) return {nullValue:null};
+      if(Array.isArray(v)) return {arrayValue:{values:v.map(fsVal)}};
+      if(typeof v==='number') return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+      if(typeof v==='boolean') return {booleanValue:v};
+      if(typeof v==='object'){ var f={}; for(var k in v){ f[k]=fsVal(v[k]); } return {mapValue:{fields:f}}; }
+      return {stringValue:String(v)};
+    }
+    var fields={}; for(var k2 in np){ fields[k2]=fsVal(np[k2]); }
+    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(np.id)), {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, await window.tomcoAuthHeadersAsync()), body:JSON.stringify({fields:fields})});
+    if(!res.ok){ var txt=''; try{ txt=await res.text(); }catch(e){} return {ok:false, error:'Firestore REST: HTTP '+res.status+' '+(txt||'').slice(0,200)}; }
+    return {ok:true, product:np};
+  }catch(e){ return {ok:false, error:(e.code?e.code+' ':'')+(e.message||e)}; }
+};
+
+/* TOMCO V89 - classic (non-module) LOAD.
+   WHY: saving already works via the classic path (V88), but LISTING still depended on the
+   Firebase module script (onSnapshot). On phones/browsers where the module never loads
+   (gstatic/importmap), visitors see zero offers even though Firestore has them.
+   This loader fetches the products collection via Firestore REST (no SDK), decodes it,
+   and renders. It runs on load, when the tab becomes visible, and every 60s. */
+function fsDecode(v){
+  if(!v) return null;
+  if('stringValue' in v) return v.stringValue;
+  if('integerValue' in v) return Number(v.integerValue);
+  if('doubleValue' in v) return Number(v.doubleValue);
+  if('booleanValue' in v) return v.booleanValue;
+  if('nullValue' in v) return null;
+  if('timestampValue' in v) return v.timestampValue;
+  if('arrayValue' in v){ return (v.arrayValue.values||[]).map(fsDecode); }
+  if('mapValue' in v){ var o={}; var f=v.mapValue.fields||{}; for(var k in f) o[k]=fsDecode(f[k]); return o; }
   return null;
 }
 window.tomcoMergeProducts=function(cloudList){
