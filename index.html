@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <script>
-/* TOMCO V124 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
+/* TOMCO V125 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
 (function(){ try{
   if((location.search||'').indexOf('fresh=1')===-1) return;
@@ -567,6 +567,14 @@ let list=products.filter(p=> (q?true:p.cat==portal) && (q?true:(filter=='الك�
  document.getElementById('grid-goods').innerHTML=products.filter(p=>p.cat=='goods').filter(matchesSearch).map(card).join('')||'<div style="padding:20px">'+t('لا توجد نتائج','No results')+'</div>';
  /* TOMCO STORIES: latest offer per category + unseen alert */
 function tomcoStorySeen(){try{return JSON.parse(localStorage.getItem('tomco_story_seen')||'{}')}catch(e){return{}}}
+  /* V125: ONE source of truth for story-seen. Alert means "a NEWER offer exists", not "ids differ". */
+  function tomcoMarkStorySeen(cat,id){ try{
+    var seen=tomcoStorySeen(); var nid=Number(id)||0; var old=Number(seen[cat]||0);
+    if(nid>old){ seen[cat]=nid; } /* never go backwards */
+    try{ localStorage.setItem('tomco_story_seen',JSON.stringify(seen)); }catch(e){}
+    var _idx={cars:0,real:1,goods:2}[cat]; var _reels=document.querySelectorAll('#reels .reel');
+    if(_reels[_idx]){ _reels[_idx].classList.remove('unseen'); var _bd=_reels[_idx].querySelector('.story-new'); if(_bd) _bd.remove(); }
+  }catch(e){} }
 function tomcoLatestAvailable(cat){let list=products.filter(p=>p.cat==cat && p.status=='متاح');if(!list.length)return null;return list.slice().sort(function(a,b){return (Number(b.id)||0)-(Number(a.id)||0);})[0];} // newest AVAILABLE = biggest id
 function tomcoLatestId(cat){let p=tomcoLatestAvailable(cat);return p?p.id:null}
 function tomcoStoryImg(cat,fallback){let id=tomcoLatestId(cat);let p=products.find(x=>x.id==id);return p?(p.img||(p.gallery&&p.gallery[0])||fallback):fallback}
@@ -574,7 +582,7 @@ document.getElementById('reels').innerHTML=[
  {cat:'cars',label:t('وصل حديثاً 🚗','Just arrived 🚗'),emoji:'🚗'},
  {cat:'real',label:t('جولة في الفيلا 🏠','Villa tour 🏠'),emoji:'🏠'},
  {cat:'goods',label:t('بضاعة جديدة 🛒','New goods 🛒'),emoji:'🛒'}
-].map(r=>{let lid=tomcoLatestId(r.cat);let seen=tomcoStorySeen();let unseen=lid&&String(seen[r.cat])!==String(lid);let p=lid?products.find(x=>x.id==lid):null;let _simg=p&&(p.img||(p.gallery&&p.gallery[0]));let inner=_simg?`<img src="${_simg}" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:34px\'>'+r.emoji+'</span>';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';">`:`<span style="font-size:34px;display:flex;align-items:center;justify-content:center;height:100%">${r.emoji}</span>`;return `<div class="reel ${unseen?'unseen':''}" onclick="openStoryFast('${r.cat}')"><div class="circ" style="display:flex;align-items:center;justify-content:center;background:#1A2B45">${inner}</div><span>${r.label}</span>${unseen?`<span class="story-new">جديد ✨</span>`:''}</div>`}).join('');
+].map(r=>{let lid=tomcoLatestId(r.cat);let seen=tomcoStorySeen();let unseen=lid&&Number(lid)>Number(seen[r.cat]||0); /* V125: alert only if a NEWER offer exists */let p=lid?products.find(x=>x.id==lid):null;let _simg=p&&(p.img||(p.gallery&&p.gallery[0]));let inner=_simg?`<img src="${_simg}" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:34px\'>'+r.emoji+'</span>';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';">`:`<span style="font-size:34px;display:flex;align-items:center;justify-content:center;height:100%">${r.emoji}</span>`;return `<div class="reel ${unseen?'unseen':''}" onclick="openStoryFast('${r.cat}')"><div class="circ" style="display:flex;align-items:center;justify-content:center;background:#1A2B45">${inner}</div><span>${r.label}</span>${unseen?`<span class="story-new">جديد ✨</span>`:''}</div>`}).join('');
  document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
  let cl=document.getElementById('cart-list');
  if(cl){cl.innerHTML=cart.length?cart.map((it,i)=>{let p=products.find(x=>x.id==it.id);return `<p>${p?t(p.ar,p.en):''} × ${it.qty} - ${(p?livePrice(p)*it.qty:0).toLocaleString()} <button onclick="removeCart(${i})">✕</button></p>`}).join(''):t('السلة فارغة','Cart is empty'); document.getElementById('cart-total').textContent=cart.length?`${t('الإجمالي:','Total:')} ${cart.reduce((a,it)=>{let p=products.find(x=>x.id==it.id);return a+(p?livePrice(p)*it.qty:0)},0).toLocaleString()} ${lang=='ar'?'ج.س':'SDG'}`:'';}
@@ -660,7 +668,7 @@ async function openStory(cat){
     if(_ex>=0){ products[_ex]=target; } else { products.unshift(target); }
     try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){}
   }catch(e){}
-  var seen=tomcoStorySeen(); seen[cat]=target.id; try{localStorage.setItem('tomco_story_seen',JSON.stringify(seen));}catch(e){}
+  tomcoMarkStorySeen(cat,target.id); /* V125 */
   /* TOMCO V90 - mark seen BEFORE opening, so a failure while opening can never leave the dot stuck */
   var _opened=false;
   try{ openP(target.id); _opened=true; }catch(e){}
@@ -725,12 +733,7 @@ window.openStoryFast=function(cat){
       target.spec = target.spec || {};
       target.status = target.status || 'متاح';
     }catch(e){}
-    try{ var seen=tomcoStorySeen(); seen[cat]=target.id; try{localStorage.setItem('tomco_story_seen',JSON.stringify(seen));}catch(e){} }catch(e){}
-    try{ /* V124: turn the story alert off INSTANTLY - don't wait for a re-render */
-      var _idx={cars:0,real:1,goods:2}[cat];
-      var _reels=document.querySelectorAll('#reels .reel');
-      if(_reels[_idx]){ _reels[_idx].classList.remove('unseen'); var _bd=_reels[_idx].querySelector('.story-new'); if(_bd) _bd.remove(); }
-    }catch(e){}
+    tomcoMarkStorySeen(cat,target.id); /* V125 */
     var opened=false;
     try{ openP(target.id); opened=true; }catch(e){}
     if(!opened){ opened=window.tomcoOpenFallback(target); }
@@ -999,7 +1002,7 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) f
 fetchLiveRates();
 try{ renderRatesAdmin(); }catch(e){}
 
-function renderAdmin(){ let sf=window.adminStatusFilter||'الكل'; let q=String(window.adminSearch||'').trim().toLowerCase(); let list=products.filter(function(p){ if(sf!=='الكل'&&p.status!==sf) return false; if(!q) return true; let specTxt=''; try{ specTxt=Object.values(p.spec||{}).join(' '); }catch(e){} let hay=[p.id,p.ar||'',p.en||'',p.city||'',p.desc||'',p.status||'',p.cat||'',p.priceTxt||'',p.metaAr||'',p.metaEn||'',specTxt].join(' ').toLowerCase(); if(hay.indexOf(q)!==-1) return true; if((q.indexOf('sold')!==-1||q.indexOf('تم البيع')!==-1)&&p.status==='تم البيع') return true; if((q.indexOf('available')!==-1||q.indexOf('متاح')!==-1)&&p.status==='متاح') return true; if((q.indexOf('reserved')!==-1||q.indexOf('محجوز')!==-1)&&p.status==='محجوز') return true; return false; }); let cnt=document.getElementById('admin-count'); if(cnt) cnt.textContent=list.length? t('عرض '+list.length+' من '+products.length+' عرض','Showing '+list.length+' of '+products.length+' offers') : t('لا توجد نتائج مطابقة','No matching results'); document.getElementById('admin-list').innerHTML=list.length?list.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee"><span>#${p.id} - ${t(p.ar,p.en)} - ${statusTxt(p.status)}${p.status=='تم البيع'?` <small style="color:#c62828">• ${t('يتمسح بعد ','Auto-delete in ')}${Math.max(0,30-Math.floor((Date.now()-(p.soldAt||Date.now()))/86400000))} ${t('يوم','days')}</small>`:''}</span><select onchange="changeStatus(${p.id},this.value)"><option value="متاح" ${p.status=='متاح'?'selected':''}>${t('متاح','Available')}</option><option value="محجوز" ${p.status=='محجوز'?'selected':''}>${t('محجوز','Reserved')}</option><option value="تم البيع" ${p.status=='تم البيع'?'selected':''}>${t('تم البيع','Sold')}</option></select><button onclick="confirmDeleteProduct(${p.id})" style="background:#c62828;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">🗑️ حذف</button></div>`).join(''):''; }
+function renderAdmin(){ let sf=window.adminStatusFilter||'الكل'; let q=String(window.adminSearch||'').trim().toLowerCase(); let list=products.filter(function(p){ if(sf!=='الكل'&&p.status!==sf) return false; if(!q) return true; let specTxt=''; try{ specTxt=Object.values(p.spec||{}).join(' '); }catch(e){} let hay=[p.id,p.ar||'',p.en||'',p.city||'',p.desc||'',p.status||'',p.cat||'',p.priceTxt||'',p.metaAr||'',p.metaEn||'',specTxt].join(' ').toLowerCase(); if(hay.indexOf(q)!==-1) return true; if((q.indexOf('sold')!==-1||q.indexOf('تم البيع')!==-1)&&p.status==='تم البيع') return true; if((q.indexOf('available')!==-1||q.indexOf('متاح')!==-1)&&p.status==='متاح') return true; if((q.indexOf('reserved')!==-1||q.indexOf('محجوز')!==-1)&&p.status==='محجوز') return true; return false; }); let cnt=document.getElementById('admin-count'); if(cnt) cnt.textContent=list.length? t('عرض '+list.length+' من '+products.length+' عرض','Showing '+list.length+' of '+products.length+' offers') : t('لا توجد نتائج مطابقة','No matching results'); document.getElementById('admin-list').innerHTML=list.length?list.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee"><span>#${p.id} - ${t(p.ar,p.en)} - ${statusTxt(p.status)}${p.status=='تم البيع'?` <small style="color:#c62828">• ${t('يتمسح بعد ','Auto-delete in ')}${Math.max(0,30-Math.floor((Date.now()-(p.soldAt||Date.now()))/86400000))} ${t('يوم','days')}</small>`:''}</span><select onchange="changeStatus(${p.id},this.value)"><option value="متاح" ${p.status=='متاح'?'selected':''}>${t('متاح','Available')}</option><option value="محجوز" ${p.status=='محجوز'?'selected':''}>${t('محجوز','Reserved')}</option><option value="تم البيع" ${p.status=='تم البيع'?'selected':''}>${t('تم البيع','Sold')}</option></select><button onclick="confirmDeleteProduct(${p.id})" style="background:#c62828;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">${(window.tomcoAuthGet&&window.tomcoAuthGet())?'🗑️ حذف':'🔒 سجّل دخول للحذف'}</button></div>`).join(''):''; }
 
 window.toggleContact=function(){ let f=document.getElementById('contact-form'); if(!f) return; f.style.display=f.style.display==='none'?'block':'none'; let d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
 window.closeContact=function(){ var f=document.getElementById('contact-form'); if(f) f.style.display='none'; var d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
@@ -1726,7 +1729,8 @@ window.confirmDeleteProduct=function(id){ try{
   box.style.display='flex';
  }catch(e){ try{ if(confirm(t2('حذف العرض؟ \n\nسيتم حذف العرض نهائياً ولا يمكن التراجع','Delete this offer? \n\nThe offer will be permanently deleted and cannot be undone'))) window.deleteProduct(id); }catch(e2){} }};
 window.deleteProduct=async function(id){
-  /* V104: confirmation is the in-app modal (confirmDeleteProduct) - no native confirm() here */
+  /* V125: never attempt a doomed delete - login first, and say WHY if rules refuse. */
+  try{ var _tok=window.tomcoAuthGetToken?await window.tomcoAuthGetToken():null; if(!_tok){ alert(t2('ما اتحذف ❌\n\nانت ما مسجّل دخول كمالك.\nسجّل دخول أولاً من صفحة حسابي، بعدين جرّب الحذف تاني.','Not deleted ❌\n\nYou are not logged in as owner.\nLog in first from the Account page, then try deleting again.')); var _lf=document.getElementById('login-form'); if(_lf){ try{ _lf.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } return; } }catch(e){}
   var err=''; var cloudGone=false;
   if(db){ try{ await deleteDoc(doc(db,"products",String(id))); cloudGone=true; }catch(e){ err=(e.code?e.code+' ':'')+(e.message||e); } }
   else { err=t2('Firebase غير متصل','Firebase not connected'); }
@@ -1741,7 +1745,9 @@ window.deleteProduct=async function(id){
     }catch(e){}
   }
   if(err){
-    alert(t2('ما اتحذف من السحابة ❌\n\nالسبب: '+err+'\n\nالعرض لسه موجود - صوّر لي الرسالة دي','Not deleted from the cloud ❌\n\nReason: '+err+'\n\nThe offer is still there - screenshot this message'));
+    var _perm=/permission|PERMISSION_DENIED|403|unauthenticated|not authorized/i.test(String(err));
+    if(_perm){ alert(t2('ما اتحذف - السحابة رفضت الحذف (صلاحيات) ❌\n\nالسبب: '+err+'\n\nالحل: اتأكد إنك مسجّل دخول بنفس بريد المالك، وإن قواعد Firestore بتسمح بالحذف للمستخدم المسجّل (allow delete).','Not deleted - cloud refused delete (permissions) ❌\n\nReason: '+err+'\n\nFix: make sure you are logged in with the owner email, and that Firestore rules allow delete for the signed-in user (allow delete).')); }
+    else{ alert(t2('ما اتحذف من السحابة ❌\n\nالسبب: '+err+'\n\nالعرض لسه موجود - صوّر لي الرسالة دي','Not deleted from the cloud ❌\n\nReason: '+err+'\n\nThe offer is still there - screenshot this message')); }
     return;
   }
   products=products.filter(function(x){return x.id!=id;}); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin();

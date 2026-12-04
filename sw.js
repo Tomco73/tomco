@@ -1,9 +1,8 @@
-/* Tomco SW V99 - network-first for pages, cache-first for assets, wipe old caches.
-   Byte-change in THIS file is what forces every phone to drop the stale tomco-v6 cache. */
-var CACHE='tomco-v113';
+/* TOMCO V125 - service worker: always fetch the newest index.html, never serve a stale app. */
+var CACHE='tomco-v125';
 self.addEventListener('install', function(e){
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(['/']); }).catch(function(){}));
+  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(['/','/index.html']); }).catch(function(){}));
 });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){
@@ -11,23 +10,24 @@ self.addEventListener('activate', function(e){
   }).then(function(){ return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function(e){
-  if(e.request.method!=='GET') return;
   var url = new URL(e.request.url);
-  if(e.request.mode==='navigate'){
+  var isPage = e.request.mode==='navigate' || url.pathname==='/' || url.pathname.endsWith('/index.html');
+  if(isPage){
     e.respondWith(fetch(e.request).then(function(res){
       var copy=res.clone();
-      caches.open(CACHE).then(function(c){ c.put(e.request, copy); }).catch(function(){});
+      caches.open(CACHE).then(function(c){ c.put('/index.html', copy); }).catch(function(){});
       return res;
-    }).catch(function(){ return caches.match(e.request).then(function(r){ return r || caches.match('/'); }); }));
+    }).catch(function(){ return caches.match('/index.html'); }));
     return;
   }
-  e.respondWith(caches.match(e.request).then(function(r){
-    return r || fetch(e.request).then(function(res){
-      if(url.origin===location.origin){
+  e.respondWith(caches.match(e.request).then(function(hit){
+    if(hit) return hit;
+    return fetch(e.request).then(function(res){
+      if(res && res.status===200 && e.request.method==='GET'){
         var copy=res.clone();
         caches.open(CACHE).then(function(c){ c.put(e.request, copy); }).catch(function(){});
       }
       return res;
     });
-  }).catch(function(){ return fetch(e.request); }));
+  }));
 });
