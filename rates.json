@@ -1,56 +1,56 @@
 {
   "version": "V79",
-  "updated": "2026-12-05T12:33:52.075Z",
-  "updated_ar": "٥‏/١٢‏/٢٠٢٦، ٢:٣٣:٥٤ م",
+  "updated": "2026-12-05T20:51:58.331Z",
+  "updated_ar": "٥‏/١٢‏/٢٠٢٦، ١٠:٥٢:٠٠ م",
   "usdt": {
-    "sell": 12080,
-    "buy": 12080,
+    "sell": 12095,
+    "buy": 12095,
     "source": "Binance P2P",
     "fallback": false,
     "offers": [
       {
         "name": "Binance P2P",
-        "sell": 12080,
-        "buy": 12080
+        "sell": 12095,
+        "buy": 12095
       }
     ],
-    "price": 12080,
-    "value": 12080,
-    "rate": 12080,
-    "price_sdg": 12080
+    "price": 12095,
+    "value": 12095,
+    "rate": 12095,
+    "price_sdg": 12095
   },
   "bestUSDT": {
-    "sell": 12080,
-    "buy": 12080,
+    "sell": 12095,
+    "buy": 12095,
     "name": "Binance P2P",
-    "price": 12080,
-    "value": 12080,
-    "rate": 12080
+    "price": 12095,
+    "value": 12095,
+    "rate": 12095
   },
   "best_usdt": {
-    "sell": 12080,
-    "buy": 12080,
+    "sell": 12095,
+    "buy": 12095,
     "name": "Binance P2P",
-    "price": 12080,
-    "value": 12080,
-    "rate": 12080
+    "price": 12095,
+    "value": 12095,
+    "rate": 12095
   },
   "usd_parallel": {
-    "sell": 12080,
-    "buy": 12080,
+    "sell": 12095,
+    "buy": 12095,
     "source": "Binance P2P",
     "fallback": false,
-    "price": 12080,
-    "value": 12080,
-    "rate": 12080
+    "price": 12095,
+    "value": 12095,
+    "rate": 12095
   },
   "bestUSD": {
-    "sell": 12080,
-    "buy": 12080,
+    "sell": 12095,
+    "buy": 12095,
     "name": "Binance P2P",
-    "price": 12080,
-    "value": 12080,
-    "rate": 12080
+    "price": 12095,
+    "value": 12095,
+    "rate": 12095
   },
   "official": {
     "buy": null,
@@ -61,15 +61,15 @@
   "all_sources": [
     {
       "name": "Binance P2P",
-      "sell": 12080,
-      "buy": 12080
+      "sell": 12095,
+      "buy": 12095
     }
   ],
-  "usdt_price": 12080,
-  "usdt_sell": 12080,
-  "USDT": 12080,
-  "usdtPrice": 12080,
-  "USD": 12080,
-  "usd": 12080,
-  "updatedAt": "2026-12-05T12:33:52.075Z"
+  "usdt_price": 12095,
+  "usdt_sell": 12095,
+  "USDT": 12095,
+  "usdtPrice": 12095,
+  "USD": 12095,
+  "usd": 12095,
+  "updatedAt": "2026-12-05T20:51:58.331Z"
 }
