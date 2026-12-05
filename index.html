@@ -189,6 +189,66 @@ body[data-theme="dark"] .reel span{color:#F1F1F1}
 body[data-theme="light"] .reel span{color:#111}
 </style>
 </head><body>
+<style>
+/* TOMCO V138 - رسائل داخل التطبيق بدل رسائل المتصفح: لا يظهر اسم الدومين ابدا */
+#tomco-msgbox{position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
+#tomco-msgbox.open{display:flex}
+.tomco-msgbox-card{background:#fff;border-radius:18px;max-width:370px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.tomco-msgbox-msg{white-space:pre-line;font-size:15px;font-weight:600;color:#111;line-height:1.8;margin-bottom:18px;word-break:break-word}
+.tomco-msgbox-input{width:100%;box-sizing:border-box;border:1px solid #C9A227;border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit;margin-bottom:14px;background:#fff;color:#111;text-align:left;direction:ltr}
+.tomco-msgbox-row{display:flex;gap:10px}
+.tomco-msgbox-btn{flex:1;background:#C9A227;color:#fff;border:0;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer}
+.tomco-msgbox-btn.secondary{background:#eee;color:#333}
+body[data-theme="dark"] .tomco-msgbox-card{background:#12233D}
+body[data-theme="dark"] .tomco-msgbox-msg{color:#F1F1F1}
+body[data-theme="dark"] .tomco-msgbox-input{background:#0A1628;color:#F1F1F1}
+body[data-theme="dark"] .tomco-msgbox-btn.secondary{background:#2A3F5F;color:#F1F1F1}
+</style>
+<div id="tomco-msgbox" role="dialog" aria-modal="true"><div class="tomco-msgbox-card"><div class="tomco-msgbox-msg" id="tomco-msgbox-msg"></div><input class="tomco-msgbox-input" id="tomco-msgbox-input" readonly style="display:none"><div class="tomco-msgbox-row" id="tomco-msgbox-btns"></div></div></div>
+<script>
+/* TOMCO V138 - رسائل داخل التطبيق: بديل رسائل المتصفح - لا يظهر اسم الدومين ابدا */
+(function(){
+  var _queue=[], _busy=false;
+  function box(){ return document.getElementById('tomco-msgbox'); }
+  function msgEl(){ return document.getElementById('tomco-msgbox-msg'); }
+  function inputEl(){ return document.getElementById('tomco-msgbox-input'); }
+  function btnsEl(){ return document.getElementById('tomco-msgbox-btns'); }
+  function close(){ var b=box(); if(b) b.classList.remove('open'); _busy=false; var n=_queue.shift(); if(n) n(); }
+  function mkBtn(label, cls, fn){ var b=document.createElement('button'); b.className='tomco-msgbox-btn'+(cls?' '+cls:''); b.textContent=label; b.onclick=fn; return b; }
+  function t2s(a,e){ try{ return (typeof t2==='function')?t2(a,e):a; }catch(err){ return a; } }
+  window.tomcoAlert=function(m){
+    _queue.push(function(){ _busy=true; var b=box(); if(!b){ return close(); }
+      msgEl().textContent=String(m==null?'':m); inputEl().style.display='none';
+      var btns=btnsEl(); btns.innerHTML=''; btns.appendChild(mkBtn(t2s('حسناً','OK'),'',function(){ close(); }));
+      b.classList.add('open'); });
+    if(!_busy){ var n=_queue.shift(); if(n) n(); }
+  };
+  window.tomcoConfirm=function(m){
+    return new Promise(function(resolve){
+      var run=function(){ _busy=true; var b=box(); if(!b){ resolve(false); return close(); }
+        msgEl().textContent=String(m==null?'':m); inputEl().style.display='none';
+        var btns=btnsEl(); btns.innerHTML='';
+        btns.appendChild(mkBtn(t2s('تأكيد','Confirm'),'',function(){ close(); resolve(true); }));
+        btns.appendChild(mkBtn(t2s('إلغاء','Cancel'),'secondary',function(){ close(); resolve(false); }));
+        b.classList.add('open'); };
+      if(_busy){ _queue.push(run); } else run();
+    });
+  };
+  window.tomcoCopyPrompt=function(label, text){
+    _queue.push(function(){ _busy=true; var b=box(); if(!b){ return close(); }
+      msgEl().textContent=String(label==null?'':label);
+      var inp=inputEl(); inp.style.display='block'; inp.value=String(text==null?'':text);
+      var btns=btnsEl(); btns.innerHTML='';
+      btns.appendChild(mkBtn(t2s('نسخ','Copy'),'',function(){
+        try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(inp.value).then(function(){ close(); window.tomcoAlert(t2s('تم النسخ ✅','Copied ✅')); }).catch(function(){ inp.select(); }); } else { inp.select(); } }catch(e){ try{ inp.select(); }catch(e2){} }
+      }));
+      btns.appendChild(mkBtn(t2s('إغلاق','Close'),'secondary',function(){ close(); }));
+      b.classList.add('open'); inp.onclick=function(){ inp.select(); }; });
+    if(!_busy){ var n=_queue.shift(); if(n) n(); }
+  };
+})();
+</script>
+
 <div id="tomco-boot">
   <div class="boot-logo-tile">
     <div class="boot-logo-inner">
@@ -651,8 +711,8 @@ async function openStory(cat){
        simply missing must still open (never open محجوز / تم البيع). */
     if(!list.length){ list=inCat.filter(function(p){ return !p.status || String(p.status).trim()===''; }); }
     if(!list.length){
-      if(inCat.length){alert(t2('في '+inCat.length+' عرض في هذا القسم لكن لا يوجد عرض متاح الآن','There are '+inCat.length+' offers in this section but none is available right now'));}
-      else{alert(t2('لا يوجد عرض في هذا القسم بعد','No offer in this section yet'));}
+      if(inCat.length){tomcoAlert(t2('في '+inCat.length+' عرض في هذا القسم لكن لا يوجد عرض متاح الآن','There are '+inCat.length+' offers in this section but none is available right now'));}
+      else{tomcoAlert(t2('لا يوجد عرض في هذا القسم بعد','No offer in this section yet'));}
       return;
     }
     target=list.slice().sort(function(a,b){return (Number(b.id)||0)-(Number(a.id)||0);})[0];
@@ -735,8 +795,8 @@ window.openStoryFast=function(cat){
     var list=inCat.filter(function(pp){ return pp.status=='متاح'; });
     if(!list.length){ list=inCat.filter(function(pp){ return !pp.status || String(pp.status).trim()===''; }); }
     if(!list.length){
-      if(inCat.length){ alert(t2('في '+inCat.length+' عرض في هذا القسم لكن لا يوجد عرض متاح الآن','There are '+inCat.length+' offers in this section but none is available right now')); }
-      else{ alert(t2('لا يوجد عرض في هذا القسم بعد','No offer in this section yet')); }
+      if(inCat.length){ tomcoAlert(t2('في '+inCat.length+' عرض في هذا القسم لكن لا يوجد عرض متاح الآن','There are '+inCat.length+' offers in this section but none is available right now')); }
+      else{ tomcoAlert(t2('لا يوجد عرض في هذا القسم بعد','No offer in this section yet')); }
       return;
     }
     var target=list.slice().sort(function(a,b){ return (Number(b.id)||0)-(Number(a.id)||0); })[0];
@@ -750,14 +810,14 @@ window.openStoryFast=function(cat){
     var opened=false;
     try{ openP(target.id); opened=true; }catch(e){}
     if(!opened){ opened=window.tomcoOpenFallback(target); }
-    if(!opened){ alert(t2('تعذر فتح العرض - حدّث الصفحة وحاول تاني','Could not open the offer - reload and retry')); }
+    if(!opened){ tomcoAlert(t2('تعذر فتح العرض - حدّث الصفحة وحاول تاني','Could not open the offer - reload and retry')); }
     /* Background cloud refresh: if the cloud has a NEWER offer, re-open with it. */
     try{ setTimeout(function(){ try{ openStory(cat); }catch(e){} }, 50); }catch(e){}
   }catch(e){
-    alert(t2('تعذر فتح القصة: '+(e.message||e),'Could not open story: '+(e.message||e)));
+    tomcoAlert(t2('تعذر فتح القصة: '+(e.message||e),'Could not open story: '+(e.message||e)));
   }
 };
-function openP(id){let p=products.find(x=>x.id==id);if(!p){alert(t2('العرض ده ما اتلقى في القائمة - حدّث الصفحة وحاول تاني','Offer not found in the list - reload and retry'));return;}views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
+function openP(id){let p=products.find(x=>x.id==id);if(!p){tomcoAlert(t2('العرض ده ما اتلقى في القائمة - حدّث الصفحة وحاول تاني','Offer not found in the list - reload and retry'));return;}views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
  let specHtml=Object.entries(p.spec||{}).map(([k,v])=>`<div><b>${specLabel(k)}</b>${specVal(v)}</div>`).join('');
  galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div><p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
  <div class="spec">${specHtml}</div>
@@ -771,15 +831,15 @@ function openP(id){let p=products.find(x=>x.id==id);if(!p){alert(t2('العرض 
  document.getElementById('modal').classList.add('open');render();galStart();}
 function closeModal(){document.getElementById('modal').classList.remove('open');galStop();if(galHold)clearTimeout(galHold);}
 function waInquiry(id){let p=products.find(x=>x.id==id);let n=+ (localStorage.getItem('tomco_wa')||0)+1;localStorage.setItem('tomco_wa',n);window.open(`https://wa.me/249902409032?text=${encodeURIComponent(`${t2('مرحباً، أستفسر عن','Hello, I am asking about')} ${t(p.ar,p.en)} #${p.id} - ${t2('السعر','Price')} ${p.priceTxt}`)}`,'_blank');}
-function shareP(id){let p=products.find(x=>x.id==id);if(!p)return;let link='https://tomco-three.vercel.app/?offer='+encodeURIComponent(p.id);let txt=`${t(p.ar,p.en)} - ${priceLoc(p)} - ${t2('رقم','No.')} #${p.id} - تومكو\n${link}`;if(navigator.share){navigator.share({title:'TOMCO',text:txt,url:link}).catch(function(){prompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)})}else{prompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)}}
+function shareP(id){let p=products.find(x=>x.id==id);if(!p)return;let link='https://tomco-three.vercel.app/?offer='+encodeURIComponent(p.id);let txt=`${t(p.ar,p.en)} - ${priceLoc(p)} - ${t2('رقم','No.')} #${p.id} - تومكو\n${link}`;if(navigator.share){navigator.share({title:'TOMCO',text:txt,url:link}).catch(function(){tomcoCopyPrompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)})}else{tomcoCopyPrompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)}}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem('tomco_fav',JSON.stringify(favs));render();}
-function addCart(id){let _p=products.find(x=>x.id==id);if(_p&&_p.status=='تم البيع'){alert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}let it=cart.find(x=>x.id==id);if(it)it.qty++;else cart.push({id,qty:1});localStorage.setItem('tomco_cart',JSON.stringify(cart));render();alert(t2('تمت الإضافة للسلة 🧺','Added to cart 🧺'));}
+function addCart(id){let _p=products.find(x=>x.id==id);if(_p&&_p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}let it=cart.find(x=>x.id==id);if(it)it.qty++;else cart.push({id,qty:1});localStorage.setItem('tomco_cart',JSON.stringify(cart));render();tomcoAlert(t2('تمت الإضافة للسلة 🧺','Added to cart 🧺'));}
 function removeCart(i){cart.splice(i,1);localStorage.setItem('tomco_cart',JSON.stringify(cart));render();}
 function clearCart(){cart=[];localStorage.setItem('tomco_cart','[]');render();}
-function checkout(){if(!cart.length){alert(t2('السلة فارغة','Cart is empty'));return}let txt=cart.map(it=>{let p=products.find(x=>x.id==it.id);return `${t(p.ar,p.en)} × ${it.qty}`}).join('\n');document.getElementById('track').textContent=t2('تم الاستلام - قيد التجهيز','Received - Preparing');window.open(`https://wa.me/249902409032?text=${encodeURIComponent('طلب جديد من تومكو:\n'+txt)}`,'_blank');}
+function checkout(){if(!cart.length){tomcoAlert(t2('السلة فارغة','Cart is empty'));return}let txt=cart.map(it=>{let p=products.find(x=>x.id==it.id);return `${t(p.ar,p.en)} × ${it.qty}`}).join('\n');document.getElementById('track').textContent=t2('تم الاستلام - قيد التجهيز','Received - Preparing');window.open(`https://wa.me/249902409032?text=${encodeURIComponent('طلب جديد من تومكو:\n'+txt)}`,'_blank');}
 function finance(){let price=+document.getElementById('f-price').value||0,down=+document.getElementById('f-down').value||0,m=+document.getElementById('f-m').value;let r=document.getElementById('f-res');r.style.display='block';r.textContent=`قسطك الشهري: ${Math.round((price-down)/m*1.12).toLocaleString()} ${lang=='ar'?'ج.س':'SDG'} ${t('لمدة','for')} ${m} ${t('شهر','months')}`;}
 function show(p,btn){ try{ if(window.closeContact) closeContact(); }catch(e){} /* V123: never leave messaging open across sections */ document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');if(btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}window.scrollTo(0,0);}
- function tomcoSoon(){ alert(t2('قريباً ⏳','Coming soon ⏳')); }function applyStaticLang(){
+ function tomcoSoon(){ tomcoAlert(t2('قريباً ⏳','Coming soon ⏳')); }function applyStaticLang(){
   document.documentElement.lang=lang; document.documentElement.dir=lang=='ar'?'rtl':'ltr'; document.body.classList.toggle('en',lang=='en');
   document.querySelectorAll('[data-ar]').forEach(el=>{ if(el.dataset.en!==undefined) el.textContent = lang=='ar'?el.dataset.ar:el.dataset.en; });
   document.querySelectorAll('[data-ph-ar]').forEach(el=>{ el.placeholder = lang=='ar'?el.dataset.phAr:el.dataset.phEn; });
@@ -845,7 +905,7 @@ window.tomcoFsEncode=function(v){
 function getUser(){ var a=window.tomcoAuthGet(); return a?{email:a.email,name:''}:null; }
 async function doLogin(){
   var em=document.getElementById('login-email').value.trim(), pw=document.getElementById('login-pass').value;
-  if(!em||!pw){ alert(t2('اكتب البريد وكلمة المرور','Enter email and password')); return; }
+  if(!em||!pw){ tomcoAlert(t2('اكتب البريد وكلمة المرور','Enter email and password')); return; }
   var btn=document.querySelector('#login-form .btn'); if(btn) btn.disabled=true;
   try{
     var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+TOMCO_FB_KEY, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:em, password:pw, returnSecureToken:true})});
@@ -856,25 +916,25 @@ async function doLogin(){
       if(code.indexOf('TOO_MANY_ATTEMPTS')!==-1) msg='محاولات كتيرة - استنى شوية وحاول تاني';
       else if(code.indexOf('USER_DISABLED')!==-1) msg='الحساب ده معطّل - راجع Firebase Console';
       else if(code.indexOf('INVALID_EMAIL')!==-1) msg='صيغة البريد ما صحيحة';
-      alert(t2(msg,'Login failed - check email and password'));
+      tomcoAlert(t2(msg,'Login failed - check email and password'));
       return;
     }
     var a={email:jj.email||em, idToken:jj.idToken, refreshToken:jj.refreshToken, exp:Date.now()+((Number(jj.expiresIn)||3600)*1000)};
     var rem=true; try{ rem=document.getElementById('remember-me').checked; }catch(e){}
     window.tomcoAuthStore(a, rem);
     updateLoginUI(); show('home');
-  }catch(e){ alert(t2('تعذر الدخول: '+(e.message||e),'Login failed: '+(e.message||e))); }
+  }catch(e){ tomcoAlert(t2('تعذر الدخول: '+(e.message||e),'Login failed: '+(e.message||e))); }
   finally{ if(btn) btn.disabled=false; }
 }
 function doLogout(){ window.tomcoAuthClear(); updateLoginUI(); }
 async function tomcoForgotPassword(){
   var em=document.getElementById('login-email').value.trim();
-  if(!em){ alert(t2('اكتب بريدك أولاً في خانة البريد','Enter your email first')); return; }
+  if(!em){ tomcoAlert(t2('اكتب بريدك أولاً في خانة البريد','Enter your email first')); return; }
   try{
     var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+TOMCO_FB_KEY, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({requestType:'PASSWORD_RESET', email:em})});
-    if(r.ok) alert(t2('اترسل رابط إعادة تعيين كلمة المرور لبريدك','Password reset link sent to your email'));
-    else alert(t2('تعذر الإرسال - تأكد من البريد','Could not send - check the email'));
-  }catch(e){ alert(t2('تعذر الإرسال: '+(e.message||e),'Could not send: '+(e.message||e))); }
+    if(r.ok) tomcoAlert(t2('اترسل رابط إعادة تعيين كلمة المرور لبريدك','Password reset link sent to your email'));
+    else tomcoAlert(t2('تعذر الإرسال - تأكد من البريد','Could not send - check the email'));
+  }catch(e){ tomcoAlert(t2('تعذر الإرسال: '+(e.message||e),'Could not send: '+(e.message||e))); }
 }
 function updateLoginUI(){let u=getUser();let lf=document.getElementById('login-form'),lb=document.getElementById('logged-box'),ob=document.getElementById('owner-box');if(!lf)return;if(u){lf.style.display='none';lb.style.display='block';if(ob){ob.style.display='block';}try{renderAdmin();}catch(e){}}else{lf.style.display='block';lb.style.display='none';if(ob){ob.style.display='none';}}}
 function openAdmin(){renderAdmin();}
@@ -892,9 +952,9 @@ function toggleRates(){ let p=document.getElementById('rates-page'); if(!p) retu
 function closeRates(){ let p=document.getElementById('rates-page'); if(!p) return; p.style.display='none'; document.body.style.overflow=''; }
 function openBban(){ let p=document.getElementById('bban-page'); if(!p) return; p.style.display='block'; document.body.style.overflow='hidden'; p.scrollTop=0; }
 function closeBban(){ let p=document.getElementById('bban-page'); if(!p) return; p.style.display='none'; document.body.style.overflow=''; }
-function addRate(){ let code=(document.getElementById('r-code').value||'').trim().toUpperCase(), ar=(document.getElementById('r-name-ar').value||'').trim(), en=(document.getElementById('r-name-en').value||'').trim()||ar, flag=(document.getElementById('r-flag').value||'').trim()||'💱', par=parseFloat(document.getElementById('r-parallel').value), off=parseFloat(document.getElementById('r-official').value); if(!code||!ar||isNaN(par)){ alert(t2('اكتب رمز العملة واسمها وسعر السوق الموازي','Enter currency code, name and parallel price')); return; } let ex=window.tomcoRates.find(function(r){return r.code===code;}); if(ex){ ex.ar=ar; ex.en=en; ex.flag=flag; ex.parallel=par; ex.official=isNaN(off)?0:off; } else { window.tomcoRates.push({code:code,ar:ar,en:en,flag:flag,parallel:par,official:isNaN(off)?0:off}); } ['r-code','r-name-ar','r-name-en','r-flag','r-parallel','r-official'].forEach(function(x){let e=document.getElementById(x); if(e) e.value='';}); saveRates(); renderRatesAdmin(); renderRates(); alert(t2('تم حفظ العملة ✅','Currency saved ✅')); }
-function deleteRate(code){ if(!confirm(t2('حذف عملة '+code+'؟','Delete currency '+code+'?'))) return; window.tomcoRates=window.tomcoRates.filter(function(r){return r.code!==code;}); saveRates(); renderRatesAdmin(); renderRates(); }
-function saveGold(){ let v=parseFloat(document.getElementById('r-gold').value); if(isNaN(v)||!v){ alert(t2('اكتب سعر جرام الذهب','Enter gold gram price')); return; } let now=new Date(); window.tomcoGold={price:v,date:now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()}; document.getElementById('r-gold').value=''; saveRates(); renderRatesAdmin(); renderRates(); alert(t2('تم حفظ سعر الذهب ✅','Gold price saved ✅')); }
+function addRate(){ let code=(document.getElementById('r-code').value||'').trim().toUpperCase(), ar=(document.getElementById('r-name-ar').value||'').trim(), en=(document.getElementById('r-name-en').value||'').trim()||ar, flag=(document.getElementById('r-flag').value||'').trim()||'💱', par=parseFloat(document.getElementById('r-parallel').value), off=parseFloat(document.getElementById('r-official').value); if(!code||!ar||isNaN(par)){ tomcoAlert(t2('اكتب رمز العملة واسمها وسعر السوق الموازي','Enter currency code, name and parallel price')); return; } let ex=window.tomcoRates.find(function(r){return r.code===code;}); if(ex){ ex.ar=ar; ex.en=en; ex.flag=flag; ex.parallel=par; ex.official=isNaN(off)?0:off; } else { window.tomcoRates.push({code:code,ar:ar,en:en,flag:flag,parallel:par,official:isNaN(off)?0:off}); } ['r-code','r-name-ar','r-name-en','r-flag','r-parallel','r-official'].forEach(function(x){let e=document.getElementById(x); if(e) e.value='';}); saveRates(); renderRatesAdmin(); renderRates(); tomcoAlert(t2('تم حفظ العملة ✅','Currency saved ✅')); }
+async function deleteRate(code){ if(!(await tomcoConfirm(t2('حذف عملة '+code+'؟','Delete currency '+code+'?')))) return; window.tomcoRates=window.tomcoRates.filter(function(r){return r.code!==code;}); saveRates(); renderRatesAdmin(); renderRates(); }
+function saveGold(){ let v=parseFloat(document.getElementById('r-gold').value); if(isNaN(v)||!v){ tomcoAlert(t2('اكتب سعر جرام الذهب','Enter gold gram price')); return; } let now=new Date(); window.tomcoGold={price:v,date:now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()}; document.getElementById('r-gold').value=''; saveRates(); renderRatesAdmin(); renderRates(); tomcoAlert(t2('تم حفظ سعر الذهب ✅','Gold price saved ✅')); }
 function moveRate(code, dir){ var i=window.tomcoRates.findIndex(function(r){ return r.code===code; }); if(i<0) return; var j=i+dir; if(j<0||j>=window.tomcoRates.length) return; var tmp=window.tomcoRates[i]; window.tomcoRates[i]=window.tomcoRates[j]; window.tomcoRates[j]=tmp; saveRates(); renderRatesAdmin(); renderRates(); }
 function renderRatesAdmin(){ let box=document.getElementById('admin-rates-list'); if(!box) return; let g=window.tomcoGold||{}; box.innerHTML='<div style="font-size:13px;color:#666;margin-bottom:8px">🪙 '+t('سعر جرام الذهب: ','Gold gram: ')+fmtN(g.price)+' • '+t('عدد العملات: ','Currencies: ')+window.tomcoRates.length+'</div>'+window.tomcoRates.map(function(r,idx){ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #eee"><span>'+(r.flag||'')+' '+r.code+' - '+r.ar+' • '+fmtN(r.parallel)+' / '+fmtN(r.official)+'</span><div style="display:flex;gap:4px;flex-shrink:0"><button onclick="moveRate(\''+r.code+'\',-1)" '+(idx===0?'disabled':'')+' style="background:#0A1628;color:#C9A227;border:1px solid #C9A227;padding:6px 9px;border-radius:8px;cursor:pointer;font-size:14px'+(idx===0?';opacity:.35':'')+'">⬆️</button><button onclick="moveRate(\''+r.code+'\',1)" '+(idx===window.tomcoRates.length-1?'disabled':'')+' style="background:#0A1628;color:#C9A227;border:1px solid #C9A227;padding:6px 9px;border-radius:8px;cursor:pointer;font-size:14px'+(idx===window.tomcoRates.length-1?';opacity:.35':'')+'">⬇️</button><button onclick="deleteRate(\''+r.code+'\')" style="background:#c62828;color:#fff;border:0;padding:6px 10px;border-radius:8px;cursor:pointer">🗑️</button></div></div>'; }).join(''); }
 
@@ -1019,27 +1079,27 @@ function renderAdmin(){ let sf=window.adminStatusFilter||'الكل'; let q=Strin
 
 window.toggleContact=function(){ let f=document.getElementById('contact-form'); if(!f) return; f.style.display=f.style.display==='none'?'block':'none'; let d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
 window.closeContact=function(){ var f=document.getElementById('contact-form'); if(f) f.style.display='none'; var d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
-window.sendMessage=async function(){ let first=document.getElementById('c-first').value.trim(),second=document.getElementById('c-second').value.trim(),phone=document.getElementById('c-phone').value.trim(),type=document.getElementById('c-type').value,msg=document.getElementById('c-msg').value.trim(); if(!first||!second||!phone||!type||!msg){ alert(t2('أكمل كل البيانات: الاسم الأول والثاني، رقم الهاتف، نوع المشكلة، والرسالة','Please fill all fields: first & second name, phone, problem type, and message')); return; } let _tid=Date.now(); let m={id:_tid,track:'TM-'+String(_tid).slice(-6),first:first,second:second,phone:phone,type:type,msg:msg,time:new Date().toLocaleString('ar-EG'),read:false}; let ok=false; if(window.sendMessageToFirebase){ try{ await window.sendMessageToFirebase(m); ok=true; }catch(e){} } if(!ok){ let arr=[]; try{ arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){} arr.unshift(m); localStorage.setItem('tomco_messages',JSON.stringify(arr)); } ['c-first','c-second','c-phone','c-msg'].forEach(function(x){let e=document.getElementById(x); if(e)e.value='';}); document.getElementById('c-type').value=''; document.getElementById('contact-form').style.display='none'; var _tr=document.getElementById('contact-track'); if(_tr) _tr.textContent=m.track; let d=document.getElementById('contact-done'); if(d) d.style.display='block'; };
+window.sendMessage=async function(){ let first=document.getElementById('c-first').value.trim(),second=document.getElementById('c-second').value.trim(),phone=document.getElementById('c-phone').value.trim(),type=document.getElementById('c-type').value,msg=document.getElementById('c-msg').value.trim(); if(!first||!second||!phone||!type||!msg){ tomcoAlert(t2('أكمل كل البيانات: الاسم الأول والثاني، رقم الهاتف، نوع المشكلة، والرسالة','Please fill all fields: first & second name, phone, problem type, and message')); return; } let _tid=Date.now(); let m={id:_tid,track:'TM-'+String(_tid).slice(-6),first:first,second:second,phone:phone,type:type,msg:msg,time:new Date().toLocaleString('ar-EG'),read:false}; let ok=false; if(window.sendMessageToFirebase){ try{ await window.sendMessageToFirebase(m); ok=true; }catch(e){} } if(!ok){ let arr=[]; try{ arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){} arr.unshift(m); localStorage.setItem('tomco_messages',JSON.stringify(arr)); } ['c-first','c-second','c-phone','c-msg'].forEach(function(x){let e=document.getElementById(x); if(e)e.value='';}); document.getElementById('c-type').value=''; document.getElementById('contact-form').style.display='none'; var _tr=document.getElementById('contact-track'); if(_tr) _tr.textContent=m.track; let d=document.getElementById('contact-done'); if(d) d.style.display='block'; };
 window.renderAdminMessages=function(){ let box=document.getElementById('admin-messages'); if(!box) return; let arr=window.allMessages||[]; if(!arr.length){ try{ arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){ arr=[]; } } box.innerHTML=arr.length? arr.map(function(m){ let ph=String(m.phone||'').replace(/\D/g,''); let wa=ph.startsWith('249')?ph:(ph.startsWith('0')?'249'+ph.slice(1):'249'+ph); return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff"><b>'+(m.first||'')+' '+(m.second||'')+'</b> • <span style="color:#666">'+(m.type||'')+'</span><br><span style="color:#666;font-size:12px">'+(m.phone||'')+' • '+(m.time||'')+'</span><p style="margin:6px 0">'+(m.msg||'')+'</p><div style="margin:6px 0;font-size:12px;color:#666">'+t('رقم المتابعة: ','Tracking No: ')+(m.track||('TM-'+String(m.id).slice(-6)))+'</div>'
 +(m.reply?'<div style="background:#E8F8EF;border:1px solid #22C55E;border-radius:8px;padding:8px;margin:6px 0"><b>'+t('رد الإدارة:','Management reply:')+'</b><br>'+(m.reply||'')+'</div>':'')
 +'<textarea id="reply-'+m.id+'" placeholder="'+t2('اكتب ردك هنا...','Write your reply here...')+'" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;font-family:inherit;margin:4px 0" rows="2">'+(m.reply||'')+'</textarea>'
 +'<button onclick="replyToMessage('+m.id+')" style="background:#0A7A3D;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;width:100%;margin-bottom:6px">'+t('📩 رد داخل الموقع','📩 Reply on site')+'</button>'
 +'<div style="display:flex;gap:6px"><a href="https://wa.me/'+wa+'?text='+encodeURIComponent('مرحبا، بخصوص رسالتك لتومكو: '+(m.msg||''))+'" target="_blank" style="flex:1;text-align:center;background:#25D366;color:#fff;padding:8px;border-radius:8px;text-decoration:none">'+t('💬 رد واتساب','💬 Reply on WhatsApp')+'</a><button onclick="deleteMessage('+m.id+')" style="background:#c62828;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer">🗑️</button></div></div>'; }).join('') : '<p style="color:#999">'+t('لا توجد رسائل بعد','No messages yet')+'</p>'; };
-window.deleteMessage=async function(id){ if(!confirm(t2('حذف الرسالة نهائيا؟','Delete this message permanently?'))) return; if(window.deleteMessageFromFirebase){ try{ await window.deleteMessageFromFirebase(id); }catch(e){} } let arr=[]; try{ arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){} localStorage.setItem('tomco_messages',JSON.stringify(arr.filter(function(m){return m.id!=id;}))); window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=id;}); renderAdminMessages(); };
+window.deleteMessage=async function(id){ if(!(await tomcoConfirm(t2('حذف الرسالة نهائيا؟','Delete this message permanently?')))) return; if(window.deleteMessageFromFirebase){ try{ await window.deleteMessageFromFirebase(id); }catch(e){} } let arr=[]; try{ arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){} localStorage.setItem('tomco_messages',JSON.stringify(arr.filter(function(m){return m.id!=id;}))); window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=id;}); renderAdminMessages(); };
 window.replyToMessage=async function(id){
   var ta=document.getElementById('reply-'+id); if(!ta) return;
-  var txt=ta.value.trim(); if(!txt){ alert(t2('اكتب الرد أولاً','Write the reply first')); return; }
+  var txt=ta.value.trim(); if(!txt){ tomcoAlert(t2('اكتب الرد أولاً','Write the reply first')); return; }
   var m=(window.allMessages||[]).find(function(x){return x.id==id;});
   var arr=[]; try{ arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){}
   if(!m){ m=arr.find(function(x){return x.id==id;}); }
-  if(!m){ alert(t2('الرسالة غير موجودة','Message not found')); return; }
+  if(!m){ tomcoAlert(t2('الرسالة غير موجودة','Message not found')); return; }
   m.reply=txt; m.replied=true; m.replyTime=new Date().toLocaleString('ar-EG');
   var ok=false;
   if(window.updateMessageInFirebase){ try{ await window.updateMessageInFirebase(m); ok=true; }catch(e){} }
   if(!ok){ var ix=arr.findIndex(function(x){return x.id==id;}); if(ix>=0) arr[ix]=m; else arr.unshift(m); localStorage.setItem('tomco_messages',JSON.stringify(arr)); }
   if(window.allMessages){ var j2=window.allMessages.findIndex(function(x){return x.id==id;}); if(j2>=0) window.allMessages[j2]=m; }
   renderAdminMessages();
-  alert(t2('تم حفظ الرد — الزائر حيشوفو برقم المتابعة','Reply saved — the visitor will see it with the tracking number'));
+  tomcoAlert(t2('تم حفظ الرد — الزائر حيشوفو برقم المتابعة','Reply saved — the visitor will see it with the tracking number'));
 };
 window.trackMessage=function(){
   var inp=document.getElementById('track-input'); var res=document.getElementById('track-result'); if(!inp||!res) return;
@@ -1054,12 +1114,12 @@ window.trackMessage=function(){
 };
 function changeStatus(id,s){let p=products.find(x=>x.id==id);if(p){p.status=s;p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null;}localStorage.setItem('tomco_products',JSON.stringify(products));render();renderAdmin();}
 async function addProduct(){let ar=document.getElementById('a-title-ar').value.trim(),en=document.getElementById('a-title-en').value.trim()||ar,price=document.getElementById('a-price').value.trim(),city=(document.getElementById('a-city')?document.getElementById('a-city').value.trim():''),desc=(document.getElementById('a-desc')?document.getElementById('a-desc').value.trim():''),gallery=(window.pendingGallery||[]).filter(Boolean),
-  img=gallery[0]||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',cat=document.getElementById('a-cat').value,catMap={'سيارات':'cars','عقارات':'real','بضائع':'goods'};if(!ar||!price){alert(t2('اكتب الاسم والسعر','Enter name and price'));return}let id=Date.now();
+  img=gallery[0]||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',cat=document.getElementById('a-cat').value,catMap={'سيارات':'cars','عقارات':'real','بضائع':'goods'};if(!ar||!price){tomcoAlert(t2('اكتب الاسم والسعر','Enter name and price'));return}let id=Date.now();
 const np={id,cat:catMap[cat],ar,en,priceTxt:price+(lang=='ar'?' ج.س':' SDG'),price:parseInt(price)||0,usd:Math.round(((parseInt(price)||0)/currentParallel())*100)/100,status:document.getElementById('a-status').value,metaAr:'جديد من المالك',metaEn:'New from owner',city,desc,img,gallery:gallery.length?gallery:[img],spec:{}};
 /* TOMCO V87 - FIX: this classic addProduct used to save locally with a fake success alert
    whenever the Firebase module script failed to load, so offers never reached Firestore.
    Now it NEVER saves locally as success: it must go through __cloudSaveProduct (module). */
-if(!window.__cloudSaveProduct){ alert(t2('الحفظ السحابي ما اشتغل - سكربت Firebase ما اتحمل\n\nالمنتج ما اتحفظ - حدّث الصفحة وتأكد من النت وحاول تاني','Cloud save is not active - Firebase module did not load\n\nProduct NOT saved - reload the page and retry')); return; }
+if(!window.__cloudSaveProduct){ tomcoAlert(t2('الحفظ السحابي ما اشتغل - سكربت Firebase ما اتحمل\n\nالمنتج ما اتحفظ - حدّث الصفحة وتأكد من النت وحاول تاني','Cloud save is not active - Firebase module did not load\n\nProduct NOT saved - reload the page and retry')); return; }
 try{ var _r=await window.__cloudSaveProduct(np,gallery);
   if(_r&&_r.ok){ var _final=_r.product||np;
 /* TOMCO V91 - verify with a SINGLE-DOC GET.
@@ -1075,14 +1135,14 @@ try{ var _r=await window.__cloudSaveProduct(np,gallery);
   if(!_found){
     if(!products.find(function(x){return x.id==id;})){products.unshift(_final);}
     try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin();
-    alert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
+    tomcoAlert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
     return;
   }
   ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(function(x){var e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers();
   if(!products.find(function(x){return x.id==id;})){products.unshift(_final);}
-  try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin(); alert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }
-  alert(t2('تعذر الحفظ:\n'+(_r&&_r.error?_r.error:'سبب غير معروف')+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(_r&&_r.error?_r.error:'unknown')+'\n\nProduct NOT saved')); return;
-}catch(e){ alert(t2('تعذر الحفظ:\n'+(e.message||e)+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(e.message||e)+'\n\nProduct NOT saved')); return; }
+  try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }
+  tomcoAlert(t2('تعذر الحفظ:\n'+(_r&&_r.error?_r.error:'سبب غير معروف')+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(_r&&_r.error?_r.error:'unknown')+'\n\nProduct NOT saved')); return;
+}catch(e){ tomcoAlert(t2('تعذر الحفظ:\n'+(e.message||e)+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(e.message||e)+'\n\nProduct NOT saved')); return; }
 }
 /* TOMCO V88 - classic (non-module) cloud save.
    WHY: the Firebase module script (importmap + gstatic CDN) does not always load on slow/blocked
@@ -1189,7 +1249,7 @@ window.tomcoSyncCheck=async function(){
     lines.push('في ذاكرة الهاتف فقط: '+localOnly.length+' عرض'); show();
     var lastErr=''; try{ var _le=JSON.parse(localStorage.getItem('tomco_last_sync_error')||'null'); if(_le&&_le.error) lastErr=_le.error; }catch(e){}
     if(lastErr) lines.push('آخر خطأ من الدفع التلقائي: '+lastErr); show();
-    if(!localOnly.length){ lines.push('✅ ما في عروض عالقة - كل حاجة في السحابة'); show(); alert('فحص المزامنة ✅\n\n'+lines.join('\n').replace(/<[^>]*>/g,'')); return; }
+    if(!localOnly.length){ lines.push('✅ ما في عروض عالقة - كل حاجة في السحابة'); show(); tomcoAlert('فحص المزامنة ✅\n\n'+lines.join('\n').replace(/<[^>]*>/g,'')); return; }
     if(!window.__cloudSaveProduct){ lines.push('❌ دالة الحفظ السحابي ما شغالة - حدّث الصفحة وحاول تاني'); show(); return; }
     var okN=0;
     for(var i=0;i<localOnly.length;i++){ var p=localOnly[i];
@@ -1200,7 +1260,7 @@ window.tomcoSyncCheck=async function(){
     try{ localStorage.setItem('tomco_last_sync_error', JSON.stringify({ts:Date.now(), error:(okN<localOnly.length?'بعض العروض العالقة فشلت - شوف نتيجة الفحص':'') , pushed:okN, tried:localOnly.length})); }catch(e){}
     if(okN>0){ try{ if(window.loadProductsFromCloud) await window.loadProductsFromCloud(); }catch(e){} try{ render(); renderAdmin(); }catch(e){} }
     lines.push('النتيجة: '+okN+' من '+localOnly.length+' وصلوا السحابة'); show();
-    alert('فحص المزامنة ✅\n\n'+lines.join('\n').replace(/<[^>]*>/g,''));
+    tomcoAlert('فحص المزامنة ✅\n\n'+lines.join('\n').replace(/<[^>]*>/g,''));
   }catch(e){ lines.push('❌ الفحص نفسو فشل: '+(e.message||e)); show(); }
 };
 
@@ -1351,7 +1411,7 @@ window.tomcoRepushLocalOffers=async function(cloudList){
 window.tomcoWipeTs=function(){ try{ var t=Number(localStorage.getItem('tomco_wipe_ts')||0); return t||0; }catch(e){ return 0; } };
 window.tomcoWipeAll=async function(){
   /* TOMCO FIX - V114: wipe is MANUAL-ONLY. Never auto-run. Double-confirm required. */
-  try{ if(!confirm('تحذير: مسح شامل!\n\nحيمسح كل العروض من السحابة. متأكد؟')) return; if(!confirm('تأكيد أخير: امسح كل العروض؟')) return; }catch(e){ return; }
+  try{ if(!(await tomcoConfirm('تحذير: مسح شامل!\n\nحيمسح كل العروض من السحابة. متأكد؟'))) return; if(!(await tomcoConfirm('تأكيد أخير: امسح كل العروض؟'))) return; }catch(e){ return; }
   if(window.__tomcoWipeRunning) return; window.__tomcoWipeRunning=true;
   try{
     var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents';
@@ -1489,9 +1549,9 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden){ 
 function getSubscribers(){try{return JSON.parse(localStorage.getItem('tomco_subscribers')||'[]')}catch(e){return []}}
 function getPushHistory(){try{return JSON.parse(localStorage.getItem('tomco_push_history')||'[]')}catch(e){return []}}
 function updateNotifyUI(){let subs=getSubscribers();let st=document.getElementById('notify-status');let cnt=document.getElementById('notify-count');let btn=document.getElementById('notify-btn');let hist=document.getElementById('notify-history');if(!st)return;let perm=('Notification' in window)?Notification.permission:'غير مدعوم';if(subs.length>0&&perm=='granted'){st.textContent=lang=='ar'?'تم تفعيل التنبيهات ✅ حتوصلك كل العروض الجديدة':'Notifications enabled ✅ You will get all new offers';if(btn)btn.textContent='✅ التنبيهات مفعّلة';}else if(perm=='denied'){st.textContent=lang=='ar'?'تم رفض التنبيهات من المتصفح - فعّلها من إعدادات المتصفح':'Notifications blocked - enable from browser settings';}if(cnt)cnt.textContent=`${lang=='ar'?'عدد المشتركين في هذا الجهاز:':'Subscribers on this device:'} ${subs.length}`;if(hist){let hh=getPushHistory();hist.innerHTML=hh.length?`<b>${lang=='ar'?'آخر التنبيهات:':'Latest notifications:'}</b><br>`+hh.slice(-3).reverse().map(x=>`• ${x}`).join('<br>'):'';}}
-async function requestNotify(){if(!('Notification' in window)){alert(t2('متصفحك لا يدعم التنبيهات','Your browser does not support notifications'));return}let perm=await Notification.requestPermission();if(perm==='granted'){let subs=getSubscribers();let id='sub-'+Date.now();if(!subs.includes(id))subs.push(id);localStorage.setItem('tomco_subscribers',JSON.stringify(subs));updateNotifyUI();new Notification('تومكو - TOMCO',{body:'تم تفعيل التنبيهات ✅ حتوصلك كل العروض الجديدة',icon:''});alert(t2('تم ✅ حتوصلك التنبيهات أول بأول','Done ✅ You will get notifications first'));}else{alert(t2('تم رفض التنبيهات - فعّلها من إعدادات المتصفح','Notifications blocked - enable them from browser settings'));updateNotifyUI();}}
-function testNotify(){if(!('Notification' in window)){alert(t2('متصفحك لا يدعم التنبيهات','Your browser does not support notifications'));return}if(Notification.permission!=='granted'){alert(t2('اضغط أولاً: اسمح بالتنبيهات','First tap: Allow notifications'));return}new Notification('تومكو - وصل حديثاً 🚗',{body:'تويوتا لاندكروزر 2026 بحالة الوكالة - افتح التطبيق الآن'});alert(t2('تم إرسال تنبيه تجريبي ✅','Test notification sent ✅'));}
-function pushNotify(){let subs=getSubscribers();let msg=document.getElementById('push-msg')?document.getElementById('push-msg').value.trim():'';if(!msg)msg='وصل حديثاً: عرض جديد في تومكو!';if(subs.length===0){alert(t2('⚠️ لا يوجد مشتركين بعد!\n\nلازم الزوار يضغطوا أولاً: اسمح بالتنبيهات\n\nهسي عدد المشتركين: 0\n\nبعد ما يشترك أول زائر، الزر ده حيرسل ليهو فعلاً.','⚠️ No subscribers yet!\n\nVisitors must first tap: Allow notifications\n\nSubscribers now: 0\n\nAfter the first visitor subscribes, this button will send to them.'));return}let hist=getPushHistory();hist.push(new Date().toLocaleString()+' - '+msg);localStorage.setItem('tomco_push_history',JSON.stringify(hist));if(('Notification' in window)&&Notification.permission==='granted'){new Notification('تومكو - TOMCO',{body:msg});}updateNotifyUI();alert(lang=='ar'?`تم إرسال التنبيه فعلاً ✅\nإلى ${subs.length} مشترك\nالرسالة: ${msg}`:`Notification sent ✅\nTo ${subs.length} subscriber(s)\nMessage: ${msg}`);}
+async function requestNotify(){if(!('Notification' in window)){tomcoAlert(t2('متصفحك لا يدعم التنبيهات','Your browser does not support notifications'));return}let perm=await Notification.requestPermission();if(perm==='granted'){let subs=getSubscribers();let id='sub-'+Date.now();if(!subs.includes(id))subs.push(id);localStorage.setItem('tomco_subscribers',JSON.stringify(subs));updateNotifyUI();new Notification('تومكو - TOMCO',{body:'تم تفعيل التنبيهات ✅ حتوصلك كل العروض الجديدة',icon:''});tomcoAlert(t2('تم ✅ حتوصلك التنبيهات أول بأول','Done ✅ You will get notifications first'));}else{tomcoAlert(t2('تم رفض التنبيهات - فعّلها من إعدادات المتصفح','Notifications blocked - enable them from browser settings'));updateNotifyUI();}}
+function testNotify(){if(!('Notification' in window)){tomcoAlert(t2('متصفحك لا يدعم التنبيهات','Your browser does not support notifications'));return}if(Notification.permission!=='granted'){tomcoAlert(t2('اضغط أولاً: اسمح بالتنبيهات','First tap: Allow notifications'));return}new Notification('تومكو - وصل حديثاً 🚗',{body:'تويوتا لاندكروزر 2026 بحالة الوكالة - افتح التطبيق الآن'});tomcoAlert(t2('تم إرسال تنبيه تجريبي ✅','Test notification sent ✅'));}
+function pushNotify(){let subs=getSubscribers();let msg=document.getElementById('push-msg')?document.getElementById('push-msg').value.trim():'';if(!msg)msg='وصل حديثاً: عرض جديد في تومكو!';if(subs.length===0){tomcoAlert(t2('⚠️ لا يوجد مشتركين بعد!\n\nلازم الزوار يضغطوا أولاً: اسمح بالتنبيهات\n\nهسي عدد المشتركين: 0\n\nبعد ما يشترك أول زائر، الزر ده حيرسل ليهو فعلاً.','⚠️ No subscribers yet!\n\nVisitors must first tap: Allow notifications\n\nSubscribers now: 0\n\nAfter the first visitor subscribes, this button will send to them.'));return}let hist=getPushHistory();hist.push(new Date().toLocaleString()+' - '+msg);localStorage.setItem('tomco_push_history',JSON.stringify(hist));if(('Notification' in window)&&Notification.permission==='granted'){new Notification('تومكو - TOMCO',{body:msg});}updateNotifyUI();tomcoAlert(lang=='ar'?`تم إرسال التنبيه فعلاً ✅\nإلى ${subs.length} مشترك\nالرسالة: ${msg}`:`Notification sent ✅\nTo ${subs.length} subscriber(s)\nMessage: ${msg}`);}
 render();updateLoginUI();heroStart();updateNotifyUI();
 </script>
 <script>
@@ -1595,11 +1655,11 @@ window.addProduct=async function(){
   desc=(document.getElementById('a-desc')?document.getElementById('a-desc').value.trim():''),
   gallery=(window.pendingGallery||[]).filter(Boolean),img=gallery[0]||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',
   cat=document.getElementById('a-cat').value, catMap={'سيارات':'cars','عقارات':'real','بضائع':'goods'};
-  if(!ar||!price){ alert(t2('اكتب الاسم والسعر','Enter name and price')); return; }
+  if(!ar||!price){ tomcoAlert(t2('اكتب الاسم والسعر','Enter name and price')); return; }
   let id=Date.now();
   let _hasData=gallery.some(function(x){return typeof x==='string' && x.indexOf('data:')===0;});
   if(_hasData){
-    try{ let _up=await window.tomcoUploadImages(id,gallery); if(_up && !_up.error && _up.urls && _up.urls.length){ gallery=_up.urls; img=_up.urls[0]; } else { alert(t2('تعذر رفع الصور إلى Supabase:\n'+(_up&&_up.error?_up.error:'سبب غير معروف')+(_up&&_up.failed&&_up.failed.length?'\nالصور الفاشلة: '+_up.failed.map(function(f){return 'صورة '+(f.index+1)+' ('+(f.reason||'')+')';}).join('، '):'')+'\n\nالمنتج ما اتحفظ - صلّح المشكلة دي وحاول تاني','Could not upload images to Supabase:\n'+(_up&&_up.error?_up.error:'unknown')+(_up&&_up.failed&&_up.failed.length?' | failed: '+_up.failed.map(function(f){return (f.index+1);}).join(','):'')+'\n\nProduct NOT saved - fix this and retry')); return; } }catch(e){ alert(t2('تعذر رفع الصور إلى Supabase:\n'+(e.message||e)+'\n\nالمنتج ما اتحفظ','Could not upload images to Supabase:\n'+(e.message||e)+'\n\nProduct NOT saved')); return; }
+    try{ let _up=await window.tomcoUploadImages(id,gallery); if(_up && !_up.error && _up.urls && _up.urls.length){ gallery=_up.urls; img=_up.urls[0]; } else { tomcoAlert(t2('تعذر رفع الصور إلى Supabase:\n'+(_up&&_up.error?_up.error:'سبب غير معروف')+(_up&&_up.failed&&_up.failed.length?'\nالصور الفاشلة: '+_up.failed.map(function(f){return 'صورة '+(f.index+1)+' ('+(f.reason||'')+')';}).join('، '):'')+'\n\nالمنتج ما اتحفظ - صلّح المشكلة دي وحاول تاني','Could not upload images to Supabase:\n'+(_up&&_up.error?_up.error:'unknown')+(_up&&_up.failed&&_up.failed.length?' | failed: '+_up.failed.map(function(f){return (f.index+1);}).join(','):'')+'\n\nProduct NOT saved - fix this and retry')); return; } }catch(e){ tomcoAlert(t2('تعذر رفع الصور إلى Supabase:\n'+(e.message||e)+'\n\nالمنتج ما اتحفظ','Could not upload images to Supabase:\n'+(e.message||e)+'\n\nProduct NOT saved')); return; }
   }
   let _opts=[]; try{ let _oe=document.getElementById('a-opts'); if(_oe && _oe.value.trim()){ _opts=_oe.value.split('\n').map(function(x){return x.trim();}).filter(Boolean); } }catch(e){}
   const np={id,cat:catMap[cat],ar,en,priceTxt:price+(lang=='ar'?' ج.س':' SDG'),price:parseInt(price)||0,usd:Math.round(((parseInt(price)||0)/currentParallel())*100)/100,status:document.getElementById('a-status').value,metaAr:'جديد من المالك',metaEn:'New from owner',city,desc,img,gallery:gallery.length?gallery:[img],spec:{},opts:_opts};
@@ -1618,10 +1678,10 @@ window.addProduct=async function(){
   if(!_found2){
     if(!products.find(function(x){return x.id==id;})){products.unshift(np);}
     try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin();
-    alert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
+    tomcoAlert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
     return;
   }
-  ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers(); if(!products.find(function(x){return x.id==id;})){products.unshift(np);} localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin(); alert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }catch(e){
+  ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers(); if(!products.find(function(x){return x.id==id;})){products.unshift(np);} localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }catch(e){
     /* V106: SDK setDoc failed (rules now require owner login). REST fallback with token. */
     try{
       var _rb=await window.__cloudSaveProduct(np, gallery);
@@ -1630,12 +1690,12 @@ window.addProduct=async function(){
         if(window.clearImgPickers) window.clearImgPickers();
         if(!products.find(function(x){return x.id==id;})){products.unshift(np);}
         localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
-        alert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return;
+        tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return;
       }
-      alert(t2('تعذر الحفظ في السحابة:\n'+(_rb&&_rb.error?_rb.error:(e.message||e))+'\n\nلو ما سجلت دخول كمالك، افتح حسابي وسجّل دخول أولاً','Could not save to the cloud:\n'+(_rb&&_rb.error?_rb.error:(e.message||e))+'\n\nIf you are not logged in as owner, open My Account and log in first')); return;
-    }catch(_e2){ alert(t2('تعذر الحفظ في السحابة:\n'+(_e2.message||_e2),'Could not save to the cloud:\n'+(_e2.message||_e2))); return; }
+      tomcoAlert(t2('تعذر الحفظ في السحابة:\n'+(_rb&&_rb.error?_rb.error:(e.message||e))+'\n\nلو ما سجلت دخول كمالك، افتح حسابي وسجّل دخول أولاً','Could not save to the cloud:\n'+(_rb&&_rb.error?_rb.error:(e.message||e))+'\n\nIf you are not logged in as owner, open My Account and log in first')); return;
+    }catch(_e2){ tomcoAlert(t2('تعذر الحفظ في السحابة:\n'+(_e2.message||_e2),'Could not save to the cloud:\n'+(_e2.message||_e2))); return; }
   } }
-  if(!db){ alert(t2('Firebase غير متصل - المنتج حيتحفظ في هاتفك فقط وما حيظهر للزوار','Firebase NOT connected - product will save locally only and will NOT show to visitors')); }
+  if(!db){ tomcoAlert(t2('Firebase غير متصل - المنتج حيتحفظ في هاتفك فقط وما حيظهر للزوار','Firebase NOT connected - product will save locally only and will NOT show to visitors')); }
   products.unshift(np); localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
 };
 window.uploadGalleryToStorage=async function /* TOMCO V109 - DEPRECATED: kept for now, NO callers. Delete only after V109 is tested. */(offerId, gallery){ /* TOMCO V84 - Images go to Supabase Storage, Firestore stores URLs only (max 6) */
@@ -1722,10 +1782,10 @@ window.confirmDeleteProduct=function(id){ try{
   document.getElementById('tomco-del-yes').textContent=t2('🗑️ حذف','🗑️ Delete');
   document.getElementById('tomco-del-no').textContent=t2('إلغاء','Cancel');
   box.style.display='flex';
- }catch(e){ try{ if(confirm(t2('حذف العرض؟ \n\nسيتم حذف العرض نهائياً ولا يمكن التراجع','Delete this offer? \n\nThe offer will be permanently deleted and cannot be undone'))) window.deleteProduct(id); }catch(e2){} }};
+ }catch(e){ try{ tomcoConfirm(t2('حذف العرض؟ \n\nسيتم حذف العرض نهائياً ولا يمكن التراجع','Delete this offer? \n\nThe offer will be permanently deleted and cannot be undone')).then(function(_ok){ if(_ok) window.deleteProduct(id); }); }catch(e2){} }};
 window.deleteProduct=async function(id){
   /* V125: never attempt a doomed delete - login first, and say WHY if rules refuse. */
-  try{ var _tok=window.tomcoAuthGetToken?await window.tomcoAuthGetToken():null; if(!_tok){ alert(t2('ما اتحذف ❌\n\nانت ما مسجّل دخول كمالك.\nسجّل دخول أولاً من صفحة حسابي، بعدين جرّب الحذف تاني.','Not deleted ❌\n\nYou are not logged in as owner.\nLog in first from the Account page, then try deleting again.')); var _lf=document.getElementById('login-form'); if(_lf){ try{ _lf.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } return; } }catch(e){}
+  try{ var _tok=window.tomcoAuthGetToken?await window.tomcoAuthGetToken():null; if(!_tok){ tomcoAlert(t2('ما اتحذف ❌\n\nانت ما مسجّل دخول كمالك.\nسجّل دخول أولاً من صفحة حسابي، بعدين جرّب الحذف تاني.','Not deleted ❌\n\nYou are not logged in as owner.\nLog in first from the Account page, then try deleting again.')); var _lf=document.getElementById('login-form'); if(_lf){ try{ _lf.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } return; } }catch(e){}
   var err=''; var cloudGone=false;
   if(db){ try{ await deleteDoc(doc(db,"products",String(id))); cloudGone=true; }catch(e){ err=(e.code?e.code+' ':'')+(e.message||e); } }
   else { err=t2('Firebase غير متصل','Firebase not connected'); }
@@ -1752,13 +1812,13 @@ window.deleteProduct=async function(id){
   }
   if(err){
     var _perm=/permission|PERMISSION_DENIED|403|unauthenticated|not authorized/i.test(String(err));
-    if(_perm){ alert(t2('ما اتحذف - السحابة رفضت الحذف (صلاحيات) ❌\n\nالسبب: '+err+'\n\nالحل: اتأكد إنك مسجّل دخول بنفس بريد المالك، وإن قواعد Firestore بتسمح بالحذف للمستخدم المسجّل (allow delete).','Not deleted - cloud refused delete (permissions) ❌\n\nReason: '+err+'\n\nFix: make sure you are logged in with the owner email, and that Firestore rules allow delete for the signed-in user (allow delete).')); }
-    else{ alert(t2('ما اتحذف من السحابة ❌\n\nالسبب: '+err+'\n\nالعرض لسه موجود - صوّر لي الرسالة دي','Not deleted from the cloud ❌\n\nReason: '+err+'\n\nThe offer is still there - screenshot this message')); }
+    if(_perm){ tomcoAlert(t2('ما اتحذف - السحابة رفضت الحذف (صلاحيات) ❌\n\nالسبب: '+err+'\n\nالحل: اتأكد إنك مسجّل دخول بنفس بريد المالك، وإن قواعد Firestore بتسمح بالحذف للمستخدم المسجّل (allow delete).','Not deleted - cloud refused delete (permissions) ❌\n\nReason: '+err+'\n\nFix: make sure you are logged in with the owner email, and that Firestore rules allow delete for the signed-in user (allow delete).')); }
+    else{ tomcoAlert(t2('ما اتحذف من السحابة ❌\n\nالسبب: '+err+'\n\nالعرض لسه موجود - صوّر لي الرسالة دي','Not deleted from the cloud ❌\n\nReason: '+err+'\n\nThe offer is still there - screenshot this message')); }
     return;
   }
   try{ if(window.tomcoMarkDeleted) window.tomcoMarkDeleted(id); }catch(e){}
   products=products.filter(function(x){return x.id!=id;}); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin();
-  alert(t2('تم حذف العرض نهائياً ✅\n\nالعرض #'+id+' اتمسح من السحابة ومن ذاكرة الهاتف، وما حيرجع تاني.','Offer permanently deleted ✅\n\nOffer #'+id+' was removed from the cloud and phone memory, and will not come back.'));
+  tomcoAlert(t2('تم حذف العرض نهائياً ✅\n\nالعرض #'+id+' اتمسح من السحابة ومن ذاكرة الهاتف، وما حيرجع تاني.','Offer permanently deleted ✅\n\nOffer #'+id+' was removed from the cloud and phone memory, and will not come back.'));
 };
 window.fbStatus=()=> db ? t("Firebase متصل ✅","Firebase connected ✅") : t("Firebase غير متصل - يعمل محليا","Firebase offline - working locally");
 </script>
@@ -1843,13 +1903,13 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
       var p = products.find(function(x){ return x.id == id; });
       var sel = $('opt-sel-' + id);
       var opt = sel ? sel.value : '';
-      if (p && p.opts && p.opts.length && !opt) { alert(typeof t2 !== 'undefined' ? t2('اختار النوع أولاً', 'Choose the type first') : 'اختار النوع أولاً'); return; }
+      if (p && p.opts && p.opts.length && !opt) { tomcoAlert(typeof t2 !== 'undefined' ? t2('اختار النوع أولاً', 'Choose the type first') : 'اختار النوع أولاً'); return; }
       if (p && p.status == 'تم البيع') { return _addCart(id); }
       var it = cart.find(function(x){ return x.id == id && (x.opt || '') == (opt || ''); });
       if (it) it.qty++; else cart.push({ id: id, qty: 1, opt: opt || '' });
       localStorage.setItem('tomco_cart', JSON.stringify(cart));
       render();
-      alert(typeof t2 !== 'undefined' ? t2('تمت الإضافة للسلة 🧺', 'Added to cart 🧺') : 'تمت الإضافة للسلة 🧺');
+      tomcoAlert(typeof t2 !== 'undefined' ? t2('تمت الإضافة للسلة 🧺', 'Added to cart 🧺') : 'تمت الإضافة للسلة 🧺');
     } catch(e){ _addCart(id); }
   };
 
@@ -1870,7 +1930,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
 
   /* 7) إتمام الطلب: النوع + الملاحظة في رسالة الواتساب */
   window.checkout = function(){
-    if (!cart.length) { alert(typeof t2 !== 'undefined' ? t2('السلة فارغة', 'Cart is empty') : 'السلة فارغة'); return; }
+    if (!cart.length) { tomcoAlert(typeof t2 !== 'undefined' ? t2('السلة فارغة', 'Cart is empty') : 'السلة فارغة'); return; }
     var noteEl = $('order-note'); var note = noteEl ? noteEl.value.trim() : '';
     var txt = cart.map(function(it){
       var p = products.find(function(x){ return x.id == it.id; });
@@ -2412,7 +2472,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
   };
   window.tomcoQtySet = function(i, el){
     if (!cart[i]) return;
-    if (parseInt(el.value, 10) > 1000) alert(t2('الحد الأقصى للكمية هو 1000','Maximum quantity is 1000'));
+    if (parseInt(el.value, 10) > 1000) tomcoAlert(t2('الحد الأقصى للكمية هو 1000','Maximum quantity is 1000'));
     cart[i].qty = clampQ(el.value);
     saveCart(); render();
   };
@@ -2448,7 +2508,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     window.render = function(){ oldRender(); try { enhanceCart(); } catch(e) {} };
   }
   window.checkout = function(){
-    if (!cart.length) { alert(t2('السلة فارغة','Cart is empty')); return; }
+    if (!cart.length) { tomcoAlert(t2('السلة فارغة','Cart is empty')); return; }
     var grand = 0;
     var lines = cart.map(function(it){
       var p = products.find(function(x){ return x.id == it.id; });
@@ -2698,7 +2758,7 @@ if(tries>=20){clearInterval(timer);}
     document.getElementById('dbg-refresh').onclick=function(){ check(); };
     document.getElementById('dbg-push').onclick=function(){
       try{ localStorage.removeItem('tomco_repush_ts'); }catch(e){}
-      try{ if(window.tomcoRepushLocalOffers) window.tomcoRepushLocalOffers(null); else alert(T('دالة الدفع ما موجودة في النسخة دي','Push function missing in this version')); }catch(e){ alert(T('خطأ في الدفع: ','Push error: ')+(e.message||e)); }
+      try{ if(window.tomcoRepushLocalOffers) window.tomcoRepushLocalOffers(null); else tomcoAlert(T('دالة الدفع ما موجودة في النسخة دي','Push function missing in this version')); }catch(e){ tomcoAlert(T('خطأ في الدفع: ','Push error: ')+(e.message||e)); }
       setTimeout(check, 4000);
     };
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', check); else check();
