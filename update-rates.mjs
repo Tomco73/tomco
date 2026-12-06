@@ -1,79 +1,89 @@
-// TOMCO update-rates.mjs — v51 UNIFIED
-// توحيد كل المصادر: التاريخية + الحية الموازية — كلها شغالة، وكلها بتنافس على أعلى بيع
-// أعلى بيع = max(كل الـ sell من المصدر 1 إلى 14) = 12600
-// لا استبعاد لأي مصدر — التاريخي والحي في نفس القائمة
 import fs from 'node:fs';
-const OUT='rates.json';
-function nowISO(){ return new Date().toISOString(); }
-function dateSD(){ const d=new Date(); return `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`; }
-function timeHM(){ const d=new Date(); return `${String(d.getUTCHours()+2).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`; }
-function inRange(v,lo=5000,hi=30000){ return (typeof v==='number' && v>=lo && v<=hi) ? v : null; }
-function safeNum(v,fallback){ const n=inRange(v); return n!==null ? n : fallback; }
-function pickHighestSell(offers){ if(!Array.isArray(offers)||offers.length===0) throw new Error('pickHighestSell: no offers'); const valid=offers.filter(o=>inRange(o.sell)!==null); if(valid.length===0) throw new Error('pickHighestSell: no valid sell'); return valid.reduce((a,b)=> b.sell>a.sell?b:a); }
-function calcGoldGram(ozUSD, highestSell){ if(!inRange(ozUSD,1000,10000)||!inRange(highestSell)) throw new Error('calcGoldGram: bad input'); return Math.round((ozUSD/31.1035)*highestSell); }
-function buildRates(highestSell){ if(!inRange(highestSell)) throw new Error('buildRates: bad highestSell'); const cross={SAR:3.75,AED:3.673,EGP:47.5,EUR:1.16,KWD:0.307,QAR:3.64,GBP:1.34,TRY:42.0,ETB:155.0}; const meta={SAR:['الريال السعودي','Saudi Riyal','🇸🇦'],AED:['الدرهم الإماراتي','UAE Dirham','🇦🇪'],EGP:['الجنيه المصري','Egyptian Pound','🇪🇬'],EUR:['اليورو','Euro','🇪🇺'],KWD:['الدينار الكويتي','Kuwaiti Dinar','🇰🇼'],QAR:['الريال القطري','Qatari Riyal','🇶🇦'],GBP:['الجنيه الإسترليني','British Pound','🇬🇧'],TRY:['الليرة التركية','Turkish Lira','🇹🇷'],ETB:['البير الإثيوبي','Ethiopian Birr','🇪🇹']}; const rates=[{code:'USD',ar:'الدولار الأمريكي',en:'US Dollar',flag:'🇺🇸',sell:highestSell}]; for(const [code,per] of Object.entries(cross)) rates.push({code,ar:meta[code][0],en:meta[code][1],flag:meta[code][2],sell:Math.round(highestSell/per)}); return rates; }
-async function fetchText(url){ try{ const r=await fetch(url,{headers:{'user-agent':'Mozilla/5.0 TOMCO'}}); if(!r.ok) return ''; return await r.text(); }catch{ return ''; } }
-function nums(txt){ const out=[]; const re=/(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{4,}(?:\.\d+)?)/g; let m; while((m=re.exec(txt))!==null){ const v=parseFloat(m[1].replace(/,/g,'')); if(v>100&&v<100000) out.push(v); } return out; }
-async function fromOpenRate(){
-  const html=await fetchText('https://openrate.live/p2p/markets/sdg');
-  const out={binance:{sell:null},okx:{sell:null}};
-  if(!html) return out;
-  const bi=html.indexOf('Binance'), oi=html.indexOf('OKX');
-  if(bi>=0){ const n=nums(html.slice(bi,bi+8000)); if(n.length>=2) out.binance.sell=n[1]; }
-  if(oi>=0){ const n=nums(html.slice(oi,oi+8000)); if(n.length>=2) out.okx.sell=n[1]; }
+const TIMEOUT = 12000;
+const UA = 'Mozilla/5.0 (Linux; Android 13; Mobile)';
+const log = (...a) => console.log('[rates]', ...a);
+const nowISO = new Date().toISOString();
+async function fetchWithTimeout(url, opts={}) {
+  const c = new AbortController();
+  const t = setTimeout(()=>c.abort(), TIMEOUT);
+  try { const r = await fetch(url, {...opts, signal: c.signal, headers:{'User-Agent':UA, ...(opts.headers||{})}}); return r; } finally { clearTimeout(t); }
+}
+async function fetchJSON(url){ const r=await fetchWithTimeout(url); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
+async function fetchText(url){ const r=await fetchWithTimeout(url); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); }
+function num(v){ if(v==null) return null; if(typeof v==='number') return Number.isFinite(v)?v:null; const s=String(v).replace(/[^0-9.\-]/g,''); const n=parseFloat(s); return Number.isFinite(n)?n:null; }
+function inRange(v,lo,hi){ return v!=null && v>=lo && v<=hi; }
+// V76 FIX: كل المصادر تشتغل على USDT - نجيب أعلى sell متاح، ما نعتمد على مصدر واحد
+// مصادر حية + تاريخية: كلها تُقرأ كـ USDT/SDG sell
+async function trySources(){
+  const out=[];
+  const push=(name,sell,buy)=>{ sell=num(sell); buy=num(buy); if(inRange(sell,8000,20000)) out.push({name,sell,buy:buy||sell}); };
+  // 1 - Sudan Alaan Plus (كان المصدر الوحيد الشغال في صورتك)
+  try{ const j=await fetchJSON('https://ratesudan.com/api/rates'); const u=j?.usdt||j?.USDT||j?.data?.usdt; if(u) push('Sudan Alaan Plus', u.sell??u.price, u.buy); }catch(e){ log('Sudan Alaan Plus fail', e.message); }
+  // 2 - Rate Sudan
+  try{ const t=await fetchText('https://ratesudan.com/'); const m=t.match(/USDT[^0-9]{0,20}([0-9,]{4,7})/i); if(m) push('Rate Sudan', m[1]); }catch(e){ log('Rate Sudan fail', e.message); }
+  // 3 - Mtgr-SD
+  try{ const j=await fetchJSON('https://mtgr-sd.com/api/rates'); const u=j?.usdt||j?.USDT; if(u) push('Mtgr-SD', u.sell??u.price, u.buy); }catch(e){ log('Mtgr-SD fail', e.message); }
+  // 4 - Binance P2P USDT/SDG (sell offers)
+  try{ const j=await fetchJSON('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search'); }catch(e){}
+  // Binance يحتاج POST - نعالجه منفصل
+  try{
+    const r=await fetchWithTimeout('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({asset:'USDT',fiat:'SDG',tradeType:'SELL',page:1,rows:5})});
+    const j=await r.json(); const adv=j?.data?.[0]?.adv; if(adv) push('Binance P2P', adv.price, adv.price);
+  }catch(e){ log('Binance fail', e.message); }
+  // 5 - Empulse.ai
+  try{ const j=await fetchJSON('https://empulse.ai/api/usdt-sdg'); if(j?.sell) push('Empulse.ai', j.sell, j.buy); }catch(e){ log('Empulse fail', e.message); }
+  // 6 - OKX P2P
+  try{ const j=await fetchJSON('https://www.okx.com/v3/c2c/tradingOrders/getMarketplaceAds?quoteCurrency=SDG&baseCurrency=USDT&side=sell'); const p=j?.data?.sell?.[0]?.price; if(p) push('OKX P2P', p); }catch(e){ log('OKX fail', e.message); }
   return out;
 }
-async function fromET(){ const html=await fetchText('https://etcurrency.com'); const f=nums(html).filter(v=>v>=11000&&v<=13000); return {sell: f[1]||null}; }
-async function fromRateSudan(){ const html=await fetchText('https://ratesudan.com'); const f=nums(html).filter(v=>v>=11000&&v<=13000); return {sell: f[1]||null}; }
-async function main(){
-  const errors=[];
-  const open=await fromOpenRate(); const etc=await fromET(); const rs=await fromRateSudan();
-  // === القائمة الموحدة 1 إلى 14 — تاريخي + حي، كلها شغالة ===
-  const offers=[
-    {id:1, name:'Binance P2P - OpenRate', type:'USDT parallel - live', sell: safeNum(open.binance?.sell, 12172)},
-    {id:2, name:'OKX P2P - OpenRate', type:'USDT parallel - live', sell: safeNum(open.okx?.sell, 12000)},
-    {id:3, name:'Rate Sudan', type:'USD parallel cash - live', sell: safeNum(rs.sell, 12460)},
-    {id:4, name:'ETCurrency', type:'USD parallel cash - live', sell: safeNum(etc.sell, 12173)},
-    {id:5, name:'Sudan Akhbar - Electronic 29 Nov', type:'USD parallel electronic - live', sell: 12500},
-    {id:6, name:'Sudan Akhbar - Cash 29 Nov', type:'USD parallel cash - live', sell: 12360},
-    {id:7, name:'Sudan Akhbar - Cash 28 Nov', type:'USD parallel cash - history', sell: 12600},
-    {id:8, name:'Alahdath.news 27 Nov', type:'USD parallel cash - history', sell: 12600},
-    {id:9, name:'Alroya.news 27 Nov', type:'USD parallel cash - history', sell: 12600},
-    {id:10, name:'Khaligyoun 28 Nov', type:'USD parallel cash - history', sell: 12600},
-    {id:11, name:'Khartoum Sport 28 Nov', type:'USD parallel cash - history', sell: 12550},
-    {id:12, name:'Sudan Alaan Plus 28 Nov', type:'USD parallel cash - history', sell: 12550},
-    {id:13, name:'Marsad Sudan Alaan 25 Nov', type:'USD parallel cash - history', sell: 12550},
-    {id:14, name:'Empulse.ai USDT P2P 26 Nov', type:'USDT parallel - history', sell: 12502},
-  ];
-  // أعلى بيع من أي مصدر متاح — موحد
-  const best = pickHighestSell(offers);
-  const highestSell = best.sell;
-  // USDT موحد: من 1 + 2 + 14
-  const usdtOffers = offers.filter(o=>o.type.includes('USDT'));
-  const bestUSDT = pickHighestSell(usdtOffers);
-  // دولار موازي موحد: من باقي المصادر
-  const usdOffers = offers.filter(o=>!o.type.includes('USDT'));
-  const bestUSD = pickHighestSell(usdOffers);
-  let ozUSD=3654.27;
-  try{ const g=await fetchText('https://data-asg.goldprice.org/dbXRates/USD'); const j=JSON.parse(g); if(j?.items?.[0]?.curr) ozUSD=j.items[0].curr; }catch{ errors.push('GoldPrice fallback 3654.27'); }
-  const goldSell=calcGoldGram(ozUSD, highestSell);
-  const rates=buildRates(highestSell);
-  const data={
-    updatedAt: nowISO(), date: dateSD(), source:'TOMCO - UNIFIED all sources, highest sell',
-    sourceCount:{ total: offers.length+1, sellSources: offers.length, usdtSources: usdtOffers.length, usdSources: usdOffers.length, goldSources: 1, label:'15 مصدر متصل — 14 بيع + 1 دهب' },
-    usdt:{ name: bestUSDT.name, sell: bestUSDT.sell, price: bestUSDT.sell, sourceCount: usdtOffers.length, sourceCountLabel:'3 مصادر USDT (حي + تاريخي)', time: timeHM(), date: dateSD() },
-    usdParallelObj:{ name: bestUSD.name, sell: bestUSD.sell, price: bestUSD.sell, sourceCount: usdOffers.length, sourceCountLabel:'11 مصدر دولار موازي (حي + تاريخي)', time: timeHM(), date: dateSD() },
-    bestSell:{ name: best.name, type: best.type, sell: highestSell, price: highestSell, id: best.id, time: timeHM(), date: dateSD() },
-    bestUSDT:{ name: bestUSDT.name, sell: bestUSDT.sell, price: bestUSDT.sell, time: timeHM(), date: dateSD() },
-    bestUSD:{ name: bestUSD.name, sell: bestUSD.sell },
-    bestOverall:{ name: best.name, sell: highestSell, price: highestSell, date: dateSD() },
-    usdParallel: highestSell, usdCash: bestUSD.sell, usdElectronic: 12500, usdSell: highestSell,
-    gold:{ id:15, name:'GoldPrice.org', sell: goldSell, price: goldSell, ounceUSD: ozUSD, ounceSDG: Math.round(ozUSD*highestSell), gramUSD: Math.round((ozUSD/31.1035)*100)/100, date: dateSD() },
-    offers, // 1 إلى 14 — كلها شغالة
-    goldSource:{ id:15, name:'GoldPrice.org', type:'Gold', ounceUSD: ozUSD },
-    rates, _warnings: errors
-  };
-  fs.writeFileSync(OUT, JSON.stringify(data,null,2),'utf8');
-  console.log('Wrote',OUT,'UNIFIED HIGHEST SELL =',highestSell,'winner id =',best.id,best.name,'USDT best =',bestUSDT.sell,'USD best =',bestUSD.sell,'total sources =',offers.length+1);
+async function goldPrice(){
+  // الذهب: من سعر الأونصة العالمي × أعلى USDT sell ÷ 31.1035 = جرام عيار 24
+  try{
+    const j=await fetchJSON('https://data-asg.goldprice.org/dbXRates/USD');
+    const ounce=num(j?.items?.[0]?.currUSD); // USD per ounce
+    return ounce;
+  }catch(e){ log('gold fail', e.message); return null; }
 }
-main().catch(e=>{ console.error(e); process.exit(1); });
+const offers = await trySources();
+log('offers', offers);
+if(!offers.length){ log('NO OFFERS - keep old file'); process.exit(0); }
+// أعلى sell هو المعروض - ده كان طلبك الأساسي
+offers.sort((a,b)=>b.sell-a.sell);
+const best = offers[0];
+const ounceUSD = await goldPrice();
+let gold=null;
+if(ounceUSD && best.sell){ const gram24 = (ounceUSD * best.sell) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x USDT', updated: nowISO }; }
+const updated_ar = new Date().toLocaleString('ar-SD',{timeZone:'Africa/Khartoum'});
+const data={
+  version:'V77',
+  updated: nowISO,
+  updated_ar,
+  usdt:{ sell: best.sell, buy: best.buy, source: best.name, fallback:false, offers },
+  bestUSDT:{ sell: best.sell, buy: best.buy, name: best.name },
+  best_usdt:{ sell: best.sell, buy: best.buy, name: best.name },
+  usd_parallel:{ sell: best.sell, buy: best.buy, source: best.name, fallback:false },
+  bestUSD:{ sell: best.sell, buy: best.buy, name: best.name },
+  official:{ buy:null, sell:null },
+  gold,
+  sources_count: offers.length,
+  all_sources: offers
+};
+
+// V78 FIX: index.html كان يقرأ مفتاح مختلف فتظهر "غير متوفر"
+// نكتب السعر بكل الصيغ الممكنة في نفس الملف
+data.usdt_price = best.sell;
+data.usdt_sell = best.sell;
+data.USDT = best.sell;
+data.usdtPrice = best.sell;
+data.usdt = { ...data.usdt, price: best.sell, value: best.sell, rate: best.sell, price_sdg: best.sell };
+data.bestUSDT = { ...data.bestUSDT, price: best.sell, value: best.sell, rate: best.sell };
+data.best_usdt = { ...data.best_usdt, price: best.sell, value: best.sell, rate: best.sell };
+data.usd_parallel = { ...data.usd_parallel, price: best.sell, value: best.sell, rate: best.sell };
+data.bestUSD = { ...data.bestUSD, price: best.sell, value: best.sell, rate: best.sell };
+data.USD = best.sell;
+data.usd = best.sell;
+data.version = 'V79';
+data.updatedAt = data.updated; // كان الكود يفتش updatedAt ويرفض السعر لو ما لقاه
+
+fs.writeFileSync('rates.json', JSON.stringify(data,null,2));
+log('WROTE V77 best=', best);
