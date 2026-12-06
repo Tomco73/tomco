@@ -182,7 +182,7 @@ body[data-theme="dark"] .g-thumbs img{border-color:#1E3A5F}
 body[data-theme="dark"] .hero-dots button{background:#33475F}
 body[data-theme="dark"] header{background:#0A1628}
 body[data-theme="light"] header{background:#0A1628}
-/* V144: عدسة البحث عكس وضع الثيم — داكن=بيضاء، فاتح=داكنة جوة دائرة بيضاء (الهيدر كحلي في الوضعين) */
+/* V145: عدسة البحث عكس وضع الثيم — داكن=بيضاء، فاتح=داكنة جوة دائرة بيضاء (الهيدر كحلي في الوضعين) */
 #tomco-search-icon{color:#fff;background:transparent;border-radius:50%;transition:background .2s ease,color .2s ease}
 body[data-theme="dark"] #tomco-search-icon{color:#fff;background:transparent}
 body[data-theme="light"] #tomco-search-icon{color:#0A1628;background:#fff}
@@ -1762,7 +1762,7 @@ window.__cloudSaveProduct=async function(np, gallery){
 window.sendMessageToFirebase=async function(m){ if(!db) throw new Error('no db'); await setDoc(doc(db,"messages",String(m.id)), m); window.allMessages=window.allMessages||[]; window.allMessages.unshift(m); };
 window.deleteMessageFromFirebase=async function(id){ try{ if(db){ await deleteDoc(doc(db,"messages",String(id))); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(id)),{method:'DELETE',headers:{Authorization:'Bearer '+tok}}); if(!r.ok) throw new Error('HTTP '+r.status); };
  window.updateMessageInFirebase=async function(m){ try{ if(db){ await setDoc(doc(db,"messages",String(m.id)), m, {merge:true}); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var enc=window.tomcoFsEncode(m); var fields=(enc&&enc.mapValue&&enc.mapValue.fields)||{}; var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(m.id)),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},{Authorization:'Bearer '+tok}),body:JSON.stringify({fields:fields})}); if(!r.ok) throw new Error('HTTP '+r.status); };
-/* V144: SDK messages listener removed — the SDK runs without owner auth, so reads were always denied and allMessages stayed empty. Admin reads via REST refreshAdminMessages() with the owner token (same pattern as V106 products). */
+/* V145: SDK messages listener removed — the SDK runs without owner auth, so reads were always denied and allMessages stayed empty. Admin reads via REST refreshAdminMessages() with the owner token (same pattern as V106 products). */
 window.confirmDeleteProduct=function(id){ try{
   var p=products.find(function(x){return x.id==id;});
   var name=p?(p.ar||p.en||''):'';
@@ -1788,14 +1788,26 @@ window.confirmDeleteProduct=function(id){ try{
   window.__tomcoDelId=id;
   document.getElementById('tomco-del-title').textContent=t2('حذف العرض؟','Delete this offer?');
   document.getElementById('tomco-del-name').textContent=(name?name+'  •  ':'')+'#'+id;
-  document.getElementById('tomco-del-warn').textContent=t2('سيتم حذف العرض نهائياً من السحابة ولا يمكن التراجع','The offer will be permanently deleted from the cloud and cannot be undone');
+  document.getElementById('tomco-del-warn').textContent=t2('سيتم حذف العرض نهائياً من Firestore ومن صور Supabase ومن ذاكرة الهاتف ولا يمكن التراجع','The offer will be permanently deleted from Firestore, Supabase images, and phone memory, and cannot be undone');
   document.getElementById('tomco-del-yes').textContent=t2('🗑️ حذف','🗑️ Delete');
   document.getElementById('tomco-del-no').textContent=t2('إلغاء','Cancel');
   box.style.display='flex';
- }catch(e){ try{ tomcoConfirm(t2('حذف العرض؟ \n\nسيتم حذف العرض نهائياً ولا يمكن التراجع','Delete this offer? \n\nThe offer will be permanently deleted and cannot be undone')).then(function(_ok){ if(_ok) window.deleteProduct(id); }); }catch(e2){} }};
-window.deleteProduct=async function(id){
+ }catch(e){ try{ tomcoConfirm(t2('حذف العرض؟ \n\nسيتم حذف العرض نهائياً من Firestore ومن صور Supabase ومن ذاكرة الهاتف ولا يمكن التراجع','Delete this offer? \n\nThe offer will be permanently deleted from Firestore, Supabase images, and phone memory, and cannot be undone')).then(function(_ok){ if(_ok) window.deleteProduct(id); }); }catch(e2){} }};
+window.tomcoDeleteOfferImages=async function(urls){
+  var list=(urls||[]).filter(function(u){ return typeof u==='string' && u.indexOf('https://')===0 && u.indexOf('/tomco-images/')!==-1; });
+  var paths=[]; list.forEach(function(u){ var p=u.split('/tomco-images/')[1]||''; p=p.split('?')[0].split('#')[0]; try{ p=decodeURIComponent(p); }catch(e){} if(p && paths.indexOf(p)===-1) paths.push(p); });
+  if(!paths.length) return {removed:0, failed:[]};
+  var client=null;
+  try{ if(typeof supabaseClient!=='undefined' && supabaseClient) client=supabaseClient; }catch(e){}
+  try{ if(!client && typeof window!=='undefined' && window.supabaseClient) client=window.supabaseClient; }catch(e){}
+  if(!client){ try{ var _url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yypiogsqlfzcgxzdlqir.supabase.co'); var _key=(typeof SUPABASE_ANON!=='undefined'?SUPABASE_ANON:'sb_publishable_qKSAczKQEHh2EwREg3Hqow_dnYOR459'); if(window.supabase) client=window.supabase.createClient(_url,_key); }catch(e){} }
+  if(!client) return {removed:0, failed:[{reason:'Supabase client غير متوفر'}]};
+  try{ var r=await client.storage.from('tomco-images').remove(paths); if(r && r.error) return {removed:0, failed:[{reason:'Supabase: '+(r.error.message||r.error.code||'فشل حذف الصور')}]}; return {removed:paths.length, failed:[]}; }catch(e){ return {removed:0, failed:[{reason:'Supabase: '+(e.message||e)}]}; }
+}; window.deleteProduct=async function(id){
   /* V125: never attempt a doomed delete - login first, and say WHY if rules refuse. */
   try{ var _tok=window.tomcoAuthGetToken?await window.tomcoAuthGetToken():null; if(!_tok){ tomcoAlert(t2('ما اتحذف ❌\n\nانت ما مسجّل دخول كمالك.\nسجّل دخول أولاً من صفحة حسابي، بعدين جرّب الحذف تاني.','Not deleted ❌\n\nYou are not logged in as owner.\nLog in first from the Account page, then try deleting again.')); var _lf=document.getElementById('login-form'); if(_lf){ try{ _lf.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } return; } }catch(e){}
+  var _delImgs=[];
+  try{ var _dp=(typeof products!=='undefined'?products:[]).find(function(x){return String(x.id)===String(id);}); if(_dp){ var _g=_dp.gallery||[]; if(!Array.isArray(_g)) _g=[_g]; _delImgs=_g.concat([_dp.img||'']).filter(Boolean); } }catch(e){}
   var err=''; var cloudGone=false;
   if(db){ try{ await deleteDoc(doc(db,"products",String(id))); cloudGone=true; }catch(e){ err=(e.code?e.code+' ':'')+(e.message||e); } }
   else { err=t2('Firebase غير متصل','Firebase not connected'); }
@@ -1827,8 +1839,10 @@ window.deleteProduct=async function(id){
     return;
   }
   try{ if(window.tomcoMarkDeleted) window.tomcoMarkDeleted(id); }catch(e){}
+  var _imgRes={removed:0, failed:[]};
+  try{ if(window.tomcoDeleteOfferImages) _imgRes=await window.tomcoDeleteOfferImages(_delImgs); }catch(e){ _imgRes={removed:0, failed:[{reason:String(e.message||e)}]}; }
   products=products.filter(function(x){return x.id!=id;}); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin();
-  tomcoAlert(t2('تم حذف العرض نهائياً ✅\n\nالعرض #'+id+' اتمسح من السحابة ومن ذاكرة الهاتف، وما حيرجع تاني.','Offer permanently deleted ✅\n\nOffer #'+id+' was removed from the cloud and phone memory, and will not come back.'));
+  tomcoAlert(t2((_imgRes.failed.length?'تم حذف العرض ✅ لكن صور Supabase ما اتمسحت ⚠️\n\nالعرض #'+id+' اتمسح من Firestore ومن ذاكرة الهاتف.\nصور Supabase: '+(_imgRes.failed[0]&&_imgRes.failed[0].reason?_imgRes.failed[0].reason:'فشل الحذف')+'\n\nالحل: فعّل سياسة الحذف في Supabase (Storage Policies) وبعدين احذف الصور اليتيمة من مجلد offers/.':'تم حذف العرض نهائياً ✅\n\nالعرض #'+id+' اتمسح من Firestore ومن صور Supabase ومن ذاكرة الهاتف، وما حيرجع تاني.'),(_imgRes.failed.length?'Offer deleted ✅ but Supabase images were NOT deleted ⚠️\n\nOffer #'+id+' was removed from Firestore and phone memory.\nSupabase images: '+(_imgRes.failed[0]&&_imgRes.failed[0].reason?_imgRes.failed[0].reason:'delete failed')+'\n\nFix: enable the delete policy in Supabase (Storage Policies), then remove orphan images from the offers/ folder.':'Offer permanently deleted ✅\n\nOffer #'+id+' was removed from Firestore, Supabase images, and phone memory, and will not come back.')));
 };
 window.fbStatus=()=> db ? t("Firebase متصل ✅","Firebase connected ✅") : t("Firebase غير متصل - يعمل محليا","Firebase offline - working locally");
 </script>
