@@ -182,7 +182,7 @@ body[data-theme="dark"] .g-thumbs img{border-color:#1E3A5F}
 body[data-theme="dark"] .hero-dots button{background:#33475F}
 body[data-theme="dark"] header{background:#0A1628}
 body[data-theme="light"] header{background:#0A1628}
-/* V145: عدسة البحث عكس وضع الثيم — داكن=بيضاء، فاتح=داكنة جوة دائرة بيضاء (الهيدر كحلي في الوضعين) */
+/* V146: عدسة البحث عكس وضع الثيم — داكن=بيضاء، فاتح=داكنة جوة دائرة بيضاء (الهيدر كحلي في الوضعين) */
 #tomco-search-icon{color:#fff;background:transparent;border-radius:50%;transition:background .2s ease,color .2s ease}
 body[data-theme="dark"] #tomco-search-icon{color:#fff;background:transparent}
 body[data-theme="light"] #tomco-search-icon{color:#0A1628;background:#fff}
@@ -537,7 +537,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <button class="btn btn-green" style="margin-top:8px;font-size:17px;padding:14px" onclick="sendMessage()"><span data-ar="📩 إرسال الرسالة" data-en="📩 Send Message">📩 إرسال الرسالة</span></button><button class="btn btn-gold" style="margin-top:8px;font-size:17px;padding:14px" onclick="closeContact()"><span data-ar="✕ إغلاق المراسلة" data-en="✕ Close messaging">✕ إغلاق المراسلة</span></button>
 </div>
 <div id="contact-done" style="display:none;margin-top:12px;background:#E8F8EF;border:1px solid #22C55E;border-radius:12px;padding:14px;text-align:center"><b style="color:#16A34A" data-ar="🤝 شكراً لك عميلنا الكريم" data-en="🤝 Thank you, our dear customer">🤝 شكراً لك عميلنا الكريم</b><p style="margin-top:6px" data-ar="وصلتنا رسالتك وسوف نتواصل معك في أقرب وقت 🤝" data-en="We received your message and will get in touch with you as soon as possible 🤝">وصلتنا رسالتك وسوف نتواصل معك في أقرب وقت 🤝</p><p style="margin-top:12px;font-size:13px;color:#666" data-ar="رقم المتابعة الخاص بيك:" data-en="Your tracking number:">رقم المتابعة الخاص بيك:</p><b id="contact-track" style="font-size:26px;letter-spacing:2px;color:#0A1628"></b><p style="margin-top:6px;font-size:13px;color:#666" data-ar="احتفظ بالرقم ده — ادخلو تحت في (تابع رسالتك) عشان تشوف ردنا." data-en="Keep this number — enter it below in (Track your message) to see our reply.">احتفظ بالرقم ده — ادخلو تحت في (تابع رسالتك) عشان تشوف ردنا.</p><button class="btn btn-gold" style="margin-top:10px;font-size:17px;padding:14px;width:100%" onclick="closeContact()"><span data-ar="✕ إغلاق المراسلة" data-en="✕ Close messaging">✕ إغلاق المراسلة</span></button></div>
-<div id="track-box" style="margin-top:12px;border:1px dashed #C9A227;border-radius:12px;padding:12px"><b data-ar="🔎 تابع رسالتك" data-en="🔎 Track your message">🔎 تابع رسالتك</b><p style="font-size:13px;color:#666" data-ar="ادخل رقم المتابعة عشان تشوف رد الإدارة." data-en="Enter your tracking number to see the management reply.">ادخل رقم المتابعة عشان تشوف رد الإدارة.</p><div style="display:flex;gap:8px;margin-top:8px"><input id="track-input" placeholder="مثال: TM-123456" data-ph-ar="مثال: TM-123456" data-ph-en="e.g. TM-123456" inputmode="text" autocomplete="off" style="flex:1;min-width:0;padding:14px 12px;border:2px solid #C9A227;border-radius:12px;font-family:inherit;font-size:20px;font-weight:800;letter-spacing:3px;text-align:center;text-transform:uppercase;background:#FFFEF5;color:#0A1628;outline:none"><button class="btn btn-gold" onclick="trackMessage()" style="padding:14px 16px;font-size:16px"><span data-ar="🔎 تتبع" data-en="🔎 Track">🔎 تتبع</span></button></div><div id="track-result" style="margin-top:10px"></div></div>
+<div id="track-box" style="margin-top:12px;border:1px dashed #C9A227;border-radius:12px;padding:12px"><b data-ar="🔎 تابع رسالتك" data-en="🔎 Track your message">🔎 تابع رسالتك</b><p style="font-size:13px;color:#666" data-ar="ادخل رقم المتابعة عشان تشوف رد الإدارة." data-en="Enter your tracking number to see the management reply.">ادخل رقم المتابعة عشان تشوف رد الإدارة.</p><div style="display:flex;gap:8px;margin-top:8px"><input id="track-input" placeholder="مثال: TM-123456" data-ph-ar="مثال: TM-123456" data-ph-en="e.g. TM-123456" inputmode="text" autocomplete="off" maxlength="9" oninput="window.tomcoTrackPreview(this)" style="flex:1;min-width:0;padding:18px 10px;border:2px solid #C9A227;border-radius:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:28px;font-weight:800;letter-spacing:6px;text-align:center;text-transform:uppercase;background:#FFFEF5;color:#0A1628;outline:none"><button class="btn btn-gold" onclick="trackMessage()" style="padding:14px 16px;font-size:16px"><span data-ar="🔎 تتبع" data-en="🔎 Track">🔎 تتبع</span></button><button class="btn" onclick="var _i=document.getElementById('track-input');_i.value='';window.tomcoTrackPreview(_i);document.getElementById('track-result').innerHTML='';_i.focus();" style="padding:14px 12px;font-size:16px;background:#fff;color:#c62828;border:2px solid #c62828" title="مسح الرقم"><span data-ar="✕ مسح" data-en="✕ Clear">✕ مسح</span></button></div><div id="track-preview" style="display:flex;gap:6px;justify-content:center;margin-top:12px;direction:ltr"></div><p id="track-hint" style="font-size:13px;color:#666;text-align:center;margin:8px 0 0" data-ar="اكتب رقم المتابعة — كل رقم حيظهر في مربعو" data-en="Type your tracking number — every digit shows in its own box">اكتب رقم المتابعة — كل رقم حيظهر في مربعو</p><div id="track-result" style="margin-top:10px"></div></div>
 </div>
 <div class="social-title" data-ar="تابعنا على منصات التواصل" data-en="Follow Us">تابعنا على منصات التواصل</div>
 <div class="social-bar">
@@ -1106,9 +1106,32 @@ window.savePublicReply=async function(m){ var trk=m.track||('TM-'+String(m.id).s
   renderAdminMessages();
   tomcoAlert(t2((ok&&okPub)?'تم حفظ الرد ✅ — الزائر حيشوفو برقم المتابعة داخل الموقع':(ok?'اتحفظ في رسائل الإدارة لكن ما ظهر للزائر — اضغط زر الرد تاني':'اتحفظ في ذاكرة الهاتف فقط — سجّل دخول الإدارة وحاول تاني عشان يتحفظ في السحابة'),(ok&&okPub)?'Reply saved ✅ — the visitor will see it with the tracking number on the site':(ok?'Saved in management messages but not visible to the visitor — press the reply button again':'Saved on this phone only — log in as management and try again to save it in the cloud')));
 };
+window.tomcoTrackPreview=function(inp){
+  try{
+    var v=(inp.value||'').toUpperCase().replace(/\s+/g,'').replace(/[^A-Z0-9-]/g,'').slice(0,9);
+    if(v!==inp.value) inp.value=v;
+    var box=document.getElementById('track-preview'); if(!box) return;
+    var chars=v.split(''); var html='';
+    var full='TM-'; var di=0;
+    for(var i=0;i<9;i++){
+      var ch=chars[i]||'';
+      var isPrefix=i<3;
+      var isNext=!ch && i===chars.length;
+      var bg=isPrefix?'#0A1628':(isNext?'#E8F8EF':'#FFFEF5');
+      var bd=isNext?'2px solid #16A34A':'2px solid #C9A227';
+      var col=isPrefix?'#C9A227':'#0A1628';
+      var show=ch||(isPrefix?full[i]:'·');
+      var col2=ch?col:(isPrefix?'#C9A227':'#CCC');
+      html+='<div style="width:34px;height:46px;display:flex;align-items:center;justify-content:center;border:'+bd+';border-radius:10px;background:'+bg+';color:'+col2+';font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;font-weight:800">'+show+'</div>';
+    }
+    box.innerHTML=html;
+    var hint=document.getElementById('track-hint');
+    if(hint){ hint.textContent=chars.length<9?(chars.length?('كتبت '+chars.length+' من 9 — باقي '+(9-chars.length)+' خانة'):'اكتب رقم المتابعة — كل رقم حيظهر في مربعو'):('✅ الرقم كامل — راجع الأرقام قبل الضغط على تتبع'); }
+  }catch(e){}
+}; try{ var _ti=document.getElementById('track-input'); if(_ti) window.tomcoTrackPreview(_ti); }catch(e){}
 window.trackMessage=async function(){
   var inp=document.getElementById('track-input'); var res=document.getElementById('track-result'); if(!inp||!res) return;
-  var code=(inp.value||'').trim().toUpperCase().replace(/\s+/g,'');
+  var code=(inp.value||'').trim().toUpperCase().replace(/\s+/g,''); if(/^\d{6}$/.test(code)) code='TM-'+code;
   if(!code){ res.innerHTML='<p style="color:#999">'+t('اكتب رقم المتابعة أولاً','Enter the tracking number first')+'</p>'; return; }
   res.innerHTML='<p style="color:#888">'+t('⏳ جاري البحث عن رد...','⏳ Looking for your reply...')+'</p>';
   var arr=(window.allMessages||[]).slice();
@@ -1762,7 +1785,7 @@ window.__cloudSaveProduct=async function(np, gallery){
 window.sendMessageToFirebase=async function(m){ if(!db) throw new Error('no db'); await setDoc(doc(db,"messages",String(m.id)), m); window.allMessages=window.allMessages||[]; window.allMessages.unshift(m); };
 window.deleteMessageFromFirebase=async function(id){ try{ if(db){ await deleteDoc(doc(db,"messages",String(id))); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(id)),{method:'DELETE',headers:{Authorization:'Bearer '+tok}}); if(!r.ok) throw new Error('HTTP '+r.status); };
  window.updateMessageInFirebase=async function(m){ try{ if(db){ await setDoc(doc(db,"messages",String(m.id)), m, {merge:true}); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var enc=window.tomcoFsEncode(m); var fields=(enc&&enc.mapValue&&enc.mapValue.fields)||{}; var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(m.id)),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},{Authorization:'Bearer '+tok}),body:JSON.stringify({fields:fields})}); if(!r.ok) throw new Error('HTTP '+r.status); };
-/* V145: SDK messages listener removed — the SDK runs without owner auth, so reads were always denied and allMessages stayed empty. Admin reads via REST refreshAdminMessages() with the owner token (same pattern as V106 products). */
+/* V146: SDK messages listener removed — the SDK runs without owner auth, so reads were always denied and allMessages stayed empty. Admin reads via REST refreshAdminMessages() with the owner token (same pattern as V106 products). */
 window.confirmDeleteProduct=function(id){ try{
   var p=products.find(function(x){return x.id==id;});
   var name=p?(p.ar||p.en||''):'';
