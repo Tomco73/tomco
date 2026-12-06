@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <script>
-/* TOMCO V136 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
+/* TOMCO V168 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
 (function(){ try{
   if((location.search||'').indexOf('fresh=1')===-1) return;
-  if(sessionStorage.getItem('tomco_fresh_done')==='v99') return;
-  sessionStorage.setItem('tomco_fresh_done','v99');
+  if(sessionStorage.getItem('tomco_fresh_done')==='v168') return;
+  sessionStorage.setItem('tomco_fresh_done','v168');
   var clean = location.pathname + (location.hash||'');
   Promise.all([
     ('caches' in window) ? caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).catch(function(){}) : Promise.resolve(),
     ('serviceWorker' in navigator) ? navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }).catch(function(){}) : Promise.resolve()
-  ]).then(function(){ location.replace(clean + (clean.indexOf('?')===-1 ? '?v=99' : '&v=99')); }).catch(function(){ location.replace(clean); });
+  ]).then(function(){ location.replace(clean + (clean.indexOf('?')===-1 ? '?v=168' : '&v=99')); }).catch(function(){ location.replace(clean); });
 } catch(e){} })();
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -195,7 +195,7 @@ body[data-theme="light"] .reel span{color:#111}
 </style>
 </head><body>
 <style>
-/* TOMCO V138 - رسائل داخل التطبيق بدل رسائل المتصفح: لا يظهر اسم الدومين ابدا */
+/* TOMCO V168 - رسائل داخل التطبيق بدل رسائل المتصفح: لا يظهر اسم الدومين ابدا */
 #tomco-msgbox{position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 #tomco-msgbox.open{display:flex}
 .tomco-msgbox-card{background:#fff;border-radius:18px;max-width:370px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -211,7 +211,7 @@ body[data-theme="dark"] .tomco-msgbox-btn.secondary{background:#2A3F5F;color:#F1
 </style>
 <div id="tomco-msgbox" role="dialog" aria-modal="true"><div class="tomco-msgbox-card"><div class="tomco-msgbox-msg" id="tomco-msgbox-msg"></div><input class="tomco-msgbox-input" id="tomco-msgbox-input" readonly style="display:none"><div class="tomco-msgbox-row" id="tomco-msgbox-btns"></div></div></div>
 <script>
-/* TOMCO V138 - رسائل داخل التطبيق: بديل رسائل المتصفح - لا يظهر اسم الدومين ابدا */
+/* TOMCO V168 - رسائل داخل التطبيق: بديل رسائل المتصفح - لا يظهر اسم الدومين ابدا */
 (function(){
   var _queue=[], _busy=false;
   function box(){ return document.getElementById('tomco-msgbox'); }
@@ -548,7 +548,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <a class="yt" href="#" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.509A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.123 2.136c1.872.509 9.377.509 9.377.509s7.505 0 9.377-.509A3.02 3.02 0 0 0 23.5 17.81C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
 </div>
 
-<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V167" data-en="© 2026 TOMCO - Exclusive Showroom">© 2026 تومكو - المعرض الحصري • V167</span></div>
+<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V168" data-en="© 2026 TOMCO - Exclusive Showroom • V168">© 2026 تومكو - المعرض الحصري • V168</span></div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
 <a class="wa-float" href="https://wa.me/249902409032?text=مرحبا%20تومكو"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
@@ -649,7 +649,14 @@ document.getElementById('reels').innerHTML=[
  {cat:'cars',label:t('وصل حديثاً 🚗','Just arrived 🚗'),emoji:'🚗'},
  {cat:'real',label:t('جولة في الفيلا 🏠','Villa tour 🏠'),emoji:'🏠'},
  {cat:'goods',label:t('بضاعة جديدة 🛒','New goods 🛒'),emoji:'🛒'}
-].map(r=>{let lid=tomcoLatestId(r.cat);let seen=tomcoStorySeen();let unseen=lid&&Number(lid)>Number(seen[r.cat]||0); /* V125: alert only if a NEWER offer exists */let p=lid?products.find(x=>x.id==lid):null;let _simg=p&&(p.img||(p.gallery&&p.gallery[0]));let inner=_simg?`<img src="${_simg}" style="width:100%;height:100%;object-fit:cover;display:block;flex-shrink:0" onerror="this.style.display='none';this.parentElement.innerHTML='<span style=\'font-size:34px\'>'+r.emoji+'</span>';this.parentElement.style.display='flex';this.parentElement.style.alignItems='center';this.parentElement.style.justifyContent='center';">`:`<span style="font-size:34px;display:flex;align-items:center;justify-content:center;height:100%">${r.emoji}</span>`;return `<div class="reel ${unseen?'unseen':''}" onclick="openStoryFast('${r.cat}')"><div class="circ" style="display:flex;align-items:center;justify-content:center;background:#1A2B45">${inner}</div><span>${r.label}</span>${unseen?`<span class="story-new">جديد ✨</span>`:''}</div>`}).join('');
+].map(r=>{let lid=tomcoLatestId(r.cat);let seen=tomcoStorySeen();let unseen=lid&&Number(lid)>Number(seen[r.cat]||0); /* V125: alert only if a NEWER offer exists */let p=lid?products.find(x=>x.id==lid):null;let _simg=p&&(p.img||(p.gallery&&p.gallery[0]));/* TOMCO FIX V138 - reels NEVER disappear: emoji is ALWAYS rendered underneath.
+       Image is only a layer on top; onerror just removes the image (this.remove()),
+       the emoji below stays. No reference to `r` inside onerror (was ReferenceError). */
+    let inner=`<span style="font-size:34px;display:flex;align-items:center;justify-content:center;height:100%;width:100%;position:absolute;inset:0">${r.emoji}</span>` + (_simg?`<img src="${_simg}" style="width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0" loading="lazy" onerror="this.remove()">`:'');return `<div class="reel ${unseen?'unseen':''}" onclick="openStoryFast('${r.cat}')"><div class="circ" style="display:flex;align-items:center;justify-content:center;background:#1A2B45">${inner}</div><span>${r.label}</span>${unseen?`<span class="story-new">جديد ✨</span>`:''}</div>`}).join('');
+ 
+/* V138 safety: if reels ended up empty (any error above), render static emoji reels so icons never vanish */
+try{ var _reelsEl=document.getElementById('reels'); if(_reelsEl && !_reelsEl.innerHTML.trim()){ _reelsEl.innerHTML=[{cat:'cars',label:t('وصل حديثاً 🚗','Just arrived 🚗'),emoji:'🚗'},{cat:'real',label:t('جولة في الفيلا 🏠','Villa tour 🏠'),emoji:'🏠'},{cat:'goods',label:t('بضاعة جديدة 🛒','New goods 🛒'),emoji:'🛒'}].map(function(r){ return '<div class="reel" onclick="openStoryFast(\''+r.cat+'\')"><div class="circ" style="display:flex;align-items:center;justify-content:center;background:#1A2B45"><span style="font-size:34px">'+r.emoji+'</span></div><span>'+r.label+'</span></div>'; }).join(''); } }catch(e){}
+
  document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0);
  let cl=document.getElementById('cart-list');
  if(cl){cl.innerHTML=cart.length?cart.map((it,i)=>{let p=products.find(x=>x.id==it.id);return `<p>${p?t(p.ar,p.en):''} × ${it.qty} - ${(p?livePrice(p)*it.qty:0).toLocaleString()} <button onclick="removeCart(${i})">✕</button></p>`}).join(''):t('السلة فارغة','Cart is empty'); document.getElementById('cart-total').textContent=cart.length?`${t('الإجمالي:','Total:')} ${cart.reduce((a,it)=>{let p=products.find(x=>x.id==it.id);return a+(p?livePrice(p)*it.qty:0)},0).toLocaleString()} ${lang=='ar'?'ج.س':'SDG'}`:'';}
@@ -692,7 +699,7 @@ async function openStory(cat){
      primary fetch), and the merge drops local-only offers after 10 min, so picking from
      local products alone can open an OLD offer or nothing. Cloud is the source of truth. */
   try{
-    var rq=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents:runQuery', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({structuredQuery:{from:[{collectionId:'products'}], select:{fields:[{fieldPath:'id'},{fieldPath:'cat'},{fieldPath:'status'}]}}})});
+    var rq=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents:runQuery', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({structuredQuery:{from:[{collectionId:'products'}], select:{fields:[{fieldPath:'id'},{fieldPath:'cat'},{fieldPath:'status'}]}}})});
     if(rq.ok){
       var rows=await rq.json(); var bestName=null, bestId=null;
       (rows||[]).forEach(function(row){
@@ -703,7 +710,7 @@ async function openStory(cat){
         if(bestId==null || Number(_id)>Number(bestId)){ bestId=_id; bestName=d.name.split('/').pop(); }
       });
       if(bestName){
-        var one=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(bestName)));
+        var one=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(bestName)));
         if(one.ok){ var oj=await one.json(); var o2={}; var f2=oj.fields||{}; for(var k in f2) o2[k]=fsDecode(f2[k]); o2.id=Number(o2.id)||o2.id; target=o2; }
       }
     }
@@ -1085,20 +1092,63 @@ window.toggleContact=function(){ let f=document.getElementById('contact-form'); 
 window.closeContact=function(){ var f=document.getElementById('contact-form'); if(f) f.style.display='none'; var d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
 window.sendMessage=async function(){ var btn=document.querySelector('[onclick="sendMessage()"]'); if(btn&&btn.disabled) return; var oldHtml=btn?btn.innerHTML:''; let name=document.getElementById('c-first').value.trim(),phone=document.getElementById('c-phone').value.trim(),type=document.getElementById('c-type').value,msg=document.getElementById('c-msg').value.trim(); if(!name||!phone||!type||!msg){ tomcoAlert(t2('أكمل كل البيانات: الاسم كامل، رقم الواتساب، نوع المشكلة، والرسالة','Please fill all fields: full name, WhatsApp number, problem type, and message')); return; } if(btn){ btn.disabled=true; btn.innerHTML='<span>'+t2('⏳ جاري الإرسال...','⏳ Sending...')+'</span>'; } let _tid=Date.now(); let m={id:_tid,track:'TM-'+String(_tid).slice(-6),name:name,phone:phone,type:type,msg:msg,time:new Date().toLocaleString('ar-EG'),read:false}; let err=null,ok=false; for(let attempt=0;attempt<2&&!ok;attempt++){ try{ if(!window.sendMessageToFirebase) throw new Error('no db'); await Promise.race([window.sendMessageToFirebase(m),new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')); },10000); })]); ok=true; }catch(e){ err=e; } } if(btn){ btn.disabled=false; btn.innerHTML=oldHtml; } if(!ok){ let code=String((err&&(err.code||err.message))||''); let reason=code.indexOf('permission-denied')>-1?t2('تم رفض الإذن — قواعد Firestore ما بتسمح بإرسال الرسائل (عدّلها بالخطوات التحت)','Permission denied — Firestore rules block sending messages (fix with the steps below)'):code.indexOf('timeout')>-1?t2('انتهت مهلة الاتصال — النت ضعيف','Connection timed out — weak internet'):code.indexOf('no db')>-1?t2('قاعدة البيانات ما جاهزة','Database not ready'):code; tomcoAlert(t2('ما وصلت رسالتك للإدارة — السبب: '+reason,'Your message did not reach management — reason: '+reason)); return; } try{ let arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); arr=arr.filter(function(x){return x.id!==m.id;}); arr.unshift(m); localStorage.setItem('tomco_messages',JSON.stringify(arr)); }catch(e){} ['c-first','c-phone','c-msg'].forEach(function(x){let e=document.getElementById(x); if(e)e.value='';}); document.getElementById('c-type').value=''; document.getElementById('contact-form').style.display='none'; var _tr=document.getElementById('contact-track'); if(_tr) _tr.textContent=m.track; let d=document.getElementById('contact-done'); if(d) d.style.display='block'; try{ if(window.tomcoExpandTrack) window.tomcoExpandTrack(); }catch(e){}; }; try{ localStorage.removeItem('tomco_deleted_messages'); }catch(e){}
 window.tomcoMsgDiag=function(t){ try{ var d=document.getElementById('admin-messages-diag'); if(d){ d.style.display='block'; d.innerHTML=t; } window._msgDiag=t; }catch(e){} };
-window.refreshAdminMessages=async function(){ var box=document.getElementById('admin-messages'); var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){} if(!tok){ if(box) box.innerHTML='<p style="color:#c62828">'+t2('سجّل دخول الإدارة أولاً عشان تشوف رسائل الزوار.','Log in as management first to see visitor messages.')+'</p>'; try{ window.tomcoMsgDiag('تشخيص: لا يوجد تسجيل دخول للإدارة — التوكن فارغ. سجّل دخول الإدارة أولاً.'); }catch(e){} return; } try{ window.tomcoMsgDiag('تشخيص: جاري تحميل الرسائل من السحابة...'); }catch(e){} if(box) box.innerHTML='<p style="color:#888">'+t2('⏳ جاري تحميل الرسائل من السحابة...','⏳ Loading messages from the cloud...')+'</p>'; try{ var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages?pageSize=100&_t='+Date.now(),{headers:{Authorization:'Bearer '+tok},cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); var j=await r.json(); var list=[]; var _dropNoId=0; (j.documents||[]).forEach(function(d){ try{ var f=d.fields||{}; var m={}; for(var k in f){ var v=f[k]; if(v.stringValue!==undefined) m[k]=v.stringValue; else if(v.integerValue!==undefined) m[k]=Number(v.integerValue); else if(v.doubleValue!==undefined) m[k]=v.doubleValue; else if(v.booleanValue!==undefined) m[k]=v.booleanValue; else if(v.nullValue!==undefined) m[k]=null; } if(m.id==null&&d.name){ var _dn=d.name.split('/').pop(); m.id=/^\d+$/.test(_dn)?Number(_dn):_dn; } if(m.id!=null){ list.push(m); } else _dropNoId++; }catch(e){} }); list.sort(function(a,b){ return (b.id||0)-(a.id||0); }); window._msgRetries=0; window.allMessages=list; try{ window.tomcoMsgDiag('تشخيص: تم الاتصال بالسحابة ✅ | مستندات رجعت من السحابة: '+String((j.documents||[]).length)+' | رسائل بعد الفلترة: '+String(list.length)+' | بلا رقم: '+_dropNoId+' | المسارات: '+String(list.map(function(m){return m.track||('TM-'+String(m.id).slice(-6));}).join(','))+' | '+(new Date()).toLocaleTimeString('ar-EG')); }catch(e){} renderAdminMessages(); }catch(e){ var _em=String((e&&e.message)||e); window._msgRetries=(window._msgRetries||0)+1; if(window._msgRetries<=1){ if(box) box.innerHTML='<p style="color:#888">'+t2('⏳ تعذر التحميل — إعادة المحاولة...','⏳ Load failed — retrying...')+'</p>'; setTimeout(function(){ try{ window.refreshAdminMessages(); }catch(err){} },3000); return; } try{ window.tomcoMsgDiag('تشخيص: فشل التحميل ❌ | '+_em); }catch(e){} window._msgRetries=0; var _hint=_em.indexOf('403')!==-1?t2(' — قواعد Firestore ما بتسمح للإدارة بقراءة الرسائل. راجع قواعد messages: لازم تسمح بالقراءة (read) للمستخدم المسجّل.',' — Firestore rules block management from reading messages. Check the messages rules: they must allow read for the signed-in user.'):(_em.indexOf('401')!==-1?t2(' — انتهى تسجيل الدخول، سجّل دخول الإدارة تاني.',' — login expired, sign in as management again.'):t2(' — تأكد من النت وحاول تاني.',' — check your connection and try again.')); if(box) box.innerHTML='<p style="color:#c62828">'+t2('تعذر تحميل الرسائل: '+_em+_hint,'Could not load messages: '+_em+_hint)+'</p>'; } }; window.renderAdminMessages=function(){ let box=document.getElementById('admin-messages'); if(!box) return; let arr=window.allMessages||[];  box.innerHTML=arr.length? arr.map(function(m){ let ph=String(m.phone||'').replace(/\D/g,''); let wa=ph.startsWith('249')?ph:(ph.startsWith('0')?'249'+ph.slice(1):'249'+ph); return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff"><b>'+((m.name||((m.first||'')+' '+(m.second||''))).trim()||'')+'</b> • <span style="color:#666">'+(m.type||'')+'</span><br><span style="color:#666;font-size:12px">'+(m.phone||'')+' • '+(m.time||'')+'</span><p style="margin:6px 0">'+(m.msg||'')+'</p><div style="margin:6px 0;font-size:12px;color:#666">'+t('رقم المتابعة: ','Tracking No: ')+(m.track||('TM-'+String(m.id).slice(-6)))+'</div>'
+
+/* TOMCO FIX 2026-12-06 - HTTP 400 messages: (1) removed invalid &_t param, (2) encoded (default),
+   (3) list -> runQuery fallback, (4) local cache fallback so admin never sees empty screen. */
+window.tomcoFetchMessagesCloud = async function(tok){
+  var base = 'https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages';
+  var headers = {Authorization:'Bearer '+tok, 'Cache-Control':'no-cache'};
+  // Attempt 1: collection list (valid params only: pageSize)
+  try{
+    var r = await fetch(base+'?pageSize=100', {headers:headers, cache:'no-store'});
+    if(r.ok){ var j = await r.json(); return {ok:true, docs:(j.documents||[]), via:'list'}; }
+    var errText = ''; try{ errText = await r.text(); }catch(e){}
+    // 400 here = malformed request or bad doc in collection, try runQuery which tolerates it better
+    if(r.status!==400 && r.status!==404) throw new Error('HTTP '+r.status+' '+errText.slice(0,120));
+    var lastErr = new Error('HTTP '+r.status+' '+errText.slice(0,200));
+    // Attempt 2: runQuery (no list params, structured query)
+    try{
+      var r2 = await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents:runQuery',
+        {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+tok},
+         body: JSON.stringify({structuredQuery:{from:[{collectionId:'messages'}], limit:100}})});
+      if(r2.ok){ var rows = await r2.json(); var docs2 = []; (rows||[]).forEach(function(row){ if(row.document) docs2.push(row.document); });
+        return {ok:true, docs:docs2, via:'runQuery'}; }
+      var t2x=''; try{ t2x = await r2.text(); }catch(e){}
+      throw new Error('HTTP '+r2.status+' '+t2x.slice(0,200));
+    }catch(e2){ throw lastErr; }
+  }catch(e){ throw e; }
+};
+window.tomcoParseMessageDoc = function(d){
+  var f=d.fields||{}; var m={};
+  for(var k in f){ var v=f[k];
+    if(v.stringValue!==undefined) m[k]=v.stringValue;
+    else if(v.integerValue!==undefined) m[k]=Number(v.integerValue);
+    else if(v.doubleValue!==undefined) m[k]=v.doubleValue;
+    else if(v.booleanValue!==undefined) m[k]=v.booleanValue;
+    else if(v.timestampValue!==undefined) m[k]=v.timestampValue;
+    else if(v.nullValue!==undefined) m[k]=null;
+    else if(v.mapValue!==undefined) m[k]=v.mapValue.fields||{};
+    else if(v.arrayValue!==undefined) m[k]=(v.arrayValue.values||[]).map(function(x){return x.stringValue!==undefined?x.stringValue:(x.integerValue!==undefined?Number(x.integerValue):'');});
+  }
+  if(m.id==null&&d.name){ var _dn=d.name.split('/').pop(); m.id=/^\d+$/.test(_dn)?Number(_dn):_dn; }
+  return m;
+};
+
+window.refreshAdminMessages=async function(){ var box=document.getElementById('admin-messages'); var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){} if(!tok){ if(box) box.innerHTML='<p style="color:#c62828">'+t2('سجّل دخول الإدارة أولاً عشان تشوف رسائل الزوار.','Log in as management first to see visitor messages.')+'</p>'; try{ window.tomcoMsgDiag('تشخيص: لا يوجد تسجيل دخول للإدارة — التوكن فارغ. سجّل دخول الإدارة أولاً.'); }catch(e){} return; } try{ window.tomcoMsgDiag('تشخيص: جاري تحميل الرسائل من السحابة...'); }catch(e){} if(box) box.innerHTML='<p style="color:#888">'+t2('⏳ جاري تحميل الرسائل من السحابة...','⏳ Loading messages from the cloud...')+'</p>'; try{ var _res=await window.tomcoFetchMessagesCloud(tok); var j={documents:_res.docs}; var list=[]; var _dropNoId=0; (j.documents||[]).forEach(function(d){ try{ var f=d.fields||{}; var m={}; for(var k in f){ var v=f[k]; if(v.stringValue!==undefined) m[k]=v.stringValue; else if(v.integerValue!==undefined) m[k]=Number(v.integerValue); else if(v.doubleValue!==undefined) m[k]=v.doubleValue; else if(v.booleanValue!==undefined) m[k]=v.booleanValue; else if(v.nullValue!==undefined) m[k]=null; } if(m.id==null&&d.name){ var _dn=d.name.split('/').pop(); m.id=/^\d+$/.test(_dn)?Number(_dn):_dn; } if(m.id!=null){ list.push(m); } else _dropNoId++; }catch(e){} }); list.sort(function(a,b){ return (b.id||0)-(a.id||0); }); window._msgRetries=0; window.allMessages=list; try{ window.tomcoMsgDiag('تشخيص: تم الاتصال بالسحابة ✅ | مستندات رجعت من السحابة: '+String((j.documents||[]).length)+' | رسائل بعد الفلترة: '+String(list.length)+' | بلا رقم: '+_dropNoId+' | المسارات: '+String(list.map(function(m){return m.track||('TM-'+String(m.id).slice(-6));}).join(','))+' | '+(new Date()).toLocaleTimeString('ar-EG')); }catch(e){} renderAdminMessages(); }catch(e){ var _em=String((e&&e.message)||e); window._msgRetries=(window._msgRetries||0)+1; if(window._msgRetries<=1){ if(box) box.innerHTML='<p style="color:#888">'+t2('⏳ تعذر التحميل — إعادة المحاولة...','⏳ Load failed — retrying...')+'</p>'; setTimeout(function(){ try{ window.refreshAdminMessages(); }catch(err){} },3000); return; } try{ window.tomcoMsgDiag('تشخيص: فشل التحميل ❌ | '+_em); }catch(e){} window._msgRetries=0; var _hint=_em.indexOf('403')!==-1?t2(' — قواعد Firestore ما بتسمح للإدارة بقراءة الرسائل. راجع قواعد messages: لازم تسمح بالقراءة (read) للمستخدم المسجّل.',' — Firestore rules block management from reading messages. Check the messages rules: they must allow read for the signed-in user.'):(_em.indexOf('401')!==-1?t2(' — انتهت الجلسة، سجّل دخول الإدارة تاني.',' — session expired, sign in again.'):(_em.indexOf('400')!==-1?t2(' — الطلب مرفوض من Firestore (400): بارامتر غلط أو مستند خربان في مجموعة messages. تمت المحاولة بطريقة بديلة، افتح Firestore وتأكد أن مجموعة messages موجودة وأن آخر رسالة ما فيها حقل خربان.',' — Firestore rejected the request (400): bad param or corrupt doc in messages. Fallback tried. Check Firestore: messages collection must exist and last message must have no corrupt field.'):t2(' — تأكد من النت وحاول تاني.',' — check your connection and try again.'))); try{ var _cached=[]; try{ _cached=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){} if(_cached.length){ window.allMessages=_cached; renderAdminMessages(); try{ window.tomcoMsgDiag('تشخيص: فشل السحابة ❌ | '+_em+' — معروض الآن النسخة المحلية ('+_cached.length+' رسالة) لحين إصلاح السحابة.'); }catch(e){} return; } }catch(e){}
+      if(box) box.innerHTML='<p style="color:#c62828">'+t2('تعذر تحميل الرسائل: '+_em+_hint,'Could not load messages: '+_em+_hint)+'</p>'; } }; window.renderAdminMessages=function(){ let box=document.getElementById('admin-messages'); if(!box) return; let arr=window.allMessages||[];  box.innerHTML=arr.length? arr.map(function(m){ let ph=String(m.phone||'').replace(/\D/g,''); let wa=ph.startsWith('249')?ph:(ph.startsWith('0')?'249'+ph.slice(1):'249'+ph); return '<div style="border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff"><b>'+((m.name||((m.first||'')+' '+(m.second||''))).trim()||'')+'</b> • <span style="color:#666">'+(m.type||'')+'</span><br><span style="color:#666;font-size:12px">'+(m.phone||'')+' • '+(m.time||'')+'</span><p style="margin:6px 0">'+(m.msg||'')+'</p><div style="margin:6px 0;font-size:12px;color:#666">'+t('رقم المتابعة: ','Tracking No: ')+(m.track||('TM-'+String(m.id).slice(-6)))+'</div>'
 +(m.reply?'<div style="background:#E8F8EF;border:1px solid #22C55E;border-radius:8px;padding:8px;margin:6px 0"><b>'+t('رد الإدارة:','Management reply:')+'</b><br>'+(m.reply||'')+'</div>':'')
 +'<textarea id="reply-'+m.id+'" placeholder="'+t2('اكتب ردك هنا...','Write your reply here...')+'" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;font-family:inherit;margin:4px 0" rows="2">'+(m.reply||'')+'</textarea>'
 +'<button onclick="replyToMessage('+m.id+')" style="background:#0A7A3D;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;width:100%;margin-bottom:6px">'+t('📩 رد داخل الموقع','📩 Reply on site')+'</button>'
 +'<div style="display:flex;gap:6px"><a href="https://wa.me/'+wa+'?text='+encodeURIComponent('مرحبا، بخصوص رسالتك لتومكو: '+(m.msg||''))+'" target="_blank" style="flex:1;text-align:center;background:#25D366;color:#fff;padding:8px;border-radius:8px;text-decoration:none">'+t('💬 رد واتساب','💬 Reply on WhatsApp')+'</a><button onclick="deleteMessage('+m.id+')" style="background:#c62828;color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer">🗑️</button></div></div>'; }).join('') : '<p style="color:#999">'+((window.tomcoAuthGet&&window.tomcoAuthGet())?t('لا توجد رسائل بعد','No messages yet'):t('سجّل دخول الإدارة أولاً عشان تشوف رسائل الزوار','Log in as management first to see visitor messages'))+'</p>'; };
-window.tomcoCloudDocGone=async function(coll,id,tok){ try{ var h={}; if(tok) h={Authorization:'Bearer '+tok}; var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/'+coll+'/'+encodeURIComponent(String(id)),{headers:h,cache:'no-store'}); return r.status===404; }catch(e){ return false; } };
-window.deleteMessage=async function(id){ if(!(await tomcoConfirm(t2('حذف الرسالة نهائياً؟\n\nحتتمسح من السحابة ومن الهاتف نهائياً ولا يمكن استرجاعها.','Delete this message permanently?\n\nIt will be removed from the cloud and this phone permanently and cannot be recovered.')))) return; var _mm=(window.allMessages||[]).find(function(x){return x.id==id;}); var _la=[]; try{ _la=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){} if(!_mm) _mm=_la.find(function(x){return x.id==id;}); var _trk=_mm?(_mm.track||('TM-'+String(_mm.id).slice(-6))):null; var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){} var h={}; if(tok) h={Authorization:'Bearer '+tok}; var base='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'; var realName=null; try{ var lr=await fetch(base+'?pageSize=100&_t='+Date.now(),{headers:h,cache:'no-store'}); if(lr.ok){ var lj=await lr.json(); (lj.documents||[]).forEach(function(d){ try{ var fid=d.fields&&d.fields.id; var fv=fid?(fid.integerValue!==undefined?Number(fid.integerValue):(fid.stringValue!==undefined?fid.stringValue:null)):null; if((fv!=null&&String(fv)===String(id))||d.name.split('/').pop()===String(id)) realName=d.name; }catch(e){} }); } }catch(e){} var _delSt='?'; try{ if(realName){ var _dr1=await fetch('https://firestore.googleapis.com/v1/'+realName,{method:'DELETE',headers:h}); _delSt=_dr1.status; } }catch(e){ _delSt='ERR'; } try{ var _dr2=await fetch(base+encodeURIComponent(String(id)),{method:'DELETE',headers:h}); _delSt=_dr2.status; }catch(e){ _delSt='ERR'; } try{ if(window.deleteMessageFromFirebase) await window.deleteMessageFromFirebase(id); }catch(e){} var goneReply=true; if(_trk){ try{ if(tok){ await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/replies/'+encodeURIComponent(_trk),{method:'DELETE',headers:h}); } }catch(e){} goneReply=await window.tomcoCloudDocGone('replies',_trk,tok); } var goneMsg=false; try{ var vr=await fetch('https://firestore.googleapis.com/v1/'+(realName||('projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(id)))),{headers:h,cache:'no-store'}); goneMsg=(vr.status===404); }catch(e){} if(goneMsg){ try{ var vr2=await fetch(base+'?pageSize=100&_t='+Date.now(),{headers:h,cache:'no-store'}); if(vr2.ok){ var lj2=await vr2.json(); var still=false; (lj2.documents||[]).forEach(function(d){ try{ var fid2=d.fields&&d.fields.id; var fv2=fid2?(fid2.integerValue!==undefined?Number(fid2.integerValue):(fid2.stringValue!==undefined?fid2.stringValue:null)):null; if((fv2!=null&&String(fv2)===String(id))||d.name.split('/').pop()===String(id)) still=true; }catch(e){} }); if(still) goneMsg=false; } }catch(e){} } try{ window.tomcoMsgDiag('نتيجة الحذف: DELETE='+_delSt+' | تحقق السحابة: رسالة '+(goneMsg?'اختفت ✅':'موجودة ❌')+' | رد '+(goneReply?'اختفى ✅':'موجود ❌')+' | '+(new Date()).toLocaleTimeString('ar-EG')); }catch(e){} if(!goneMsg||!goneReply){ tomcoAlert(t2('ما اتحذفت الرسالة — لسه موجودة في السحابة. حاول تاني وتأكد من النت وتسجيل دخول الإدارة.','The message was NOT deleted — it is still in the cloud. Try again and check your connection and management login.')); return; }  try{ var arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(arr.filter(function(m){return m.id!=id;}))); }catch(e){} window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=id;}); renderAdminMessages(); tomcoAlert(t2('تم حذف الرسالة نهائياً ✅ — اتمسحت من السحابة ومن الهاتف ولا يمكن استرجاعها.','Message permanently deleted ✅ — removed from the cloud and this phone and cannot be recovered.')); }; window.savePublicReply=async function(m){ var trk=m.track||('TM-'+String(m.id).slice(-6)); var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){} if(!tok) return false; try{ var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/replies/'+encodeURIComponent(trk),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},{Authorization:'Bearer '+tok}),body:JSON.stringify({fields:{track:{stringValue:trk},reply:{stringValue:String(m.reply||'')},replyTime:{stringValue:String(m.replyTime||'')}}})}); return r.ok; }catch(e){ return false; } }; window.replyToMessage=async function(id){
+window.tomcoCloudDocGone=async function(coll,id,tok){ try{ var h={}; if(tok) h={Authorization:'Bearer '+tok}; var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/'+coll+'/'+encodeURIComponent(String(id)),{headers:h,cache:'no-store'}); return r.status===404; }catch(e){ return false; } };
+window.deleteMessage=async function(id){ if(!(await tomcoConfirm(t2('حذف الرسالة نهائياً؟\n\nحتتمسح من السحابة ومن الهاتف نهائياً ولا يمكن استرجاعها.','Delete this message permanently?\n\nIt will be removed from the cloud and this phone permanently and cannot be recovered.')))) return; var _mm=(window.allMessages||[]).find(function(x){return x.id==id;}); var _la=[]; try{ _la=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){} if(!_mm) _mm=_la.find(function(x){return x.id==id;}); var _trk=_mm?(_mm.track||('TM-'+String(_mm.id).slice(-6))):null; var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){} var h={}; if(tok) h={Authorization:'Bearer '+tok}; var base='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/'; var realName=null; try{ var lr=await fetch(base+'?pageSize=100',{headers:h,cache:'no-store'}); if(lr.ok){ var lj=await lr.json(); (lj.documents||[]).forEach(function(d){ try{ var fid=d.fields&&d.fields.id; var fv=fid?(fid.integerValue!==undefined?Number(fid.integerValue):(fid.stringValue!==undefined?fid.stringValue:null)):null; if((fv!=null&&String(fv)===String(id))||d.name.split('/').pop()===String(id)) realName=d.name; }catch(e){} }); } }catch(e){} var _delSt='?'; try{ if(realName){ var _dr1=await fetch('https://firestore.googleapis.com/v1/'+realName,{method:'DELETE',headers:h}); _delSt=_dr1.status; } }catch(e){ _delSt='ERR'; } try{ var _dr2=await fetch(base+encodeURIComponent(String(id)),{method:'DELETE',headers:h}); _delSt=_dr2.status; }catch(e){ _delSt='ERR'; } try{ if(window.deleteMessageFromFirebase) await window.deleteMessageFromFirebase(id); }catch(e){} var goneReply=true; if(_trk){ try{ if(tok){ await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/replies/'+encodeURIComponent(_trk),{method:'DELETE',headers:h}); } }catch(e){} goneReply=await window.tomcoCloudDocGone('replies',_trk,tok); } var goneMsg=false; try{ var vr=await fetch('https://firestore.googleapis.com/v1/'+(realName||('projects/tomco-7754b/databases/%28default%29/documents/messages/'+encodeURIComponent(String(id)))),{headers:h,cache:'no-store'}); goneMsg=(vr.status===404); }catch(e){} if(goneMsg){ try{ var vr2=await fetch(base+'?pageSize=100',{headers:h,cache:'no-store'}); if(vr2.ok){ var lj2=await vr2.json(); var still=false; (lj2.documents||[]).forEach(function(d){ try{ var fid2=d.fields&&d.fields.id; var fv2=fid2?(fid2.integerValue!==undefined?Number(fid2.integerValue):(fid2.stringValue!==undefined?fid2.stringValue:null)):null; if((fv2!=null&&String(fv2)===String(id))||d.name.split('/').pop()===String(id)) still=true; }catch(e){} }); if(still) goneMsg=false; } }catch(e){} } try{ window.tomcoMsgDiag('نتيجة الحذف: DELETE='+_delSt+' | تحقق السحابة: رسالة '+(goneMsg?'اختفت ✅':'موجودة ❌')+' | رد '+(goneReply?'اختفى ✅':'موجود ❌')+' | '+(new Date()).toLocaleTimeString('ar-EG')); }catch(e){} if(!goneMsg||!goneReply){ tomcoAlert(t2('ما اتحذفت الرسالة — لسه موجودة في السحابة. حاول تاني وتأكد من النت وتسجيل دخول الإدارة.','The message was NOT deleted — it is still in the cloud. Try again and check your connection and management login.')); return; }  try{ var arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(arr.filter(function(m){return m.id!=id;}))); }catch(e){} window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=id;}); renderAdminMessages(); tomcoAlert(t2('تم حذف الرسالة نهائياً ✅ — اتمسحت من السحابة ومن الهاتف ولا يمكن استرجاعها.','Message permanently deleted ✅ — removed from the cloud and this phone and cannot be recovered.')); }; window.savePublicReply=async function(m){ var trk=m.track||('TM-'+String(m.id).slice(-6)); var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){} if(!tok) return false; try{ var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/replies/'+encodeURIComponent(trk),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},{Authorization:'Bearer '+tok}),body:JSON.stringify({fields:{track:{stringValue:trk},reply:{stringValue:String(m.reply||'')},replyTime:{stringValue:String(m.replyTime||'')}}})}); return r.ok; }catch(e){ return false; } }; window.replyToMessage=async function(id){
   var ta=document.getElementById('reply-'+id); if(!ta) return;
   var txt=ta.value.trim(); if(!txt){ tomcoAlert(t2('اكتب الرد أولاً','Write the reply first')); return; }
   var m=(window.allMessages||[]).find(function(x){return x.id==id;});
   var arr=[]; try{ arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); }catch(e){}
   if(!m){ m=arr.find(function(x){return x.id==id;}); }
   if(!m){ tomcoAlert(t2('الرسالة غير موجودة','Message not found')); return; }
-  try{ var _chkR=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(m.id)),{cache:'no-store'}); if(_chkR.status===404){ try{ var _laR=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(_laR.filter(function(x){return x.id!=m.id;}))); }catch(e){} window.allMessages=(window.allMessages||[]).filter(function(x){return x.id!=m.id;}); renderAdminMessages(); tomcoAlert(t2('الرسالة دي اتحذفت من السحابة — ما ممكن ترد عليها. اتمسحت من القائمة.','This message was deleted from the cloud — you cannot reply to it. It was removed from the list.')); return; } }catch(e){}
+  try{ var _chkR=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/'+encodeURIComponent(String(m.id)),{cache:'no-store'}); if(_chkR.status===404){ try{ var _laR=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(_laR.filter(function(x){return x.id!=m.id;}))); }catch(e){} window.allMessages=(window.allMessages||[]).filter(function(x){return x.id!=m.id;}); renderAdminMessages(); tomcoAlert(t2('الرسالة دي اتحذفت من السحابة — ما ممكن ترد عليها. اتمسحت من القائمة.','This message was deleted from the cloud — you cannot reply to it. It was removed from the list.')); return; } }catch(e){}
   m.reply=txt; m.replied=true; m.replyTime=new Date().toLocaleString('ar-EG');
   var ok=false;
   if(window.updateMessageInFirebase){ try{ await window.updateMessageInFirebase(m); ok=true; }catch(e){} }
@@ -1121,9 +1171,9 @@ window.trackMessage=async function(){
   try{ var loc=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); loc.forEach(function(m){ if(!arr.some(function(x){return x.id==m.id;})) arr.push(m); }); }catch(e){}
   var found=arr.find(function(m){ return ((m.track||('TM-'+String(m.id).slice(-6)))||'').toUpperCase()===code; });
   var pubReply='', pubTime='';
-  try{ var rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/replies/'+encodeURIComponent(code)); if(rr.ok){ var jj=await rr.json(); var ff=jj.fields||{}; pubReply=(ff.reply&&ff.reply.stringValue)||''; pubTime=(ff.replyTime&&ff.replyTime.stringValue)||''; } }catch(e){}
+  try{ var rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/replies/'+encodeURIComponent(code)); if(rr.ok){ var jj=await rr.json(); var ff=jj.fields||{}; pubReply=(ff.reply&&ff.reply.stringValue)||''; pubTime=(ff.replyTime&&ff.replyTime.stringValue)||''; } }catch(e){}
   if(pubReply && found){ found.reply=pubReply; found.replyTime=pubTime; }
-  if(found && !pubReply && found.id!=null){ try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(found.id))); if(_chk.status===404){ try{ var _la2=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(_la2.filter(function(m){return m.id!=found.id;}))); }catch(e){} window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=found.id;}); found=null; } }catch(e){} }
+  if(found && !pubReply && found.id!=null){ try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/'+encodeURIComponent(String(found.id))); if(_chk.status===404){ try{ var _la2=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(_la2.filter(function(m){return m.id!=found.id;}))); }catch(e){} window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=found.id;}); found=null; } }catch(e){} }
   if(!found && !pubReply){ res.innerHTML='<p style="color:#c62828">'+t('رقم المتابعة غير موجود — تأكد من الرقم وحاول تاني.','Tracking number not found — check the number and try again.')+'</p>'; return; }
   if(!found && pubReply){ found={track:code, type:'', time:'', msg:'', reply:pubReply, replyTime:pubTime}; }
   var st=found.reply?'<b style="color:#16A34A">'+t('✅ تم الرد على رسالتك','✅ Your message has been answered')+'</b>':'<b style="color:#B8860B">'+t('⏳ رسالتك وصلتنا وفي انتظار الرد','⏳ Your message arrived and is awaiting a reply')+'</b>';
@@ -1145,7 +1195,7 @@ try{ var _r=await window.__cloudSaveProduct(np,gallery);
   var _found=false;
   try{
     for(var _try=0; _try<2 && !_found; _try++){
-      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found=true; }catch(e){}
+      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found=true; }catch(e){}
       if(!_found && _try===0){ await new Promise(function(r){setTimeout(r,1500);}); }
     }
   }catch(e){}
@@ -1253,7 +1303,7 @@ window.tomcoSyncCheck=async function(){
      (4) re-push of each local-only offer with its own result, (5) last auto re-push error. */
   var lines=[];
   var show=function(){ try{ var el=document.getElementById('tomco-sync-status'); if(el) el.innerHTML=lines.join('<br>'); }catch(e){} };
-  var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents';
+  var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents';
   try{ lines.push('جارٍ الفحص...'); show();
     var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){}
     lines=['الدخول: '+(tok?'✅ مسجّل كمالك':'❌ غير مسجّل - سجّل دخول أولاً من حسابي')]; show();
@@ -1302,7 +1352,7 @@ window.__cloudSaveProduct=async function(np, gallery){
       return {stringValue:String(v)};
     }
     var fields={}; for(var k2 in np){ fields[k2]=fsVal(np[k2]); }
-    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(np.id)), {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, await window.tomcoAuthHeadersAsync()), body:JSON.stringify({fields:fields})});
+    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id)), {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, await window.tomcoAuthHeadersAsync()), body:JSON.stringify({fields:fields})});
     if(!res.ok){ var txt=''; try{ txt=await res.text(); }catch(e){} return {ok:false, error:'Firestore REST: HTTP '+res.status+' '+(txt||'').slice(0,200)}; }
     return {ok:true, product:np};
   }catch(e){ return {ok:false, error:(e.code?e.code+' ':'')+(e.message||e)}; }
@@ -1368,7 +1418,7 @@ window.tomcoMergeProducts=function(cloudList){
     products=merged;
     /* V128 self-heal: a deleted offer resurrected by another phone is removed from the cloud again. */
     try{ var _res=(cloudList||[]).filter(function(c){ return c && c.id!=null && window.tomcoIsDeleted(c.id); });
-      if(_res.length && window.tomcoAuthGetToken){ _res.forEach(function(c){ try{ window.tomcoAuthGetToken().then(function(tok){ if(!tok) return; fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(c.id)), {method:'DELETE', headers:{Authorization:'Bearer '+tok}}); }).catch(function(){}); }catch(e){} }); }
+      if(_res.length && window.tomcoAuthGetToken){ _res.forEach(function(c){ try{ window.tomcoAuthGetToken().then(function(tok){ if(!tok) return; fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(c.id)), {method:'DELETE', headers:{Authorization:'Bearer '+tok}}); }).catch(function(){}); }catch(e){} }); }
     }catch(e){}
     try{ localStorage.setItem('tomco_products', JSON.stringify(products)); }catch(e){}
     try{ render(); }catch(e){}
@@ -1431,7 +1481,7 @@ window.tomcoWipeAll=async function(){
   try{ if(!(await tomcoConfirm('تحذير: مسح شامل!\n\nحيمسح كل العروض من السحابة. متأكد؟'))) return; if(!(await tomcoConfirm('تأكيد أخير: امسح كل العروض؟'))) return; }catch(e){ return; }
   if(window.__tomcoWipeRunning) return; window.__tomcoWipeRunning=true;
   try{
-    var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents';
+    var FS='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents';
     var marker=0;
     try{ var mr=await fetch(FS+'/products/__wipe__'); if(mr.ok){ var mj=await mr.json(); var f=mj.fields||{}; if(f.wipeTs) marker=Number(fsDecode(f.wipeTs))||0; } }catch(e){}
     if(marker){
@@ -1497,7 +1547,7 @@ window.tomcoGuardList=function(list){
 window.loadProductsFromCloud=async function(){
   var done=false;
   try{
-    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products?pageSize=200');
+    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products?pageSize=200');
     if(res.ok){
       var j=await res.json();
       var docs=j.documents||[];
@@ -1524,7 +1574,7 @@ window.loadProductsFromCloud=async function(){
      choke it. runQuery with projection (no gallery/img bloat) to learn IDs, then
      single-doc GETs, SKIPPING the giant legacy doc entirely. */
   try{
-    var rq=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents:runQuery', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({structuredQuery:{from:[{collectionId:'products'}], select:{fields:[{fieldPath:'id'},{fieldPath:'cat'},{fieldPath:'ar'},{fieldPath:'en'},{fieldPath:'priceTxt'},{fieldPath:'price'},{fieldPath:'usd'},{fieldPath:'status'},{fieldPath:'city'},{fieldPath:'desc'},{fieldPath:'metaAr'},{fieldPath:'metaEn'},{fieldPath:'opts'}]}}})});
+    var rq=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents:runQuery', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({structuredQuery:{from:[{collectionId:'products'}], select:{fields:[{fieldPath:'id'},{fieldPath:'cat'},{fieldPath:'ar'},{fieldPath:'en'},{fieldPath:'priceTxt'},{fieldPath:'price'},{fieldPath:'usd'},{fieldPath:'status'},{fieldPath:'city'},{fieldPath:'desc'},{fieldPath:'metaAr'},{fieldPath:'metaEn'},{fieldPath:'opts'}]}}})});
     if(!rq.ok) return;
     var rows=await rq.json();
     var ids=[];
@@ -1539,7 +1589,7 @@ window.loadProductsFromCloud=async function(){
       if(String(_id)==='__wipe__') continue; /* V105: wipe marker - not an offer */
        if(_pIds[String(_id)]) continue; /* V100: already in primary list - only fetch the missing ones */
       try{
-        var one=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(_id)));
+        var one=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(_id)));
         if(!one.ok) continue;
         var oj=await one.json();
         var o2={}; var f2=oj.fields||{}; for(var k in f2) o2[k]=fsDecode(f2[k]);
@@ -1628,7 +1678,7 @@ if(db){
   try{
     const ratesDocRef=()=>doc(db,"settings","rates");
     onSnapshot(ratesDocRef(), (ds)=>{ if(!ds.exists()) return; const d=ds.data(); if(!d) return; if(d.list&&d.list.length){ window.tomcoRates=d.list; try{ localStorage.setItem('tomco_rates',JSON.stringify(d.list)); }catch(e){} try{ renderRates(); }catch(e){} try{ renderRatesAdmin(); }catch(e){} try{ render(); }catch(e){} } if(d.gold&&d.gold.price){ window.tomcoGold=d.gold; try{ localStorage.setItem('tomco_gold',JSON.stringify(d.gold)); }catch(e){} try{ renderRates(); }catch(e){} } });
-    window.saveRatesToFirebase=async function(){ /* V106: REST + owner token (SDK setDoc has no auth) */ try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={list:window.tomcoFsEncode(window.tomcoRates||[]), gold:window.tomcoFsEncode(window.tomcoGold||null)}; await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/settings/rates?updateMask.fieldPaths=list&updateMask.fieldPaths=gold', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); }catch(e){} };
+    window.saveRatesToFirebase=async function(){ /* V106: REST + owner token (SDK setDoc has no auth) */ try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={list:window.tomcoFsEncode(window.tomcoRates||[]), gold:window.tomcoFsEncode(window.tomcoGold||null)}; await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/settings/rates?updateMask.fieldPaths=list&updateMask.fieldPaths=gold', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); }catch(e){} };
   }catch(e){ console.log("rates sync failed",e); }
 }
 // Override admin actions to write to Firestore (fallback to local if offline)
@@ -1639,11 +1689,11 @@ window.purgeSoldOld=async function(){
     for(const p of [...products]){
       if(p.status!=='تم البيع') continue;
       if(!p.soldAt){ p.soldAt=now; localChanged=true;
-        if(db){ try{ await updateDoc(doc(db,"products",String(p.id)),{soldAt:now}); }catch(e){ try{ var _h2=await window.tomcoAuthHeadersAsync(); await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(p.id))+'?updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h2), body:JSON.stringify({fields:{soldAt:{integerValue:String(now)}}})}); }catch(e2){} } }
+        if(db){ try{ await updateDoc(doc(db,"products",String(p.id)),{soldAt:now}); }catch(e){ try{ var _h2=await window.tomcoAuthHeadersAsync(); await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(p.id))+'?updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h2), body:JSON.stringify({fields:{soldAt:{integerValue:String(now)}}})}); }catch(e2){} } }
         continue;
       }
       if(now-p.soldAt>=LIMIT){
-        if(db){ try{ await deleteDoc(doc(db,"products",String(p.id))); }catch(e){ try{ var _h3=await window.tomcoAuthHeadersAsync(); await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(p.id)), {method:'DELETE', headers:_h3}); }catch(e2){} } }
+        if(db){ try{ await deleteDoc(doc(db,"products",String(p.id))); }catch(e){ try{ var _h3=await window.tomcoAuthHeadersAsync(); await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(p.id)), {method:'DELETE', headers:_h3}); }catch(e2){} } }
         products=products.filter(x=>x.id!==p.id); localChanged=true;
       }
     }
@@ -1658,7 +1708,7 @@ window.changeStatus=async function(id,s){
     try{
       var _h=await window.tomcoAuthHeadersAsync();
       var _fields={status:{stringValue:String(s)}, soldAt:(p&&p.soldAt!=null)?{integerValue:String(p.soldAt)}:{nullValue:null}};
-      var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})});
+      var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})});
       if(_r.ok){ try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e2){} render(); renderAdmin(); return; }
     }catch(e2){}
   } }
@@ -1688,7 +1738,7 @@ window.addProduct=async function(){
   var _found2=false;
   try{
     for(var _try=0; _try<2 && !_found2; _try++){
-      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found2=true; }catch(e){}
+      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found2=true; }catch(e){}
       if(!_found2 && _try===0){ await new Promise(function(r){setTimeout(r,1500);}); }
     }
   }catch(e){}
@@ -1762,13 +1812,13 @@ window.__cloudSaveProduct=async function(np, gallery){
     var bad=(np.gallery||[]).some(function(x){return typeof x==='string' && x.indexOf('data:')===0;}) || (typeof np.img==='string' && np.img.indexOf('data:')===0);
     if(bad) return {ok:false, error:'رفض الحفظ: الصور لسه بصيغة data: وما اترفعت لـ Supabase'};
     if(!db) return {ok:false, error:'Firebase غير متصل'};
-    var _tok=null; try{ _tok=await window.tomcoAuthGetToken(); }catch(e){} if(_tok){ var _fields={}; for(var _k in np){ _fields[_k]=window.tomcoFsEncode(np[_k]); } var _rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(np.id)), {method:'PATCH', headers:{'Content-Type':'application/json','Authorization':'Bearer '+_tok}, body:JSON.stringify({fields:_fields})}); if(!_rr.ok){ var _et=''; try{ _et=await _rr.text(); }catch(e){} throw new Error('Firestore REST: HTTP '+_rr.status+' '+(_et||'').slice(0,200)); } } else { await setDoc(doc(db,"products",String(np.id)), np); }
+    var _tok=null; try{ _tok=await window.tomcoAuthGetToken(); }catch(e){} if(_tok){ var _fields={}; for(var _k in np){ _fields[_k]=window.tomcoFsEncode(np[_k]); } var _rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id)), {method:'PATCH', headers:{'Content-Type':'application/json','Authorization':'Bearer '+_tok}, body:JSON.stringify({fields:_fields})}); if(!_rr.ok){ var _et=''; try{ _et=await _rr.text(); }catch(e){} throw new Error('Firestore REST: HTTP '+_rr.status+' '+(_et||'').slice(0,200)); } } else { await setDoc(doc(db,"products",String(np.id)), np); }
     return {ok:true, product:np};
   }catch(e){ return {ok:false, error:(e.code?e.code+' ':'')+(e.message||e)}; }
 };
 window.sendMessageToFirebase=async function(m){ if(!db) throw new Error('no db'); await setDoc(doc(db,"messages",String(m.id)), m); window.allMessages=window.allMessages||[]; window.allMessages.unshift(m); };
-window.deleteMessageFromFirebase=async function(id){ try{ if(db){ await deleteDoc(doc(db,"messages",String(id))); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(id)),{method:'DELETE',headers:{Authorization:'Bearer '+tok}}); if(!r.ok) throw new Error('HTTP '+r.status); };
- window.updateMessageInFirebase=async function(m){ try{ if(db){ await setDoc(doc(db,"messages",String(m.id)), m, {merge:true}); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var enc=window.tomcoFsEncode(m); var fields=(enc&&enc.mapValue&&enc.mapValue.fields)||{}; var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/messages/'+encodeURIComponent(String(m.id)),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},{Authorization:'Bearer '+tok}),body:JSON.stringify({fields:fields})}); if(!r.ok) throw new Error('HTTP '+r.status); };
+window.deleteMessageFromFirebase=async function(id){ try{ if(db){ await deleteDoc(doc(db,"messages",String(id))); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/'+encodeURIComponent(String(id)),{method:'DELETE',headers:{Authorization:'Bearer '+tok}}); if(!r.ok) throw new Error('HTTP '+r.status); };
+ window.updateMessageInFirebase=async function(m){ try{ if(db){ await setDoc(doc(db,"messages",String(m.id)), m, {merge:true}); return; } }catch(e){} var tok=await window.tomcoAuthGetToken(); if(!tok) throw new Error('no owner login'); var enc=window.tomcoFsEncode(m); var fields=(enc&&enc.mapValue&&enc.mapValue.fields)||{}; var r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/'+encodeURIComponent(String(m.id)),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},{Authorization:'Bearer '+tok}),body:JSON.stringify({fields:fields})}); if(!r.ok) throw new Error('HTTP '+r.status); };
 /* V156: SDK messages listener removed — the SDK runs without owner auth, so reads were always denied and allMessages stayed empty. Admin reads via REST refreshAdminMessages() with the owner token (same pattern as V106 products). */
 window.confirmDeleteProduct=function(id){ try{
   var p=products.find(function(x){return x.id==id;});
@@ -1819,7 +1869,7 @@ window.tomcoDeleteOfferImages=async function(urls){
   if(db){ try{ await deleteDoc(doc(db,"products",String(id))); cloudGone=true; }catch(e){ err=(e.code?e.code+' ':'')+(e.message||e); } }
   else { err=t2('Firebase غير متصل','Firebase not connected'); }
   if(!cloudGone){
-    try{ var del=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(id)), {method:'DELETE', headers: await window.tomcoAuthHeadersAsync()});
+    try{ var del=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {method:'DELETE', headers: await window.tomcoAuthHeadersAsync()});
       if(del.ok){ cloudGone=true; err=''; } else { err=t2('السحابة رفضت الحذف: ','Cloud refused delete: ')+del.status; }
     }catch(e){ if(!err) err=(e.message||e); }
   }
@@ -1831,7 +1881,7 @@ window.tomcoDeleteOfferImages=async function(urls){
     try{
       var _stillThere=false;
       for(var _chkTry=0; _chkTry<3; _chkTry++){
-        var chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers: await window.tomcoAuthHeadersAsync()});
+        var chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers: await window.tomcoAuthHeadersAsync()});
         if(!chk.ok){ _stillThere=false; break; }
         _stillThere=true;
         if(_chkTry<2) await new Promise(function(r){setTimeout(r,1500);});
@@ -2767,7 +2817,7 @@ document.addEventListener('click',function(e){
     if(qs.indexOf('debug=1')===-1 && (location.hash||'').indexOf('debug')===-1) return;
     var T = (typeof t2==='function') ? t2 : function(a,b){ try{ return (typeof lang!=='undefined' && lang==='en') ? b : a; }catch(e){ return a; } };
     var isEn=false; try{ isEn=(typeof lang!=='undefined' && lang==='en'); }catch(e){}
-    var BASE='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents/products';
+    var BASE='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products';
     var panel=document.createElement('div');
     panel.id='tomco-debug-panel';
     panel.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#fff;color:#111;font-family:system-ui,Arial,sans-serif;font-size:15px;line-height:1.7;padding:12px 12px 16px;max-height:88vh;overflow:auto;box-shadow:0 4px 20px rgba(0,0,0,.35);border-bottom:4px solid #d32f2f;direction:'+(isEn?'ltr':'rtl')+';text-align:'+(isEn?'left':'right');
@@ -2791,7 +2841,7 @@ document.addEventListener('click',function(e){
       try{ var r=await fetch(BASE+'?pageSize=200'); primary.code=r.status; if(r.ok){ var j=await r.json(); (j.documents||[]).forEach(function(d){ if(d.name) primary.ids.push(d.name.split('/').pop()); }); primary.ok=true; primary.count=primary.ids.length; } }catch(e){ primary.code=T('فشل الشبكة: ','Network failed: ')+(e.message||e); }
       html+='<br><b>'+T('2) السحابة - الجلب الأساسي:','2) Cloud - primary fetch:')+'</b> '+(primary.ok?(T('✅ شغال - ','✅ working - ')+primary.count+' '+T('مستند','doc(s)')):(T('❌ فشل - ','❌ failed - ')+esc(primary.code)))+'<br>';
       var rq={ok:false,code:'-',count:0,ids:[]};
-      try{ var r2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/(default)/documents:runQuery', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({structuredQuery:{from:[{collectionId:'products'}], select:{fields:[{fieldPath:'id'}]}}})}); rq.code=r2.status; if(r2.ok){ var rows=await r2.json(); (rows||[]).forEach(function(row){ var d=row.document; if(d&&d.name){ var _id=d.name.split('/').pop(); if(rq.ids.indexOf(_id)===-1) rq.ids.push(_id); } }); rq.ok=true; rq.count=rq.ids.length; } }catch(e){ rq.code=T('فشل الشبكة: ','Network failed: ')+(e.message||e); }
+      try{ var r2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents:runQuery', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({structuredQuery:{from:[{collectionId:'products'}], select:{fields:[{fieldPath:'id'}]}}})}); rq.code=r2.status; if(r2.ok){ var rows=await r2.json(); (rows||[]).forEach(function(row){ var d=row.document; if(d&&d.name){ var _id=d.name.split('/').pop(); if(rq.ids.indexOf(_id)===-1) rq.ids.push(_id); } }); rq.ok=true; rq.count=rq.ids.length; } }catch(e){ rq.code=T('فشل الشبكة: ','Network failed: ')+(e.message||e); }
       html+='<b>'+T('3) السحابة - البديل runQuery:','3) Cloud - runQuery fallback:')+'</b> '+(rq.ok?(T('✅ شغال - ','✅ working - ')+rq.count+' '+T('مستند','doc(s)')):(T('❌ فشل - ','❌ failed - ')+esc(rq.code)))+'<br>';
       html+='<br><b>'+T('4) هل العرض في السحابة؟','4) Is the offer in the cloud?')+'</b><br>';
       local.forEach(function(o){
