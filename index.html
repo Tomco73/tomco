@@ -1382,4 +1382,18 @@ function renderRates(d){
 async function loadRates(){ try{ const r=await fetch('rates.json?v='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('fetch '+r.status); const d=await r.json(); renderRates(d); }catch(e){ console.warn('rates failed',e); } }
 loadRates(); setInterval(loadRates,30000);
 </script>
+<script>
+document.addEventListener('click',function(e){
+  var el=e.target.closest('button,a,div');
+  if(el && el.textContent.indexOf('تحميل تطبيق تومكو للأندرويد')>-1){
+    e.preventDefault();
+    var a=document.createElement('a');
+    a.href='Tomco.apk';
+    a.setAttribute('download','');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+});
+</script>
 </body></html>
