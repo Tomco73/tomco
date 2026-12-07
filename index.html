@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
 <script>
-/* TOMCO V170 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
+/* TOMCO V171 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
 (function(){ try{
   if((location.search||'').indexOf('fresh=1')===-1) return;
@@ -195,7 +195,7 @@ body[data-theme="light"] .reel span{color:#111}
 </style>
 </head><body>
 <style>
-/* TOMCO V170 - رسائل داخل التطبيق بدل رسائل المتصفح: لا يظهر اسم الدومين ابدا */
+/* TOMCO V171 - رسائل داخل التطبيق بدل رسائل المتصفح: لا يظهر اسم الدومين ابدا */
 #tomco-msgbox{position:fixed;inset:0;z-index:200000;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
 #tomco-msgbox.open{display:flex}
 .tomco-msgbox-card{background:#fff;border-radius:18px;max-width:370px;width:100%;padding:22px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -211,7 +211,7 @@ body[data-theme="dark"] .tomco-msgbox-btn.secondary{background:#2A3F5F;color:#F1
 </style>
 <div id="tomco-msgbox" role="dialog" aria-modal="true"><div class="tomco-msgbox-card"><div class="tomco-msgbox-msg" id="tomco-msgbox-msg"></div><input class="tomco-msgbox-input" id="tomco-msgbox-input" readonly style="display:none"><div class="tomco-msgbox-row" id="tomco-msgbox-btns"></div></div></div>
 <script>
-/* TOMCO V170 - رسائل داخل التطبيق: بديل رسائل المتصفح - لا يظهر اسم الدومين ابدا */
+/* TOMCO V171 - رسائل داخل التطبيق: بديل رسائل المتصفح - لا يظهر اسم الدومين ابدا */
 (function(){
   var _queue=[], _busy=false;
   function box(){ return document.getElementById('tomco-msgbox'); }
@@ -548,7 +548,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <a class="yt" href="#" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.509A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.123 2.136c1.872.509 9.377.509 9.377.509s7.505 0 9.377-.509A3.02 3.02 0 0 0 23.5 17.81C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
 </div>
 
-<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V170" data-en="© 2026 TOMCO - Exclusive Showroom • V170">© 2026 تومكو - المعرض الحصري • V170</span></div>
+<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V171" data-en="© 2026 TOMCO - Exclusive Showroom • V171">© 2026 تومكو - المعرض الحصري • V171</span></div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
 <a class="wa-float" href="https://wa.me/249902409032?text=مرحبا%20تومكو"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
@@ -2702,11 +2702,11 @@ if(tries>=20){clearInterval(timer);}
 }catch(e){}})();</script>
 
 <script>
-/* TOMCO V170 - FIX visitor-message delete: delete by real Document ID, never by track alone.
+/* TOMCO V171 - FIX visitor-message delete: delete by real Document ID, never by track alone.
    Old code: DELETE realName, then overwrote status with a second DELETE to base+id,
    and deleted replies only by track. If a reply/doc was stored under id (not track),
    verification failed even though the message delete succeeded, and the UI reported "still exists".
-   V170: resolve ALL matching docs (docName==id OR fields.id==id OR fields.track==track),
+   V171: resolve ALL matching docs (docName==id OR fields.id==id OR fields.track==track),
    delete every match by its full resource name, delete replies by BOTH track and id,
    retry once, then verify by re-listing. */
 window.deleteMessage = async function(id){
@@ -2736,7 +2736,7 @@ window.deleteMessage = async function(id){
     return sts;
   }
   async function verifyGone(){
-    // V170: verify by re-listing (source of truth), not by a single GET that can be cached/stale
+    // V171: verify by re-listing (source of truth), not by a single GET that can be cached/stale
     var docs=await listMsgs();
     var still=docs.some(docMatches);
     return !still;
@@ -2762,7 +2762,7 @@ window.deleteMessage = async function(id){
   // Replies check: gone if neither replies/track nor replies/id exists
   var goneReply=true;
   try{ goneReply=await window.tomcoCloudDocGone('replies',_trk,tok); if(goneReply) goneReply=await window.tomcoCloudDocGone('replies',String(id),tok); }catch(e){}
-  try{ window.tomcoMsgDiag('نتيجة الحذف V170: DELETE='+_delSt+' | تحقق السحابة: رسالة '+(goneMsgFinal?'اختفت ✅':'موجودة ❌')+' | رد '+(goneReply?'اختفى ✅':'موجود ❌')+' | ID='+id+' | '+(new Date()).toLocaleTimeString('ar-EG')); }catch(e){}
+  try{ window.tomcoMsgDiag('نتيجة الحذف V171: DELETE='+_delSt+' | تحقق السحابة: رسالة '+(goneMsgFinal?'اختفت ✅':'موجودة ❌')+' | رد '+(goneReply?'اختفى ✅':'موجود ❌')+' | ID='+id+' | '+(new Date()).toLocaleTimeString('ar-EG')); }catch(e){}
   if(!goneMsgFinal){ tomcoAlert(t2('ما اتحذفت الرسالة — لسه موجودة في السحابة. حاول تاني وتأكد من النت وتسجيل دخول الإدارة.','The message was NOT deleted — it is still in the cloud. Try again and check your connection and management login.')); return; }
   try{ var arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(arr.filter(function(m){return m.id!=id && m.track!=_trk;}))); }catch(e){}
   window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=id && m.track!=_trk;});
@@ -2772,54 +2772,71 @@ window.deleteMessage = async function(id){
 </script>
 
 <script>
-/* TOMCO V170 - DELETE diagnostics: surface the REAL reason.
-   V169 proved the ID was not the problem (it deletes by full resource name from the list itself).
-   If delete still fails, it is (a) no/expired owner token, or (b) Firestore Rules blocking delete on messages.
-   Console delete works because Console bypasses Rules - app delete does NOT.
-   This override reports: token present?, list HTTP, each DELETE HTTP, verify count. */
+/* TOMCO V171 - DELETE رسائل الزوار = نسخة طبق الأصل من نظام حذف العروض (deleteProduct).
+   المقارنة التي أثبتت السبب:
+   - العروض (deleteProduct): (1) حارس توكن أولاً، (2) SDK deleteDoc أولاً، (3) REST DELETE احتياطي بهيدر طازج،
+     (4) تحقق GET مفرد ×3 بفاصل 1500ms، (5) لا يمنع الحذف أي شيء ثانوي.
+   - الرسائل (القديم V171): (1) بلا حارس توكن - يكمل حتى لو التوكن فارغ، (2) REST فقط بهيدر قديم التُقط مرة واحدة،
+     (3) يمسح بـ String(id) بينما اسم المستند الحقيقي في السحابة مختلف (الحقل id ≠ اسم المستند)،
+     (4) تحقق LIST بدل GET المفرد - والـ LIST يطابق بالـ track فيرجع "موجودة" حتى بعد نجاح الحذف،
+     (5) الرد كان يوقف الحذف لو فشل.
+   V171 ينسخ العروض حرفياً: نفس الحارس، نفس SDK-أولاً + REST-احتياطي، نفس تحقق GET ×3،
+   مع فرق واحد إجباري: الرسائل تُحلّ أولاً لاسم المستند الحقيقي من الـ LIST، لأن id الظاهر ≠ اسم المستند،
+   بينما العروض id = اسم المستند. الرد يُمسح منفصلاً ولا يوقف حذف الرسالة أبداً. */
 window.deleteMessage = async function(id){
-  if(!(await tomcoConfirm(t2('حذف الرسالة نهائياً؟\n\nحتتمسح من السحابة ومن الهاتف نهائياً ولا يمكن استرجاعها.','Delete this message permanently?')))) return;
+  /* 1) حارس التوكن - نسخة من deleteProduct */
+  try{ var _tok0=window.tomcoAuthGetToken?await window.tomcoAuthGetToken():null; if(!_tok0){ tomcoAlert(t2('ما اتحذفت ❌\n\nانت ما مسجّل دخول كمالك.\nسجّل دخول أولاً من صفحة حسابي، بعدين جرّب الحذف تاني.','Not deleted ❌\n\nYou are not logged in as owner.\nLog in first from the Account page, then try deleting again.')); return; } }catch(e){}
+  if(!(await tomcoConfirm(t2('حذف الرسالة نهائياً؟\n\nحتتمسح من السحابة ومن الهاتف نهائياً ولا يمكن استرجاعها.','Delete this message permanently?\n\nIt will be removed from the cloud and this phone permanently and cannot be recovered.')))) return;
   var _mm=(window.allMessages||[]).find(function(x){return x.id==id;});
   var _trk=_mm?(_mm.track||('TM-'+String(_mm.id).slice(-6))):('TM-'+String(id).slice(-6));
-  var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){}
-  var tokTxt=tok?'توكن موجود ✅':'توكن مافي ❌ - سجل دخول الإدارة تاني';
-  var h={}; if(tok) h={Authorization:'Bearer '+tok};
-  var base='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/';
-  var listSt='?'; var delSts=[];
-  async function listDocs(){ try{ var r=await fetch(base+'?pageSize=200',{headers:h,cache:'no-store'}); listSt=r.status; if(!r.ok) return []; var j=await r.json(); return j.documents||[]; }catch(e){ listSt='ERR'; return []; } }
-  function matches(d){ try{ var docId=d.name.split('/').pop(); var f=d.fields||{}; var fid=f.id?(f.id.integerValue!==undefined?String(f.id.integerValue):(f.id.stringValue!==undefined?String(f.id.stringValue):null)):null; var ftrk=f.track?(f.track.stringValue||null):null; return docId===String(id)||fid===String(id)||ftrk===String(_trk); }catch(e){ return false; } }
-  for(var attempt=0; attempt<2; attempt++){
-    var docs=await listDocs();
-    var targets=docs.filter(matches);
-    if(targets.length===0 && attempt===0){
-      try{ var rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/'+encodeURIComponent(String(id)),{method:'DELETE',headers:h}); delSts.push('direct:'+rr.status); }catch(e){ delSts.push('direct:ERR'); }
-    } else {
-      for(var i=0;i<targets.length;i++){ try{ var r2=await fetch('https://firestore.googleapis.com/v1/'+targets[i].name,{method:'DELETE',headers:h}); delSts.push(r2.status); }catch(e){ delSts.push('ERR'); } }
-    }
-    try{ if(window.deleteMessageFromFirebase) await window.deleteMessageFromFirebase(id); }catch(e){}
-    // replies by track + id
-    for(var k=0;k<2;k++){ var rid=(k===0?_trk:String(id)); try{ await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/replies/'+encodeURIComponent(rid),{method:'DELETE',headers:h}); }catch(e){} }
-    await new Promise(function(res){ setTimeout(res,900); });
-    var chk=await listDocs();
-    if(!chk.some(matches)) break;
+  /* 2) حلّ اسم المستند الحقيقي من الـ LIST - الفرق الوحيد عن العروض */
+  var _realName=null, _docId=String(id);
+  try{
+    var _h0=await window.tomcoAuthHeadersAsync();
+    var _lr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/messages/?pageSize=200',{headers:_h0,cache:'no-store'});
+    if(_lr.ok){ var _lj=await _lr.json(); (_lj.documents||[]).forEach(function(d){
+      try{ var _did=d.name.split('/').pop(); var _f=d.fields||{};
+        var _fid=_f.id?(_f.id.integerValue!==undefined?String(_f.id.integerValue):(_f.id.stringValue!==undefined?String(_f.id.stringValue):null)):null;
+        var _ftrk=_f.track?(_f.track.stringValue||null):null;
+        if(_did===String(id)||_fid===String(id)||_ftrk===String(_trk)){ _realName=d.name; _docId=_did; }
+      }catch(e){}
+    }); }
+  }catch(e){}
+  if(!_realName) _realName='projects/tomco-7754b/databases/%28default%29/documents/messages/'+encodeURIComponent(_docId);
+  /* 3) الحذف - نسخة من deleteProduct: SDK أولاً، ثم REST احتياطي */
+  var err=''; var cloudGone=false;
+  if(typeof db!=='undefined' && db){ try{ await deleteDoc(doc(db,"messages",String(_docId))); cloudGone=true; }catch(e){ err=(e.code?e.code+' ':'')+(e.message||e); } }
+  else { err=t2('Firebase غير متصل','Firebase not connected'); }
+  if(!cloudGone){
+    try{ var del=await fetch('https://firestore.googleapis.com/v1/'+_realName, {method:'DELETE', headers: await window.tomcoAuthHeadersAsync()});
+      if(del.ok){ cloudGone=true; err=''; } else { err=t2('السحابة رفضت الحذف: ','Cloud refused delete: ')+del.status; }
+    }catch(e){ if(!err) err=(e.message||e); }
   }
-  var finalDocs=await listDocs();
-  var gone=!finalDocs.some(matches);
-  var diag='نتيجة الحذف V170: '+tokTxt+' | LIST='+listSt+' | DELETE=['+delSts.join(',')+'] | رسالة '+(gone?'اختفت ✅':'موجودة ❌')+' | ID='+id;
-  try{ window.tomcoMsgDiag(diag); }catch(e){}
-  if(!gone){
-    var reason='';
-    if(!tok) reason=t2('السبب: ما في تسجيل دخول للإدارة - التوكن فارغ. سجل خروج وسجل دخول تاني، وبعدها جرب الحذف.','Reason: no management login - token is empty. Log out and log in again, then try delete.');
-    else if(delSts.join(',').indexOf('403')!==-1 || listSt===403) reason=t2('السبب: قواعد Firestore بتمنع الحذف (403). الحذف من Console بيشتغل لأنه بتجاوز القواعد، لكن التطبيق لا. افتح Firestore > Rules واسمح بالحذف للمستخدم المسجل في messages.','Reason: Firestore Rules block delete (403). Console delete works because it bypasses Rules, app delete does not. Open Firestore > Rules and allow delete for signed-in user on messages.');
-    else if(delSts.join(',').indexOf('401')!==-1) reason=t2('السبب: الجلسة انتهت (401). سجل دخول الإدارة تاني.','Reason: session expired (401). Log in again.');
-    else reason=t2('السبب: السحابة رفضت الحذف. صور سطر التشخيص الفوق ده كامل.','Reason: cloud refused delete. Screenshot the diag line above.');
-    tomcoAlert(t2('ما اتحذفت الرسالة.\n\n'+reason,'Message NOT deleted.\n\n'+reason));
+  /* 4) الرد - منفصل تماماً، لا يوقف حذف الرسالة أبداً */
+  try{ for(var _k=0;_k<2;_k++){ var _rid=(_k===0?_trk:String(id)); try{ await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/replies/'+encodeURIComponent(_rid),{method:'DELETE', headers: await window.tomcoAuthHeadersAsync()}); }catch(e){} } }catch(e){}
+  /* 5) التحقق - نسخة حرفية من deleteProduct: GET مفرد ×3 بفاصل 1500ms، وليس LIST */
+  if(cloudGone){
+    try{
+      var _stillThere=false;
+      for(var _chkTry=0; _chkTry<3; _chkTry++){
+        var chk=await fetch('https://firestore.googleapis.com/v1/'+_realName, {cache:'no-store', headers: await window.tomcoAuthHeadersAsync()});
+        if(!chk.ok){ _stillThere=false; break; }
+        _stillThere=true;
+        if(_chkTry<2) await new Promise(function(r){setTimeout(r,1500);});
+      }
+      if(_stillThere) err=t2('الرسالة لسه موجودة في السحابة','Message still exists in the cloud');
+    }catch(e){}
+  }
+  if(err){
+    var _perm=/permission|PERMISSION_DENIED|403|unauthenticated|not authorized/i.test(String(err));
+    if(_perm){ tomcoAlert(t2('ما اتحذفت - السحابة رفضت الحذف (صلاحيات) ❌\n\nالسبب: '+err+'\n\nالحل: اتأكد إنك مسجّل دخول بنفس بريد المالك، وإن قواعد Firestore بتسمح بالحذف للمستخدم المسجّل (allow delete).','Not deleted - cloud refused delete (permissions) ❌\n\nReason: '+err+'\n\nFix: make sure you are logged in with the owner email, and that Firestore rules allow delete for the signed-in user (allow delete).')); }
+    else{ tomcoAlert(t2('ما اتحذفت من السحابة ❌\n\nالسبب: '+err+'\n\nالرسالة لسه موجودة - صوّر لي الرسالة دي','Not deleted from the cloud ❌\n\nReason: '+err+'\n\nThe message is still there - screenshot this message')); }
     return;
   }
   try{ var arr=JSON.parse(localStorage.getItem('tomco_messages')||'[]'); localStorage.setItem('tomco_messages',JSON.stringify(arr.filter(function(m){return m.id!=id && m.track!=_trk;}))); }catch(e){}
   window.allMessages=(window.allMessages||[]).filter(function(m){return m.id!=id && m.track!=_trk;});
-  renderAdminMessages();
-  tomcoAlert(t2('تم حذف الرسالة نهائياً ✅','Message permanently deleted ✅'));
+  try{ renderAdminMessages(); }catch(e){}
+  tomcoAlert(t2('تم حذف الرسالة نهائياً ✅\n\nاتمسحت من Firestore ومن ذاكرة الهاتف، وما حترجع تاني.','Message permanently deleted ✅\n\nIt was removed from Firestore and phone memory, and will not come back.'));
 };
 </script>
 </body> مباشرة -->
