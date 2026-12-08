@@ -1,7 +1,7 @@
 {
-  "version": "V80",
-  "updated": "2026-12-08T17:44:54.309Z",
-  "updated_ar": "٨‏/١٢‏/٢٠٢٦، ٧:٤٤:٥٧ م",
+  "version": "V81",
+  "updated": "2026-12-08T18:37:36.291Z",
+  "updated_ar": "٨‏/١٢‏/٢٠٢٦، ٨:٣٧:٣٩ م",
   "cashUSD": {
     "buy": null,
     "source": "Rate Sudan - السوق الموازي",
@@ -25,37 +25,37 @@
     "rate": null
   },
   "usdt": {
-    "sell": 12207.634,
+    "sell": 12232.045,
     "buy": null,
     "source": "متوسط البيع",
     "fallback": false,
     "offers": [
       {
         "name": "Binance P2P",
-        "sell": 12207.634,
-        "buy": 12207.634
+        "sell": 12232.045,
+        "buy": 12232.045
       }
     ],
-    "price": 12207.634,
-    "value": 12207.634,
-    "rate": 12207.634,
-    "price_sdg": 12207.634
+    "price": 12232.045,
+    "value": 12232.045,
+    "rate": 12232.045,
+    "price_sdg": 12232.045
   },
   "bestUSDT": {
-    "sell": 12207.634,
+    "sell": 12232.045,
     "buy": null,
     "name": "متوسط البيع",
-    "price": 12207.634,
-    "value": 12207.634,
-    "rate": 12207.634
+    "price": 12232.045,
+    "value": 12232.045,
+    "rate": 12232.045
   },
   "best_usdt": {
-    "sell": 12207.634,
+    "sell": 12232.045,
     "buy": null,
     "name": "متوسط البيع",
-    "price": 12207.634,
-    "value": 12207.634,
-    "rate": 12207.634
+    "price": 12232.045,
+    "value": 12232.045,
+    "rate": 12232.045
   },
   "official": {
     "buy": null,
@@ -66,17 +66,17 @@
   "all_sources": [
     {
       "name": "Binance P2P",
-      "sell": 12207.634,
-      "buy": 12207.634
+      "sell": 12232.045,
+      "buy": 12232.045
     }
   ],
   "cash_buy": null,
-  "usdt_avg_sell": 12207.634,
-  "usdt_price": 12207.634,
-  "usdt_sell": 12207.634,
-  "USDT": 12207.634,
-  "usdtPrice": 12207.634,
+  "usdt_avg_sell": 12232.045,
+  "usdt_price": 12232.045,
+  "usdt_sell": 12232.045,
+  "USDT": 12232.045,
+  "usdtPrice": 12232.045,
   "USD": null,
   "usd": null,
-  "updatedAt": "2026-12-08T17:44:54.309Z"
+  "updatedAt": "2026-12-08T18:37:36.291Z"
 }
