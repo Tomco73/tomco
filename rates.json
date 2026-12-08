@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T22:10:00+02:00",
+  "updated_at": "2026-12-08T22:15:00+02:00",
   "date": "2026-12-08",
   "currency": "SDG",
   "method": "average_sell_only",
@@ -8,93 +8,49 @@
     {
       "name": "Empulse.ai",
       "name_ar": "إمبلس",
-      "reason": "حذف نهائي بطلب المستخدم - سعرو 6200 بعيد جدا عن السوق 12000+",
-      "deleted_at": "2026-12-08",
+      "reason": "حذف نهائي",
       "do_not_readd": true
     }
   ],
-  "excluded_sources": [],
   "usdt_sdg": {
     "average_sell": 12034,
-    "average_sell_rounded": 12034,
-    "sources_count_total": 9,
-    "sources_count_with_price_now": 6,
     "sources": [
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
-        "sell": 12071.7,
-        "status": "active",
-        "url": "ratesudan.com"
+        "sell": 12071.7
       },
       {
         "name": "Sudan Akhbar",
         "name_ar": "أخبار السودان",
-        "sell": 12265,
-        "status": "active",
-        "url": "sudanakhbar.com"
+        "sell": 12265
       },
       {
         "name": "ETCurrency",
         "name_ar": "إي تي كيرنسي",
-        "sell": 12240,
-        "status": "active"
+        "sell": 12240
       },
       {
         "name": "Sudan Akhbar USDT",
         "name_ar": "أخبار السودان USDT",
-        "sell": 12170,
-        "status": "active",
-        "url": "sudanakhbar.com"
+        "sell": 12170
       },
       {
         "name": "Binance P2P",
         "name_ar": "بينانس P2P",
-        "sell": 12160.3,
-        "status": "active"
+        "sell": 12160.3
       },
       {
         "name": "Mtgr-SD",
         "name_ar": "متجر السودان",
-        "sell": 11300,
-        "status": "active",
-        "url": "mtgr-sd.com"
-      },
-      {
-        "name": "Jnehna",
-        "name_ar": "جنيهنا",
-        "sell": null,
-        "status": "active",
-        "note": "موجود - التطبيق بجيب سعرو من الـ fetch"
-      },
-      {
-        "name": "OKX P2P",
-        "name_ar": "أو كي إكس P2P",
-        "sell": null,
-        "status": "active"
-      },
-      {
-        "name": "KuCoin P2P",
-        "name_ar": "كو كوين P2P",
-        "sell": null,
-        "status": "active"
+        "sell": 11300
       }
     ],
-    "calculation": "(12071.7 + 12265 + 12240 + 12170 + 12160.3 + 11300) / 6 = 12034.50 -> 12034",
-    "formula": "متوسط البيع = مجموع أسعار البيع من كل المصادر ÷ عددها"
+    "calculation": "(12071.7 + 12265 + 12240 + 12170 + 12160.3 + 11300) / 6 = 12034"
   },
-  "usd_sdg": {
-    "sell_average": 12034
-  },
-  "gold": {
+  "invoicing": {
+    "version": "V198",
     "method": "متوسط البيع فقط",
-    "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
-    "average_sell_used": 12034
-  },
-  "offers": {
-    "method": "متوسط البيع فقط",
-    "formula": "السعر بالجنيه = السعر بالدولار * 12034"
-  },
-  "update_interval_seconds": 30,
-  "price_update_interval_seconds": 60
+    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 12034"
+  }
 }
