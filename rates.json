@@ -1,61 +1,61 @@
 {
-  "version": "V81",
-  "updated": "2026-12-08T18:37:36.291Z",
-  "updated_ar": "٨‏/١٢‏/٢٠٢٦، ٨:٣٧:٣٩ م",
+  "version": "V82",
+  "updated": "2026-12-08T19:07:06.256Z",
+  "updated_ar": "٨‏/١٢‏/٢٠٢٦، ٩:٠٧:٠٨ م",
   "cashUSD": {
-    "buy": null,
+    "buy": 12071.7,
     "source": "Rate Sudan - السوق الموازي",
     "fallback": false
   },
   "usd_parallel": {
-    "buy": null,
+    "buy": 12071.7,
     "sell": null,
     "source": "الدولار النقدي - شراء",
     "fallback": false,
-    "price": null,
-    "value": null,
-    "rate": null
+    "price": 12071.7,
+    "value": 12071.7,
+    "rate": 12071.7
   },
   "bestUSD": {
-    "buy": null,
+    "buy": 12071.7,
     "sell": null,
     "name": "الدولار النقدي",
-    "price": null,
-    "value": null,
-    "rate": null
+    "price": 12071.7,
+    "value": 12071.7,
+    "rate": 12071.7
   },
   "usdt": {
-    "sell": 12232.045,
+    "sell": 12246.037999999999,
     "buy": null,
     "source": "متوسط البيع",
     "fallback": false,
     "offers": [
       {
         "name": "Binance P2P",
-        "sell": 12232.045,
-        "buy": 12232.045
+        "sell": 12246.037999999999,
+        "buy": 12246.037999999999
       }
     ],
-    "price": 12232.045,
-    "value": 12232.045,
-    "rate": 12232.045,
-    "price_sdg": 12232.045
+    "price": 12246.037999999999,
+    "value": 12246.037999999999,
+    "rate": 12246.037999999999,
+    "price_sdg": 12246.037999999999
   },
   "bestUSDT": {
-    "sell": 12232.045,
+    "sell": 12246.037999999999,
     "buy": null,
     "name": "متوسط البيع",
-    "price": 12232.045,
-    "value": 12232.045,
-    "rate": 12232.045
+    "price": 12246.037999999999,
+    "value": 12246.037999999999,
+    "rate": 12246.037999999999
   },
   "best_usdt": {
-    "sell": 12232.045,
+    "sell": 12246.037999999999,
     "buy": null,
     "name": "متوسط البيع",
-    "price": 12232.045,
-    "value": 12232.045,
-    "rate": 12232.045
+    "price": 12246.037999999999,
+    "value": 12246.037999999999,
+    "rate": 12246.037999999999
   },
   "official": {
     "buy": null,
@@ -66,17 +66,17 @@
   "all_sources": [
     {
       "name": "Binance P2P",
-      "sell": 12232.045,
-      "buy": 12232.045
+      "sell": 12246.037999999999,
+      "buy": 12246.037999999999
     }
   ],
-  "cash_buy": null,
-  "usdt_avg_sell": 12232.045,
-  "usdt_price": 12232.045,
-  "usdt_sell": 12232.045,
-  "USDT": 12232.045,
-  "usdtPrice": 12232.045,
-  "USD": null,
-  "usd": null,
-  "updatedAt": "2026-12-08T18:37:36.291Z"
+  "cash_buy": 12071.7,
+  "usdt_avg_sell": 12246.037999999999,
+  "usdt_price": 12246.037999999999,
+  "usdt_sell": 12246.037999999999,
+  "USDT": 12246.037999999999,
+  "usdtPrice": 12246.037999999999,
+  "USD": 12071.7,
+  "usd": 12071.7,
+  "updatedAt": "2026-12-08T19:07:06.256Z"
 }
