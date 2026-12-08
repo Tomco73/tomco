@@ -28,12 +28,14 @@ async function trySources(){
   try{ const j=await fetchJSON('https://ratesudan.com/api/rates'); const u=j?.usdt||j?.USDT||j?.data?.usdt; if(u){ push('Sudan Alaan Plus', u.sell??u.price, u.buy); if(u.sell!=null) pushSell(u.sell??u.price); if(u.buy!=null) pushBuy(u.buy); } }catch(e){ log('Sudan Alaan Plus fail', e.message); }
   // 2 - Rate Sudan (صفحة): رقم USDT + شراء الدولار النقدي من قسم السوق الموازي
   try{
-    const t=await fetchText('https://ratesudan.com/');
+    const tRaw=await fetchText('https://ratesudan.com/');
+    const t=tRaw.replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
     const m=t.match(/USDT[^0-9]{0,20}([0-9,]{4,7})/i);
     if(m){ push('Rate Sudan', m[1]); pushSell(m[1]); }
     const sec=t.match(/السوق الموازي[\s\S]{0,2000}/);
     const seg=sec?sec[0]:t;
-    const bm=seg.match(/شراء[^0-9]{0,30}([0-9,]{4,7}(?:\.[0-9]+)?)/);
+    let bm=seg.match(/([0-9,]{4,7}(?:\.[0-9]+)?)\s*جنيه/);
+    if(!bm) bm=seg.match(/شراء[^0-9]{0,30}([0-9,]{4,7}(?:\.[0-9]+)?)/);
     if(bm){ const c=num(bm[1]); if(inRange(c,8000,20000)) cashBuy=c; }
   }catch(e){ log('Rate Sudan fail', e.message); }
   // 3 - Mtgr-SD
@@ -56,10 +58,11 @@ async function trySources(){
     for(const a of arr){ const p=num(a?.price); if(inRange(p,8000,20000)){ sum+=p; n++; pushSell(p); } }
     if(n) push('OKX P2P', sum/n);
   }catch(e){ log('OKX fail', e.message); }
+  if(cashBuy==null && buyPrices.length){ cashBuy=Math.max.apply(null, buyPrices); log('cashBuy fallback = max USDT buy', cashBuy); }
   return { out, sellPrices, buyPrices, cashBuy };
 }
 async function goldPrice(){
-  // الذهب: من سعر الأونصة العالمي × الشراء النقدي ÷ 31.1035 = جرام عيار 24
+  // الذهب: من سعر الأونصة العالمي × متوسط بيع USDT ÷ 31.1035 = جرام عيار 24
   try{
     const j=await fetchJSON('https://data-asg.goldprice.org/dbXRates/USD');
     const ounce=num(j?.items?.[0]?.currUSD); // USD per ounce
@@ -74,10 +77,10 @@ const usdtBuyAvg = buyPrices.length ? buyPrices.reduce((a,b)=>a+b,0)/buyPrices.l
 if(usdtAvg==null && cashBuy==null){ log('NO OFFERS - keep old file'); process.exit(0); }
 const ounceUSD = await goldPrice();
 let gold=null;
-if(ounceUSD && cashBuy){ const gram24 = (ounceUSD * cashBuy) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x الدولار النقدي', updated: nowISO }; }else if(ounceUSD && usdtAvg){ const gram24 = (ounceUSD * usdtAvg) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x USDT متوسط', updated: nowISO }; }
+if(ounceUSD && usdtAvg){ const gram24 = (ounceUSD * usdtAvg) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x USDT متوسط', updated: nowISO }; }
 const updated_ar = new Date().toLocaleString('ar-SD',{timeZone:'Africa/Khartoum'});
 const data={
-  version:'V81',
+  version:'V82',
   updated: nowISO,
   updated_ar,
   // القاعدة 1: الدولار النقدي - أعلى شراء (الأساس لكل العملات والعروض)
@@ -112,4 +115,4 @@ data.usd = cashBuy;
 data.updatedAt = data.updated; // كان الكود يفتش updatedAt ويرفض السعر لو ما لقاه
 
 fs.writeFileSync('rates.json', JSON.stringify(data,null,2));
-log('WROTE V80 cashBuy=', cashBuy, 'usdtAvg=', usdtAvg);
+log('WROTE V82 cashBuy=', cashBuy, 'usdtAvg=', usdtAvg);
