@@ -12,78 +12,104 @@ async function fetchJSON(url){ const r=await fetchWithTimeout(url); if(!r.ok) th
 async function fetchText(url){ const r=await fetchWithTimeout(url); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); }
 function num(v){ if(v==null) return null; if(typeof v==='number') return Number.isFinite(v)?v:null; const s=String(v).replace(/[^0-9.\-]/g,''); const n=parseFloat(s); return Number.isFinite(n)?n:null; }
 function inRange(v,lo,hi){ return v!=null && v>=lo && v<=hi; }
-// V76 FIX: كل المصادر تشتغل على USDT - نجيب أعلى sell متاح، ما نعتمد على مصدر واحد
-// مصادر حية + تاريخية: كلها تُقرأ كـ USDT/SDG sell
+// V194 - القاعدتان الجديدتان:
+// 1) الأساس = أعلى سعر شراء للدولار النقدي - السوق الموازي (من صفحة Rate Sudan)
+//    وكل العملات + عروض المنتجات تُحسب منه: سعر العملة = شراء الدولار النقدي ÷ وحداتها في الدولار
+// 2) USDT = متوسط سعر البيع (متوسط كل عروض البيع من كل المصادر) - ما أعلى سعر بيع
 async function trySources(){
   const out=[];
+  const sellPrices=[]; // كل عروض بيع USDT الفردية
+  const buyPrices=[];  // كل أسعار شراء USDT (لمتوسط الشراء)
+  let cashBuy=null;    // أعلى شراء للدولار النقدي
   const push=(name,sell,buy)=>{ sell=num(sell); buy=num(buy); if(inRange(sell,8000,20000)) out.push({name,sell,buy:buy||sell}); };
-  // 1 - Sudan Alaan Plus (كان المصدر الوحيد الشغال في صورتك)
-  try{ const j=await fetchJSON('https://ratesudan.com/api/rates'); const u=j?.usdt||j?.USDT||j?.data?.usdt; if(u) push('Sudan Alaan Plus', u.sell??u.price, u.buy); }catch(e){ log('Sudan Alaan Plus fail', e.message); }
-  // 2 - Rate Sudan
-  try{ const t=await fetchText('https://ratesudan.com/'); const m=t.match(/USDT[^0-9]{0,20}([0-9,]{4,7})/i); if(m) push('Rate Sudan', m[1]); }catch(e){ log('Rate Sudan fail', e.message); }
-  // 3 - Mtgr-SD
-  try{ const j=await fetchJSON('https://mtgr-sd.com/api/rates'); const u=j?.usdt||j?.USDT; if(u) push('Mtgr-SD', u.sell??u.price, u.buy); }catch(e){ log('Mtgr-SD fail', e.message); }
-  // 4 - Binance P2P USDT/SDG (sell offers)
-  try{ const j=await fetchJSON('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search'); }catch(e){}
-  // Binance يحتاج POST - نعالجه منفصل
+  const pushSell=(p)=>{ p=num(p); if(inRange(p,8000,20000)) sellPrices.push(p); };
+  const pushBuy=(p)=>{ p=num(p); if(inRange(p,8000,20000)) buyPrices.push(p); };
+  // 1 - Sudan Alaan Plus
+  try{ const j=await fetchJSON('https://ratesudan.com/api/rates'); const u=j?.usdt||j?.USDT||j?.data?.usdt; if(u){ push('Sudan Alaan Plus', u.sell??u.price, u.buy); if(u.sell!=null) pushSell(u.sell??u.price); if(u.buy!=null) pushBuy(u.buy); } }catch(e){ log('Sudan Alaan Plus fail', e.message); }
+  // 2 - Rate Sudan (صفحة): رقم USDT + شراء الدولار النقدي من قسم السوق الموازي
   try{
-    const r=await fetchWithTimeout('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({asset:'USDT',fiat:'SDG',tradeType:'SELL',page:1,rows:5})});
-    const j=await r.json(); const adv=j?.data?.[0]?.adv; if(adv) push('Binance P2P', adv.price, adv.price);
+    const t=await fetchText('https://ratesudan.com/');
+    const m=t.match(/USDT[^0-9]{0,20}([0-9,]{4,7})/i);
+    if(m){ push('Rate Sudan', m[1]); pushSell(m[1]); }
+    const sec=t.match(/السوق الموازي[\s\S]{0,2000}/);
+    const seg=sec?sec[0]:t;
+    const bm=seg.match(/شراء[^0-9]{0,30}([0-9,]{4,7}(?:\.[0-9]+)?)/);
+    if(bm){ const c=num(bm[1]); if(inRange(c,8000,20000)) cashBuy=c; }
+  }catch(e){ log('Rate Sudan fail', e.message); }
+  // 3 - Mtgr-SD
+  try{ const j=await fetchJSON('https://mtgr-sd.com/api/rates'); const u=j?.usdt||j?.USDT; if(u){ push('Mtgr-SD', u.sell??u.price, u.buy); if(u.sell!=null) pushSell(u.sell??u.price); if(u.buy!=null) pushBuy(u.buy); } }catch(e){ log('Mtgr-SD fail', e.message); }
+  // 4 - Binance P2P: متوسط كل عروض البيع (SELL)
+  try{
+    const r=await fetchWithTimeout('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({asset:'USDT',fiat:'SDG',tradeType:'SELL',page:1,rows:10})});
+    const j=await r.json(); const arr=j?.data||[];
+    let sum=0, n=0;
+    for(const a of arr){ const p=num(a?.adv?.price); if(inRange(p,8000,20000)){ sum+=p; n++; pushSell(p); } }
+    if(n) push('Binance P2P', sum/n, sum/n);
   }catch(e){ log('Binance fail', e.message); }
   // 5 - Empulse.ai
-  try{ const j=await fetchJSON('https://empulse.ai/api/usdt-sdg'); if(j?.sell) push('Empulse.ai', j.sell, j.buy); }catch(e){ log('Empulse fail', e.message); }
-  // 6 - OKX P2P
-  try{ const j=await fetchJSON('https://www.okx.com/v3/c2c/tradingOrders/getMarketplaceAds?quoteCurrency=SDG&baseCurrency=USDT&side=sell'); const p=j?.data?.sell?.[0]?.price; if(p) push('OKX P2P', p); }catch(e){ log('OKX fail', e.message); }
-  return out;
+  try{ const j=await fetchJSON('https://empulse.ai/api/usdt-sdg'); if(j?.sell){ push('Empulse.ai', j.sell, j.buy); pushSell(j.sell); if(j.buy!=null) pushBuy(j.buy); } }catch(e){ log('Empulse fail', e.message); }
+  // 6 - OKX P2P: متوسط كل إعلانات البيع
+  try{
+    const j=await fetchJSON('https://www.okx.com/v3/c2c/tradingOrders/getMarketplaceAds?quoteCurrency=SDG&baseCurrency=USDT&side=sell');
+    const arr=j?.data?.sell||[];
+    let sum=0, n=0;
+    for(const a of arr){ const p=num(a?.price); if(inRange(p,8000,20000)){ sum+=p; n++; pushSell(p); } }
+    if(n) push('OKX P2P', sum/n);
+  }catch(e){ log('OKX fail', e.message); }
+  return { out, sellPrices, buyPrices, cashBuy };
 }
 async function goldPrice(){
-  // الذهب: من سعر الأونصة العالمي × أعلى USDT sell ÷ 31.1035 = جرام عيار 24
+  // الذهب: من سعر الأونصة العالمي × متوسط بيع USDT ÷ 31.1035 = جرام عيار 24
   try{
     const j=await fetchJSON('https://data-asg.goldprice.org/dbXRates/USD');
     const ounce=num(j?.items?.[0]?.currUSD); // USD per ounce
     return ounce;
   }catch(e){ log('gold fail', e.message); return null; }
 }
-const offers = await trySources();
+const { out: offers, sellPrices, buyPrices, cashBuy } = await trySources();
 log('offers', offers);
-if(!offers.length){ log('NO OFFERS - keep old file'); process.exit(0); }
-// أعلى sell هو المعروض - ده كان طلبك الأساسي
-offers.sort((a,b)=>b.sell-a.sell);
-const best = offers[0];
+log('cashBuy', cashBuy, 'usdt sell offers', sellPrices.length);
+const usdtAvg = sellPrices.length ? sellPrices.reduce((a,b)=>a+b,0)/sellPrices.length : null;
+const usdtBuyAvg = buyPrices.length ? buyPrices.reduce((a,b)=>a+b,0)/buyPrices.length : null;
+if(usdtAvg==null && cashBuy==null){ log('NO OFFERS - keep old file'); process.exit(0); }
 const ounceUSD = await goldPrice();
 let gold=null;
-if(ounceUSD && best.sell){ const gram24 = (ounceUSD * best.sell) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x USDT', updated: nowISO }; }
+if(ounceUSD && usdtAvg){ const gram24 = (ounceUSD * usdtAvg) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x USDT متوسط', updated: nowISO }; }
 const updated_ar = new Date().toLocaleString('ar-SD',{timeZone:'Africa/Khartoum'});
 const data={
-  version:'V77',
+  version:'V80',
   updated: nowISO,
   updated_ar,
-  usdt:{ sell: best.sell, buy: best.buy, source: best.name, fallback:false, offers },
-  bestUSDT:{ sell: best.sell, buy: best.buy, name: best.name },
-  best_usdt:{ sell: best.sell, buy: best.buy, name: best.name },
-  usd_parallel:{ sell: best.sell, buy: best.buy, source: best.name, fallback:false },
-  bestUSD:{ sell: best.sell, buy: best.buy, name: best.name },
+  // القاعدة 1: الدولار النقدي - أعلى شراء (الأساس لكل العملات والعروض)
+  cashUSD:{ buy: cashBuy, source:'Rate Sudan - السوق الموازي', fallback:false },
+  usd_parallel:{ buy: cashBuy, sell: null, source:'الدولار النقدي - شراء', fallback:false },
+  bestUSD:{ buy: cashBuy, sell: null, name:'الدولار النقدي', price: cashBuy },
+  // القاعدة 2: USDT - متوسط البيع
+  usdt:{ sell: usdtAvg, buy: usdtBuyAvg, source:'متوسط البيع', fallback:false, offers },
+  bestUSDT:{ sell: usdtAvg, buy: usdtBuyAvg, name:'متوسط البيع' },
+  best_usdt:{ sell: usdtAvg, buy: usdtBuyAvg, name:'متوسط البيع' },
   official:{ buy:null, sell:null },
   gold,
   sources_count: offers.length,
-  all_sources: offers
+  all_sources: offers,
+  cash_buy: cashBuy,
+  usdt_avg_sell: usdtAvg,
 };
 
-// V78 FIX: index.html كان يقرأ مفتاح مختلف فتظهر "غير متوفر"
-// نكتب السعر بكل الصيغ الممكنة في نفس الملف
-data.usdt_price = best.sell;
-data.usdt_sell = best.sell;
-data.USDT = best.sell;
-data.usdtPrice = best.sell;
-data.usdt = { ...data.usdt, price: best.sell, value: best.sell, rate: best.sell, price_sdg: best.sell };
-data.bestUSDT = { ...data.bestUSDT, price: best.sell, value: best.sell, rate: best.sell };
-data.best_usdt = { ...data.best_usdt, price: best.sell, value: best.sell, rate: best.sell };
-data.usd_parallel = { ...data.usd_parallel, price: best.sell, value: best.sell, rate: best.sell };
-data.bestUSD = { ...data.bestUSD, price: best.sell, value: best.sell, rate: best.sell };
-data.USD = best.sell;
-data.usd = best.sell;
-data.version = 'V79';
+// مفاتيح التوافق: التطبيق يقرأ مفاتيح USDT أولاً (bestUSDT.price ثم usdt.sell ثم usdt_price)
+// لذلك مفاتيح USDT = المتوسط، ومفاتيح USD = الشراء النقدي
+data.usdt_price = usdtAvg;
+data.usdt_sell = usdtAvg;
+data.USDT = usdtAvg;
+data.usdtPrice = usdtAvg;
+data.usdt = { ...data.usdt, price: usdtAvg, value: usdtAvg, rate: usdtAvg, price_sdg: usdtAvg };
+data.bestUSDT = { ...data.bestUSDT, price: usdtAvg, value: usdtAvg, rate: usdtAvg };
+data.best_usdt = { ...data.best_usdt, price: usdtAvg, value: usdtAvg, rate: usdtAvg };
+data.usd_parallel = { ...data.usd_parallel, price: cashBuy, value: cashBuy, rate: cashBuy };
+data.bestUSD = { ...data.bestUSD, price: cashBuy, value: cashBuy, rate: cashBuy };
+data.USD = cashBuy;
+data.usd = cashBuy;
 data.updatedAt = data.updated; // كان الكود يفتش updatedAt ويرفض السعر لو ما لقاه
 
 fs.writeFileSync('rates.json', JSON.stringify(data,null,2));
-log('WROTE V77 best=', best);
+log('WROTE V80 cashBuy=', cashBuy, 'usdtAvg=', usdtAvg);
