@@ -1,5 +1,5 @@
-/* TOMCO V136 - service worker: always fetch the newest index.html, never serve a stale app. */
-var CACHE='tomco-v145';
+/* TOMCO V194 - service worker: always fetch the newest index.html, never serve a stale app. */
+var CACHE='tomco-v194';
 self.addEventListener('install', function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(['/','/index.html']); }).catch(function(){}));
