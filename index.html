@@ -960,8 +960,8 @@ function setAdminFilter(v,btn){ window.adminStatusFilter=v; document.querySelect
 
 /* ===== أسعار العملات والذهب ===== */
 window.tomcoRates=[]; try{ let _r=JSON.parse(localStorage.getItem('tomco_rates')||'[]'); if(Array.isArray(_r)&&_r.length) window.tomcoRates=_r; }catch(e){}
-if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الدولار الأمريكي", "en": "US Dollar", "flag": "🇺🇸", "parallel": 12310, "official": 9250}, {"code": "SAR", "ar": "الريال السعودي", "en": "Saudi Riyal", "flag": "🇸🇦", "parallel": 3085, "official": 2465}, {"code": "AED", "ar": "الدرهم الإماراتي", "en": "UAE Dirham", "flag": "🇦🇪", "parallel": 3265, "official": 2520}, {"code": "EGP", "ar": "الجنيه المصري", "en": "Egyptian Pound", "flag": "🇪🇬", "parallel": 225, "official": 165}, {"code": "EUR", "ar": "اليورو", "en": "Euro", "flag": "🇪🇺", "parallel": 13090, "official": 10195}, {"code": "KWD", "ar": "الدينار الكويتي", "en": "Kuwaiti Dinar", "flag": "🇰🇼", "parallel": 31240, "official": 24540}, {"code": "BHD", "ar": "الدينار البحريني", "en": "Bahraini Dinar", "flag": "🇧🇭", "parallel": 32650, "official": 24535}, {"code": "OMR", "ar": "الريال العماني", "en": "Omani Rial", "flag": "🇴🇲", "parallel": 30155, "official": 24050}, {"code": "QAR", "ar": "الريال القطري", "en": "Qatari Riyal", "flag": "🇶🇦", "parallel": 3215, "official": 2540}, {"code": "JOD", "ar": "الدينار الأردني", "en": "Jordanian Dinar", "flag": "🇯🇴", "parallel": 16045, "official": 6395}, {"code": "GBP", "ar": "الجنيه الإسترليني", "en": "British Pound", "flag": "🇬🇧", "parallel": 13960, "official": 12220}, {"code": "CHF", "ar": "الفرنك السويسري", "en": "Swiss Franc", "flag": "🇨🇭", "parallel": 10894, "official": 8186}, {"code": "CAD", "ar": "الدولار الكندي", "en": "Canadian Dollar", "flag": "🇨🇦", "parallel": 8793, "official": 6607}, {"code": "AUD", "ar": "الدولار الأسترالي", "en": "Australian Dollar", "flag": "🇦🇺", "parallel": 8046, "official": 6045}, {"code": "CNY", "ar": "اليوان الصيني", "en": "Chinese Yuan", "flag": "🇨🇳", "parallel": 1395, "official": 680}, {"code": "TRY", "ar": "الليرة التركية", "en": "Turkish Lira", "flag": "🇹🇷", "parallel": 290, "official": 218}, {"code": "INR", "ar": "الروبية الهندية", "en": "Indian Rupee", "flag": "🇮🇳", "parallel": 140, "official": 105}, {"code": "JPY", "ar": "الين الياباني", "en": "Japanese Yen", "flag": "🇯🇵", "parallel": 79, "official": 59}, {"code": "KRW", "ar": "الوون الكوري", "en": "South Korean Won", "flag": "🇰🇷", "parallel": 8.4, "official": 6.3}, {"code": "BRL", "ar": "الريال البرازيلي", "en": "Brazilian Real", "flag": "🇧🇷", "parallel": 2280, "official": 1713}, {"code": "ZAR", "ar": "الراند الجنوب أفريقي", "en": "South African Rand", "flag": "🇿🇦", "parallel": 712, "official": 535}, {"code": "SEK", "ar": "الكرونة السويدية", "en": "Swedish Krona", "flag": "🇸🇪", "parallel": 1296, "official": 974}, {"code": "NOK", "ar": "الكرونة النرويجية", "en": "Norwegian Krone", "flag": "🇳🇴", "parallel": 1207, "official": 907}, {"code": "DKK", "ar": "الكرونة الدنماركية", "en": "Danish Krone", "flag": "🇩🇰", "parallel": 1923, "official": 1445}, {"code": "IQD", "ar": "الدينار العراقي", "en": "Iraqi Dinar", "flag": "🇮🇶", "parallel": 9.4, "official": 7.1}, {"code": "YER", "ar": "الريال اليمني", "en": "Yemeni Rial", "flag": "🇾🇪", "parallel": 23, "official": 17}, {"code": "ETB", "ar": "البر الإثيوبي", "en": "Ethiopian Birr", "flag": "🇪🇹", "parallel": 61.2, "official": 0}, {"code": "LYD", "ar": "الدينار الليبي", "en": "Libyan Dinar", "flag": "🇱🇾", "parallel": 1115, "official": 0}, {"code": "MYR", "ar": "الرينغيت الماليزي", "en": "Malaysian Ringgit", "flag": "🇲🇾", "parallel": 2335, "official": 0}, {"code": "LBP", "ar": "الليرة اللبنانية", "en": "Lebanese Pound", "flag": "🇱🇧", "parallel": 0.14, "official": 0.1}]; }
-window.tomcoLowestBuy=11560;window.tomcoGoldOunceUSD=3771;window.tomcoGold={price:1436698,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
+if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الدولار الأمريكي", "en": "US Dollar", "flag": "🇺🇸", "parallel": 12035, "official": 9250}, {"code": "SAR", "ar": "الريال السعودي", "en": "Saudi Riyal", "flag": "🇸🇦", "parallel": 3085, "official": 2465}, {"code": "AED", "ar": "الدرهم الإماراتي", "en": "UAE Dirham", "flag": "🇦🇪", "parallel": 3265, "official": 2520}, {"code": "EGP", "ar": "الجنيه المصري", "en": "Egyptian Pound", "flag": "🇪🇬", "parallel": 225, "official": 165}, {"code": "EUR", "ar": "اليورو", "en": "Euro", "flag": "🇪🇺", "parallel": 13000, "official": 10195}, {"code": "KWD", "ar": "الدينار الكويتي", "en": "Kuwaiti Dinar", "flag": "🇰🇼", "parallel": 31240, "official": 24540}, {"code": "BHD", "ar": "الدينار البحريني", "en": "Bahraini Dinar", "flag": "🇧🇭", "parallel": 32650, "official": 24535}, {"code": "OMR", "ar": "الريال العماني", "en": "Omani Rial", "flag": "🇴🇲", "parallel": 30155, "official": 24050}, {"code": "QAR", "ar": "الريال القطري", "en": "Qatari Riyal", "flag": "🇶🇦", "parallel": 3215, "official": 2540}, {"code": "JOD", "ar": "الدينار الأردني", "en": "Jordanian Dinar", "flag": "🇯🇴", "parallel": 16045, "official": 6395}, {"code": "GBP", "ar": "الجنيه الإسترليني", "en": "British Pound", "flag": "🇬🇧", "parallel": 13960, "official": 12220}, {"code": "CHF", "ar": "الفرنك السويسري", "en": "Swiss Franc", "flag": "🇨🇭", "parallel": 10894, "official": 8186}, {"code": "CAD", "ar": "الدولار الكندي", "en": "Canadian Dollar", "flag": "🇨🇦", "parallel": 8793, "official": 6607}, {"code": "AUD", "ar": "الدولار الأسترالي", "en": "Australian Dollar", "flag": "🇦🇺", "parallel": 8046, "official": 6045}, {"code": "CNY", "ar": "اليوان الصيني", "en": "Chinese Yuan", "flag": "🇨🇳", "parallel": 1395, "official": 680}, {"code": "TRY", "ar": "الليرة التركية", "en": "Turkish Lira", "flag": "🇹🇷", "parallel": 290, "official": 218}, {"code": "INR", "ar": "الروبية الهندية", "en": "Indian Rupee", "flag": "🇮🇳", "parallel": 140, "official": 105}, {"code": "JPY", "ar": "الين الياباني", "en": "Japanese Yen", "flag": "🇯🇵", "parallel": 79, "official": 59}, {"code": "KRW", "ar": "الوون الكوري", "en": "South Korean Won", "flag": "🇰🇷", "parallel": 8.4, "official": 6.3}, {"code": "BRL", "ar": "الريال البرازيلي", "en": "Brazilian Real", "flag": "🇧🇷", "parallel": 2280, "official": 1713}, {"code": "ZAR", "ar": "الراند الجنوب أفريقي", "en": "South African Rand", "flag": "🇿🇦", "parallel": 712, "official": 535}, {"code": "SEK", "ar": "الكرونة السويدية", "en": "Swedish Krona", "flag": "🇸🇪", "parallel": 1296, "official": 974}, {"code": "NOK", "ar": "الكرونة النرويجية", "en": "Norwegian Krone", "flag": "🇳🇴", "parallel": 1207, "official": 907}, {"code": "DKK", "ar": "الكرونة الدنماركية", "en": "Danish Krone", "flag": "🇩🇰", "parallel": 1923, "official": 1445}, {"code": "IQD", "ar": "الدينار العراقي", "en": "Iraqi Dinar", "flag": "🇮🇶", "parallel": 9.4, "official": 7.1}, {"code": "YER", "ar": "الريال اليمني", "en": "Yemeni Rial", "flag": "🇾🇪", "parallel": 23, "official": 17}, {"code": "ETB", "ar": "البر الإثيوبي", "en": "Ethiopian Birr", "flag": "🇪🇹", "parallel": 61.2, "official": 0}, {"code": "LYD", "ar": "الدينار الليبي", "en": "Libyan Dinar", "flag": "🇱🇾", "parallel": 1115, "official": 0}, {"code": "MYR", "ar": "الرينغيت الماليزي", "en": "Malaysian Ringgit", "flag": "🇲🇾", "parallel": 2335, "official": 0}, {"code": "LBP", "ar": "الليرة اللبنانية", "en": "Lebanese Pound", "flag": "🇱🇧", "parallel": 0.14, "official": 0.1}]; }
+window.tomcoLowestBuy=12035;window.tomcoGoldOunceUSD=3780.60;window.tomcoGold={price:1462842,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
 function fmtN(n){ if(!n||isNaN(Number(n))) return 'غير متوفر'; return Number(n).toLocaleString('en-US'); }
 function saveRates(){ try{ localStorage.setItem('tomco_rates',JSON.stringify(window.tomcoRates)); localStorage.setItem('tomco_gold',JSON.stringify(window.tomcoGold)); }catch(e){} if(window.saveRatesToFirebase){ try{ window.saveRatesToFirebase(); }catch(e){} } }
 function renderRates(){ let box=document.getElementById('rates-list'); if(!box) return; let d=document.getElementById('rates-date'); if(d) d.textContent=t('آخر تحديث: ','Last update: ')+(window.tomcoGold.date||''); let g=window.tomcoGold||{}; let html='<div class="gold-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><span style="font-weight:900;font-size:16px">🪙 '+t('سعر جرام الذهب','Gold gram price')+'</span><span style="font-size:12px;text-align:left;line-height:1.7">📅 '+(g.date||'')+'</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(g.price)+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 24 📊</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;border-top:1px solid rgba(0,0,0,.18);padding-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(Math.round(g.price*21/24))+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 21 📊</span></div></div>'; var _usdEntry=((window.tomcoRates||[]).find&&((window.tomcoRates||[]).find(function(r){ return r.code==='USD'; })||{}))||{}; var hu=(window.tomcoHighestUSDT||((window.tomcoUSDTBest||{}).price)||((window.tomcoRates||{}).usdParallel)||(_usdEntry.parallel)||0); html+='<div class="gold-card" style="background:linear-gradient(135deg,#005A26,#00A651);border:2px solid #fff;color:#000;box-shadow:0 0 11px rgba(0,230,118,.42),0 0 22px rgba(0,200,83,.25);text-shadow:0 1px 2px rgba(255,255,255,.35)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;font-size:16px">💲 '+t('سعر USDT','USDT price')+'</span><span style="font-size:12px">📅 '+(g.date||'')+'</span></div><div style="font-size:26px;font-weight:900;margin-top:6px">'+fmtN(hu)+' <small style="font-size:14px">ج.س</small></div></div>'; html+=window.tomcoRates.map(function(r){ return '<div class="rate-card"><div><div class="rn">'+(r.flag||'')+' '+t(r.ar,r.en)+'</div><div class="rc">'+r.code+'</div></div><div class="rv"><small>'+t('السوق الموازي','Parallel')+'</small><b>'+fmtN(r.parallel)+'</b><small>'+t('الرسمي','Official')+'</small><b style="color:#fff">'+fmtN(r.official)+'</b></div></div>'; }).join(''); box.innerHTML=html; }
@@ -1089,6 +1089,50 @@ async function fetchLiveRates(){
     }
   }catch(e){}
 }
+
+/* TOMCO V198 FIX - اقرأ من rates.json أولا - متوسط البيع فقط */
+async function fetchFromRatesJson(){
+  try{
+    var r = await fetch('rates.json?v=' + Date.now());
+    if(!r.ok) return false;
+    var data = await r.json();
+    var avg = null;
+    if(data.usdt_sdg && data.usdt_sdg.average_sell) avg = parseFloat(data.usdt_sdg.average_sell);
+    else if(data.usd_sdg && data.usd_sdg.sell_average) avg = parseFloat(data.usd_sdg.sell_average);
+    if(!avg || avg < 5000 || avg > 60000) return false;
+    window.tomcoCashBuy = avg;
+    window.tomcoLowestBuy = avg;
+    try{ localStorage.setItem('tomco_cash_buy', JSON.stringify(avg)); }catch(e){}
+    // الذهب من rates.json
+    if(data.gold && data.gold.ounce_usd){
+      window.tomcoGoldOunceUSD = parseFloat(data.gold.ounce_usd);
+    }
+    if(data.gold && data.gold.gram_24_sdg){
+      window.tomcoGold = { price: parseInt(data.gold.gram_24_sdg), date: new Date().getDate()+'/'+(new Date().getMonth()+1)+'/'+new Date().getFullYear() };
+      try{ localStorage.setItem('tomco_gold', JSON.stringify(window.tomcoGold)); }catch(e){}
+    } else {
+      // معادلة جرام 24 = (الأونصة / 31.1035) * متوسط البيع
+      window.tomcoGold = { price: Math.round((window.tomcoGoldOunceUSD / 31.1035) * avg), date: new Date().getDate()+'/'+(new Date().getMonth()+1)+'/'+new Date().getFullYear() };
+    }
+    // العملات: الدولار = متوسط البيع، باقي العملات من النسبة الرسمية لو متوفرة
+    try{
+      window.tomcoRates.forEach(function(rt){
+        if(rt.code==='USD'){ rt.parallel = Math.round(avg*100)/100; }
+      });
+    }catch(e){}
+    try{ if(typeof saveRates==='function') saveRates(); }catch(e){}
+    try{ if(typeof renderRates==='function') renderRates(); }catch(e){}
+    try{ if(typeof render==='function') render(); }catch(e){}
+    console.log('✅ Tomco V198 - rates.json - متوسط البيع:', avg);
+    return true;
+  }catch(e){ return false; }
+}
+// أول ما يفتح التطبيق، اقرأ من rates.json قبل أي سكرب
+fetchFromRatesJson();
+// وكل 60 ثانية حدث من rates.json أولا، وبعدها fetchLiveRates كـ backup فقط
+var _origFetchLiveRates = fetchLiveRates;
+fetchLiveRates = async function(){ var ok = await fetchFromRatesJson(); if(ok) return; return _origFetchLiveRates(); };
+
 setInterval(fetchLiveRates, 60000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) fetchLiveRates(); });
 fetchLiveRates();
@@ -2804,8 +2848,8 @@ async function uploadToSupabase(file){
 /* TOMCO V198 - last-update only + karat 24 + gold from avg sell + 60s refresh */
 (function(){
   window.TOMCO_V60 = true;
-  window.tomcoLowestBuy = 11560;
-  window.tomcoGoldOunceUSD = 3771;
+  window.tomcoLowestBuy = 12035;
+  window.tomcoGoldOunceUSD = 3780.60;
   function calcGold24(){ if(!window.tomcoCashBuy && window.tomcoGold && window.tomcoGold.price) return window.tomcoGold.price; return Math.round(window.tomcoGoldOunceUSD / 31.1035 * (window.tomcoCashBuy||window.tomcoLowestBuy)); }
   window.calcGold24 = calcGold24;
   try{ var _cb=JSON.parse(localStorage.getItem('tomco_cash_buy')||'null'); if(_cb) window.tomcoCashBuy=_cb; }catch(e){} window.tomcoGold = { price: calcGold24(), date: (function(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();})() };
