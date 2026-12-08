@@ -59,7 +59,7 @@ async function trySources(){
   return { out, sellPrices, buyPrices, cashBuy };
 }
 async function goldPrice(){
-  // الذهب: من سعر الأونصة العالمي × متوسط بيع USDT ÷ 31.1035 = جرام عيار 24
+  // الذهب: من سعر الأونصة العالمي × الشراء النقدي ÷ 31.1035 = جرام عيار 24
   try{
     const j=await fetchJSON('https://data-asg.goldprice.org/dbXRates/USD');
     const ounce=num(j?.items?.[0]?.currUSD); // USD per ounce
@@ -74,10 +74,10 @@ const usdtBuyAvg = buyPrices.length ? buyPrices.reduce((a,b)=>a+b,0)/buyPrices.l
 if(usdtAvg==null && cashBuy==null){ log('NO OFFERS - keep old file'); process.exit(0); }
 const ounceUSD = await goldPrice();
 let gold=null;
-if(ounceUSD && usdtAvg){ const gram24 = (ounceUSD * usdtAvg) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x USDT متوسط', updated: nowISO }; }
+if(ounceUSD && cashBuy){ const gram24 = (ounceUSD * cashBuy) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x الدولار النقدي', updated: nowISO }; }else if(ounceUSD && usdtAvg){ const gram24 = (ounceUSD * usdtAvg) / 31.1035; gold={ ounce_usd: ounceUSD, gram24: Math.round(gram24), gram24_sell: Math.round(gram24), source:'GoldPrice.org x USDT متوسط', updated: nowISO }; }
 const updated_ar = new Date().toLocaleString('ar-SD',{timeZone:'Africa/Khartoum'});
 const data={
-  version:'V80',
+  version:'V81',
   updated: nowISO,
   updated_ar,
   // القاعدة 1: الدولار النقدي - أعلى شراء (الأساس لكل العملات والعروض)
