@@ -506,6 +506,27 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <p style="font-size:12px;color:#666;margin:10px 0 0">رتّب العملات بالأسهم ⬆️ ⬇️ — الترتيب البتختارو هنا بيظهر للزوار بنفس الشكل.</p><div id="admin-rates-list" style="margin-top:10px"></div>
 </div>
 
+
+<div style="margin-top:18px;background:#0A1628;color:#fff;border-radius:16px;padding:14px">
+<h3 style="margin:0">📊 إجمالي عمولات تومكو 1% - سيارات وعقارات</h3>
+<div style="font-size:13px;line-height:2;margin-top:8px" id="tomco-commission-admin">جاري الحساب...</div>
+<script>
+try{
+  setTimeout(function(){
+    var el=document.getElementById('tomco-commission-admin');
+    if(!el) return;
+    var cars=0, real=0;
+    (window.products||[]).forEach(function(pr){
+      var c=(typeof tomcoCommissionSDG==='function')?tomcoCommissionSDG(pr):0;
+      if(pr.cat==='cars') cars+=c;
+      if(pr.cat==='real') real+=c;
+    });
+    el.innerHTML='اليوم (من العروض المتاحة): سيارات '+Number(cars).toLocaleString('en-US')+' ج.س • عقارات '+Number(real).toLocaleString('en-US')+' ج.س<br>هذا الأسبوع (تقديري × 4): '+(Number((cars+real)*4).toLocaleString('en-US'))+' ج.س<br>هذا الشهر (تقديري): '+(Number((cars+real)*12).toLocaleString('en-US'))+' ج.س<br><span style="color:#FFD54F">العمولة تتحرك مع متوسط البيع - السعر المكتوب لا يُمس</span>';
+  },1500);
+}catch(e){}
+</script>
+</div>
+
 <!-- 📊 إحصائيات تومكو - داخل لوحة تحكم المالك فقط -->
 <div style="margin-top:18px;background:#0A1628;border:2px solid #C9A227;border-radius:16px;padding:14px;text-align:center">
   <div style="font-weight:900;font-size:17px;color:#fff;margin-bottom:10px">📊 إحصائيات تومكو</div>
@@ -579,9 +600,14 @@ function currentParallel(){ var r=(window.tomcoRates||[]).find(function(x){ retu
 function livePrice(p){ if(p&&p.usd&&p.usd>0) return Math.round(p.usd*currentParallel()); return p?p.price||0:0; }
 function migratePrices(){ var changed=false; var par=currentParallel(); (products||[]).forEach(function(p){ if(!p.usd&&p.price>0){ p.usd=Math.round((p.price/par)*100)/100; changed=true; } }); if(changed){ try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} } }
 function priceLoc(p){ let v=livePrice(p); if(!v&&p.priceTxt) return p.priceTxt; return Number(v).toLocaleString('en-US')+(lang=='ar'?' ج.س':' SDG');}
+
+/* TOMCO V199 - العمولة 1% - سيارات وعقارات فقط - تظهر تحت السعر مباشرة - دون المساس بالسعر */
+function tomcoCommissionSDG(prod){ try{ if(!prod) return 0; if(prod.cat!=='cars' && prod.cat!=='real') return 0; var v=livePrice(prod); if(!v) return 0; return Math.round(v*0.01); }catch(e){ return 0; } }
+function tomcoCommissionHTML(prod){ try{ var c=tomcoCommissionSDG(prod); if(!c) return ''; var txt = Number(c).toLocaleString('en-US') + (typeof lang!=='undefined' && lang==='ar' ? ' ج.س' : ' SDG'); return '<div style="margin-top:4px;font-size:12px;color:#1565C0;font-weight:700">+ عمولة 1% من المشتري<br>المبلغ: ' + txt + '</div><div style="display:inline-block;margin-top:4px;background:#00C853;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">✅ شامل العمولة 1%</div>'; }catch(e){ return ''; } }
+
 function card(p){
  let f=favs.includes(p.id)?'❤️':'🤍';
- return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div><div class="meta">${t(p.metaAr,p.metaEn)}</div>${p.city?`<div class="meta">📍 ${p.city}</div>`:``}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
+ return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${p.city?`<div class="meta">📍 ${p.city}</div>`:``}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
 }
 /* TOMCO V118: search = the top search button only. The V117 filter bar/engine
    was removed per owner request. tomcoDoSearch runs the search + scrolls to results. */
@@ -830,7 +856,7 @@ window.openStoryFast=function(cat){
 };
 function openP(id){window.tomcoDetailId=id;let p=products.find(x=>x.id==id);if(!p){tomcoAlert(t2('العرض ده ما اتلقى في القائمة - حدّث الصفحة وحاول تاني','Offer not found in the list - reload and retry'));return;}views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
  let specHtml=Object.entries(p.spec||{}).map(([k,v])=>`<div><b>${specLabel(k)}</b>${specVal(v)}</div>`).join('');
- galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div><p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
+ galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}<p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
  <div class="spec">${specHtml}</div>
  
  
@@ -853,7 +879,7 @@ function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id]
 function addCart(id){let _p=products.find(x=>x.id==id);if(_p&&_p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}let it=cart.find(x=>x.id==id);if(it)it.qty++;else cart.push({id,qty:1});localStorage.setItem('tomco_cart',JSON.stringify(cart));render();tomcoAlert(t2('تمت الإضافة للسلة 🧺','Added to cart 🧺'));}
 function removeCart(i){cart.splice(i,1);localStorage.setItem('tomco_cart',JSON.stringify(cart));render();}
 function clearCart(){cart=[];localStorage.setItem('tomco_cart','[]');render();}
-function checkout(){if(!cart.length){tomcoAlert(t2('السلة فارغة','Cart is empty'));return}let txt=cart.map(it=>{let p=products.find(x=>x.id==it.id);return `${t(p.ar,p.en)} × ${it.qty}`}).join('\n');document.getElementById('track').textContent=t2('تم الاستلام - قيد التجهيز','Received - Preparing');window.open(`https://wa.me/249902409032?text=${encodeURIComponent('طلب جديد من تومكو:\n'+txt)}`,'_blank');}
+function checkout(){if(!cart.length){tomcoAlert(t2('السلة فارغة','Cart is empty'));return}let txt=cart.map(it=>{let p=products.find(x=>x.id==it.id);let c=tomcoCommissionSDG(p);let line=`${t(p.ar,p.en)} × ${it.qty}`; if(c) line+=`\n+ عمولة 1% من المشتري: ${Number(c*it.qty).toLocaleString('en-US')} ج.س`; return line;}).join('\n');document.getElementById('track').textContent=t2('تم الاستلام - قيد التجهيز','Received - Preparing');window.open(`https://wa.me/249902409032?text=${encodeURIComponent('طلب جديد من تومكو:\n'+txt)}`,'_blank');}
 function finance(){let price=+document.getElementById('f-price').value||0,down=+document.getElementById('f-down').value||0,m=+document.getElementById('f-m').value;let r=document.getElementById('f-res');r.style.display='block';r.textContent=`قسطك الشهري: ${Math.round((price-down)/m*1.12).toLocaleString()} ${lang=='ar'?'ج.س':'SDG'} ${t('لمدة','for')} ${m} ${t('شهر','months')}`;}
 function show(p,btn){ try{ if(window.closeContact) closeContact(); }catch(e){} /* V123: never leave messaging open across sections */ document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');if(btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}window.scrollTo(0,0);try{var _pg=document.getElementById('page-'+p);if(_pg&&_pg.querySelector('#admin-messages')&&window.refreshAdminMessages)window.refreshAdminMessages();}catch(e){}}
  function tomcoSoon(){ tomcoAlert(t2('قريباً ⏳','Coming soon ⏳')); }function applyStaticLang(){
@@ -960,7 +986,7 @@ function setAdminFilter(v,btn){ window.adminStatusFilter=v; document.querySelect
 
 /* ===== أسعار العملات والذهب ===== */
 window.tomcoRates=[]; try{ let _r=JSON.parse(localStorage.getItem('tomco_rates')||'[]'); if(Array.isArray(_r)&&_r.length) window.tomcoRates=_r; }catch(e){}
-if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الدولار الأمريكي", "en": "US Dollar", "flag": "🇺🇸", "parallel": 12035, "official": 4886}, {"code": "SAR", "ar": "الريال السعودي", "en": "Saudi Riyal", "flag": "🇸🇦", "parallel": 3085, "official": 2465}, {"code": "AED", "ar": "الدرهم الإماراتي", "en": "UAE Dirham", "flag": "🇦🇪", "parallel": 3265, "official": 2520}, {"code": "EGP", "ar": "الجنيه المصري", "en": "Egyptian Pound", "flag": "🇪🇬", "parallel": 225, "official": 165}, {"code": "EUR", "ar": "اليورو", "en": "Euro", "flag": "🇪🇺", "parallel": 13000, "official": 10195}, {"code": "KWD", "ar": "الدينار الكويتي", "en": "Kuwaiti Dinar", "flag": "🇰🇼", "parallel": 31240, "official": 24540}, {"code": "BHD", "ar": "الدينار البحريني", "en": "Bahraini Dinar", "flag": "🇧🇭", "parallel": 32650, "official": 24535}, {"code": "OMR", "ar": "الريال العماني", "en": "Omani Rial", "flag": "🇴🇲", "parallel": 30155, "official": 24050}, {"code": "QAR", "ar": "الريال القطري", "en": "Qatari Riyal", "flag": "🇶🇦", "parallel": 3215, "official": 2540}, {"code": "JOD", "ar": "الدينار الأردني", "en": "Jordanian Dinar", "flag": "🇯🇴", "parallel": 16045, "official": 6395}, {"code": "GBP", "ar": "الجنيه الإسترليني", "en": "British Pound", "flag": "🇬🇧", "parallel": 13960, "official": 12220}, {"code": "CHF", "ar": "الفرنك السويسري", "en": "Swiss Franc", "flag": "🇨🇭", "parallel": 10894, "official": 8186}, {"code": "CAD", "ar": "الدولار الكندي", "en": "Canadian Dollar", "flag": "🇨🇦", "parallel": 8793, "official": 6607}, {"code": "AUD", "ar": "الدولار الأسترالي", "en": "Australian Dollar", "flag": "🇦🇺", "parallel": 8046, "official": 6045}, {"code": "CNY", "ar": "اليوان الصيني", "en": "Chinese Yuan", "flag": "🇨🇳", "parallel": 1395, "official": 680}, {"code": "TRY", "ar": "الليرة التركية", "en": "Turkish Lira", "flag": "🇹🇷", "parallel": 290, "official": 218}, {"code": "INR", "ar": "الروبية الهندية", "en": "Indian Rupee", "flag": "🇮🇳", "parallel": 140, "official": 105}, {"code": "JPY", "ar": "الين الياباني", "en": "Japanese Yen", "flag": "🇯🇵", "parallel": 79, "official": 59}, {"code": "KRW", "ar": "الوون الكوري", "en": "South Korean Won", "flag": "🇰🇷", "parallel": 8.4, "official": 6.3}, {"code": "BRL", "ar": "الريال البرازيلي", "en": "Brazilian Real", "flag": "🇧🇷", "parallel": 2280, "official": 1713}, {"code": "ZAR", "ar": "الراند الجنوب أفريقي", "en": "South African Rand", "flag": "🇿🇦", "parallel": 712, "official": 535}, {"code": "SEK", "ar": "الكرونة السويدية", "en": "Swedish Krona", "flag": "🇸🇪", "parallel": 1296, "official": 974}, {"code": "NOK", "ar": "الكرونة النرويجية", "en": "Norwegian Krone", "flag": "🇳🇴", "parallel": 1207, "official": 907}, {"code": "DKK", "ar": "الكرونة الدنماركية", "en": "Danish Krone", "flag": "🇩🇰", "parallel": 1923, "official": 1445}, {"code": "IQD", "ar": "الدينار العراقي", "en": "Iraqi Dinar", "flag": "🇮🇶", "parallel": 9.4, "official": 7.1}, {"code": "YER", "ar": "الريال اليمني", "en": "Yemeni Rial", "flag": "🇾🇪", "parallel": 23, "official": 17}, {"code": "ETB", "ar": "البر الإثيوبي", "en": "Ethiopian Birr", "flag": "🇪🇹", "parallel": 61.2, "official": 0}, {"code": "LYD", "ar": "الدينار الليبي", "en": "Libyan Dinar", "flag": "🇱🇾", "parallel": 1115, "official": 0}, {"code": "MYR", "ar": "الرينغيت الماليزي", "en": "Malaysian Ringgit", "flag": "🇲🇾", "parallel": 2335, "official": 0}, {"code": "LBP", "ar": "الليرة اللبنانية", "en": "Lebanese Pound", "flag": "🇱🇧", "parallel": 0.14, "official": 0.1}]; }
+if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الدولار الأمريكي", "en": "US Dollar", "flag": "🇺🇸", "parallel": 12035, "official": 9250}, {"code": "SAR", "ar": "الريال السعودي", "en": "Saudi Riyal", "flag": "🇸🇦", "parallel": 3085, "official": 2465}, {"code": "AED", "ar": "الدرهم الإماراتي", "en": "UAE Dirham", "flag": "🇦🇪", "parallel": 3265, "official": 2520}, {"code": "EGP", "ar": "الجنيه المصري", "en": "Egyptian Pound", "flag": "🇪🇬", "parallel": 225, "official": 165}, {"code": "EUR", "ar": "اليورو", "en": "Euro", "flag": "🇪🇺", "parallel": 13000, "official": 10195}, {"code": "KWD", "ar": "الدينار الكويتي", "en": "Kuwaiti Dinar", "flag": "🇰🇼", "parallel": 31240, "official": 24540}, {"code": "BHD", "ar": "الدينار البحريني", "en": "Bahraini Dinar", "flag": "🇧🇭", "parallel": 32650, "official": 24535}, {"code": "OMR", "ar": "الريال العماني", "en": "Omani Rial", "flag": "🇴🇲", "parallel": 30155, "official": 24050}, {"code": "QAR", "ar": "الريال القطري", "en": "Qatari Riyal", "flag": "🇶🇦", "parallel": 3215, "official": 2540}, {"code": "JOD", "ar": "الدينار الأردني", "en": "Jordanian Dinar", "flag": "🇯🇴", "parallel": 16045, "official": 6395}, {"code": "GBP", "ar": "الجنيه الإسترليني", "en": "British Pound", "flag": "🇬🇧", "parallel": 13960, "official": 12220}, {"code": "CHF", "ar": "الفرنك السويسري", "en": "Swiss Franc", "flag": "🇨🇭", "parallel": 10894, "official": 8186}, {"code": "CAD", "ar": "الدولار الكندي", "en": "Canadian Dollar", "flag": "🇨🇦", "parallel": 8793, "official": 6607}, {"code": "AUD", "ar": "الدولار الأسترالي", "en": "Australian Dollar", "flag": "🇦🇺", "parallel": 8046, "official": 6045}, {"code": "CNY", "ar": "اليوان الصيني", "en": "Chinese Yuan", "flag": "🇨🇳", "parallel": 1395, "official": 680}, {"code": "TRY", "ar": "الليرة التركية", "en": "Turkish Lira", "flag": "🇹🇷", "parallel": 290, "official": 218}, {"code": "INR", "ar": "الروبية الهندية", "en": "Indian Rupee", "flag": "🇮🇳", "parallel": 140, "official": 105}, {"code": "JPY", "ar": "الين الياباني", "en": "Japanese Yen", "flag": "🇯🇵", "parallel": 79, "official": 59}, {"code": "KRW", "ar": "الوون الكوري", "en": "South Korean Won", "flag": "🇰🇷", "parallel": 8.4, "official": 6.3}, {"code": "BRL", "ar": "الريال البرازيلي", "en": "Brazilian Real", "flag": "🇧🇷", "parallel": 2280, "official": 1713}, {"code": "ZAR", "ar": "الراند الجنوب أفريقي", "en": "South African Rand", "flag": "🇿🇦", "parallel": 712, "official": 535}, {"code": "SEK", "ar": "الكرونة السويدية", "en": "Swedish Krona", "flag": "🇸🇪", "parallel": 1296, "official": 974}, {"code": "NOK", "ar": "الكرونة النرويجية", "en": "Norwegian Krone", "flag": "🇳🇴", "parallel": 1207, "official": 907}, {"code": "DKK", "ar": "الكرونة الدنماركية", "en": "Danish Krone", "flag": "🇩🇰", "parallel": 1923, "official": 1445}, {"code": "IQD", "ar": "الدينار العراقي", "en": "Iraqi Dinar", "flag": "🇮🇶", "parallel": 9.4, "official": 7.1}, {"code": "YER", "ar": "الريال اليمني", "en": "Yemeni Rial", "flag": "🇾🇪", "parallel": 23, "official": 17}, {"code": "ETB", "ar": "البر الإثيوبي", "en": "Ethiopian Birr", "flag": "🇪🇹", "parallel": 61.2, "official": 0}, {"code": "LYD", "ar": "الدينار الليبي", "en": "Libyan Dinar", "flag": "🇱🇾", "parallel": 1115, "official": 0}, {"code": "MYR", "ar": "الرينغيت الماليزي", "en": "Malaysian Ringgit", "flag": "🇲🇾", "parallel": 2335, "official": 0}, {"code": "LBP", "ar": "الليرة اللبنانية", "en": "Lebanese Pound", "flag": "🇱🇧", "parallel": 0.14, "official": 0.1}]; }
 window.tomcoLowestBuy=12035;window.tomcoGoldOunceUSD=3780.60;window.tomcoGold={price:1462842,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
 function fmtN(n){ if(!n||isNaN(Number(n))) return 'غير متوفر'; return Number(n).toLocaleString('en-US'); }
 function saveRates(){ try{ localStorage.setItem('tomco_rates',JSON.stringify(window.tomcoRates)); localStorage.setItem('tomco_gold',JSON.stringify(window.tomcoGold)); }catch(e){} if(window.saveRatesToFirebase){ try{ window.saveRatesToFirebase(); }catch(e){} } }
@@ -1090,20 +1116,6 @@ async function fetchLiveRates(){
   }catch(e){}
 }
 
-
-/* TOMCO V198 - العملات الثابتة مقابل الدولار - PEGS - لا تتغير */
-window.TOMCO_PEGS = {
-  "SAR": 3.75,   // ريال سعودي - ثابت
-  "AED": 3.67,   // درهم إماراتي - ثابت
-  "QAR": 3.64,   // ريال قطري - ثابت
-  "OMR": 0.385,  // ريال عماني - ثابت
-  "BHD": 0.376,  // دينار بحريني - ثابت
-  "JOD": 0.709,  // دينار أردني - ثابت
-  "KWD": 0.305   // دينار كويتي - مربوط بسلة عملات، متوسط ثابت 0.305
-};
-// الدولار الرسمي الحقيقي - بنك الخرطوم 4886 - كان 9250 قديم
-window.TOMCO_OFFICIAL_USD = 4886;
-
 /* TOMCO V198 FIX - اقرأ من rates.json أولا - متوسط البيع فقط */
 async function fetchFromRatesJson(){
   try{
@@ -1131,13 +1143,7 @@ async function fetchFromRatesJson(){
     // العملات: الدولار = متوسط البيع، باقي العملات من النسبة الرسمية لو متوفرة
     try{
       window.tomcoRates.forEach(function(rt){
-        if(rt.code==='USD'){ rt.parallel = Math.round(avg*100)/100; rt.official = 4886; return; }
-        // العملات الثابتة: السعر بالجنيه = متوسط البيع ÷ السعر الثابت مقابل الدولار
-        var peg = window.TOMCO_PEGS[rt.code];
-        if(peg){
-          rt.parallel = Math.round((avg / peg)*100)/100;
-          rt.official = Math.round((4886 / peg)*100)/100;
-        }
+        if(rt.code==='USD'){ rt.parallel = Math.round(avg*100)/100; }
       });
     }catch(e){}
     try{ if(typeof saveRates==='function') saveRates(); }catch(e){}

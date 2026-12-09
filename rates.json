@@ -1,87 +1,71 @@
 {
-  "updated_at": "2026-12-09T04:47:13.040Z",
-  "date": "2026-12-09",
+  "updated_at": "2026-12-08T22:00:00+02:00",
+  "date": "2026-12-08",
   "currency": "SDG",
   "method": "average_sell_only",
-  "rule": "كل المصادر موجودة عدا Empulse - محذوف نهائي - الشغل كله على متوسط البيع فقط",
-  "deleted_sources": [
-    {
-      "name": "Empulse.ai",
-      "name_ar": "إمبلس",
-      "reason": "حذف نهائي - سعرو 6200 بعيد جدا عن السوق",
-      "do_not_readd": true
-    }
-  ],
-  "excluded_sources": [],
+  "note": "متوسط البيع فقط - كل العملات والذهب والعروض شغالة على متوسط البيع",
   "usdt_sdg": {
-    "average_sell": 12035,
-    "average_sell_rounded": 12035,
-    "sources_count_total": 6,
-    "sources_count_with_price_now": 6,
+    "average_sell": 12187,
+    "average_sell_rounded": 12187,
+    "sources_count": 4,
     "sources": [
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
         "sell": 12071.7,
-        "url": "ratesudan.com",
-        "status": "active"
-      },
-      {
-        "name": "Mtgr-SD",
-        "name_ar": "متجر السودان",
-        "sell": 11300,
-        "url": "mtgr-sd.com",
-        "status": "active"
-      },
-      {
-        "name": "Binance P2P",
-        "name_ar": "بينانس P2P",
-        "sell": 12160.3,
-        "status": "active"
-      },
-      {
-        "name": "ETCurrency",
-        "name_ar": "إي تي كيرنسي",
-        "sell": 12240,
-        "status": "active"
+        "url": "ratesudan.com"
       },
       {
         "name": "Sudan Akhbar",
         "name_ar": "أخبار السودان",
         "sell": 12265,
-        "status": "active",
         "url": "sudanakhbar.com"
+      },
+      {
+        "name": "ETCurrency",
+        "name_ar": "إي تي كيرنسي",
+        "sell": 12240,
+        "url": "etcurrency"
       },
       {
         "name": "Sudan Akhbar USDT",
         "name_ar": "أخبار السودان USDT",
         "sell": 12170,
-        "status": "active",
         "url": "sudanakhbar.com"
       }
     ],
-    "calculation": "(12071.7 + 11300 + 12160.3 + 12240 + 12265 + 12170) / 6 = 12035",
-    "formula": "متوسط البيع = مجموع أسعار البيع من كل المصادر ÷ عددها"
+    "calculation": "(12071.7 + 12265 + 12240 + 12170) / 4 = 12186.675 -> 12187",
+    "excluded": [
+      {
+        "name": "Mtgr-SD",
+        "reason": "سعر البيع 11300 أقل من الشراء 12500 - معكوس ومستبعد من المتوسط"
+      },
+      {
+        "name": "Empulse",
+        "reason": "محذوف نهائيا"
+      },
+      {
+        "name": "Bank of Khartoum",
+        "reason": "سعر رسمي - مستبعد، بنشتغل موازي فقط"
+      },
+      {
+        "name": "جنيهنا",
+        "reason": "مكرر - محذوف"
+      }
+    ]
   },
   "usd_sdg": {
-    "sell_average": 12035
+    "sell_average": 12187,
+    "buy_average": null
   },
   "gold": {
     "method": "متوسط البيع فقط",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
-    "average_sell_used": 12035,
-    "ounce_usd": null,
-    "gram_24_sdg": null
+    "average_sell_used": 12187
   },
   "offers": {
     "method": "متوسط البيع فقط",
-    "formula": "السعر بالجنيه = السعر بالدولار * 12035"
-  },
-  "invoicing": {
-    "version": "V198",
-    "method": "متوسط البيع فقط",
-    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 12035",
-    "note": "الفوترة في V198 شغالة على نفس متوسط البيع - ما على أعلى سعر ولا السعر القديم 12990"
+    "formula": "السعر بالجنيه = السعر بالدولار * 12187"
   },
   "update_interval_seconds": 30,
   "price_update_interval_seconds": 60
