@@ -605,9 +605,37 @@ function priceLoc(p){ let v=livePrice(p); if(!v&&p.priceTxt) return p.priceTxt; 
 function tomcoCommissionSDG(prod){ try{ if(!prod) return 0; if(prod.cat!=='cars' && prod.cat!=='real') return 0; var v=livePrice(prod); if(!v) return 0; return Math.round(v*0.01); }catch(e){ return 0; } }
 function tomcoCommissionHTML(prod){ try{ var c=tomcoCommissionSDG(prod); if(!c) return ''; var txt = Number(c).toLocaleString('en-US') + (typeof lang!=='undefined' && lang==='ar' ? ' ج.س' : ' SDG'); return '<div style="margin-top:4px;font-size:12px;color:#1565C0;font-weight:700">+ عمولة 1% من المشتري<br>المبلغ: ' + txt + '</div><div style="display:inline-block;margin-top:4px;background:#00C853;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">✅ شامل العمولة 1%</div>'; }catch(e){ return ''; } }
 
+
+/* TOMCO V200 - تاريخ وزمن العرض */
+function tomcoOfferDateTime(p){
+  try{
+    var ts = 0;
+    if(p.createdAt) ts = new Date(p.createdAt).getTime();
+    else if(p.date) ts = new Date(p.date).getTime();
+    else if(p.created) ts = new Date(p.created).getTime();
+    else if(p.id && Number(p.id) > 1000000000000) ts = Number(p.id);
+    else if(p.id && Number(p.id) > 1000000000 && Number(p.id) < 10000000000) ts = Number(p.id)*1000;
+    if(!ts || isNaN(ts)) return '';
+    var d = new Date(ts);
+    if(isNaN(d.getTime())) return '';
+    var day = String(d.getDate()).padStart(2,'0');
+    var month = String(d.getMonth()+1).padStart(2,'0');
+    var year = d.getFullYear();
+    var hh = d.getHours(), mm = String(d.getMinutes()).padStart(2,'0');
+    var ampm = hh >= 12 ? 'مساءً' : 'صباحاً';
+    var h12 = hh % 12; if(h12===0) h12=12;
+    return day + '/' + month + '/' + year + ' - ' + h12 + ':' + mm + ' ' + ampm;
+  }catch(e){ return ''; }
+}
+function tomcoDateHTML(p){
+  var dt = tomcoOfferDateTime(p);
+  if(!dt) return '';
+  return '<div style="margin-top:4px;font-size:12px;color:#666">📅 ' + dt + '</div>';
+}
+
 function card(p){
  let f=favs.includes(p.id)?'❤️':'🤍';
- return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${p.city?`<div class="meta">📍 ${p.city}</div>`:``}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
+ return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${p.city?`<div class="meta">📍 ${p.city}</div>`:``}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
 }
 /* TOMCO V118: search = the top search button only. The V117 filter bar/engine
    was removed per owner request. tomcoDoSearch runs the search + scrolls to results. */
@@ -856,7 +884,7 @@ window.openStoryFast=function(cat){
 };
 function openP(id){window.tomcoDetailId=id;let p=products.find(x=>x.id==id);if(!p){tomcoAlert(t2('العرض ده ما اتلقى في القائمة - حدّث الصفحة وحاول تاني','Offer not found in the list - reload and retry'));return;}views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
  let specHtml=Object.entries(p.spec||{}).map(([k,v])=>`<div><b>${specLabel(k)}</b>${specVal(v)}</div>`).join('');
- galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}<p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
+ galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
  <div class="spec">${specHtml}</div>
  
  
@@ -1425,13 +1453,13 @@ try{ var _r=await window.__cloudSaveProduct(np,gallery);
     }
   }catch(e){}
   if(!_found){
-    if(!products.find(function(x){return x.id==id;})){products.unshift(_final);}
+    if(!products.find(function(x){return x.id==id;})){if(_final && !_final.createdAt) _final.createdAt = Date.now(); products.unshift(_final);}
     try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin();
     tomcoAlert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
     return;
   }
   ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(function(x){var e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers();
-  if(!products.find(function(x){return x.id==id;})){products.unshift(_final);}
+  if(!products.find(function(x){return x.id==id;})){if(_final && !_final.createdAt) _final.createdAt = Date.now(); products.unshift(_final);}
   try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }
   tomcoAlert(t2('تعذر الحفظ:\n'+(_r&&_r.error?_r.error:'سبب غير معروف')+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(_r&&_r.error?_r.error:'unknown')+'\n\nProduct NOT saved')); return;
 }catch(e){ tomcoAlert(t2('تعذر الحفظ:\n'+(e.message||e)+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(e.message||e)+'\n\nProduct NOT saved')); return; }
@@ -1970,19 +1998,19 @@ window.addProduct=async function(){
     }
   }catch(e){}
   if(!_found2){
-    if(!products.find(function(x){return x.id==id;})){products.unshift(np);}
+    if(!products.find(function(x){return x.id==id;})){if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np);}
     try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin();
     tomcoAlert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
     return;
   }
-  ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers(); if(!products.find(function(x){return x.id==id;})){products.unshift(np);} localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }catch(e){
+  ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers(); if(!products.find(function(x){return x.id==id;})){if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np);} localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }catch(e){
     /* V106: SDK setDoc failed (rules now require owner login). REST fallback with token. */
     try{
       var _rb=await window.__cloudSaveProduct(np, gallery);
       if(_rb && _rb.ok){
         ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let _e=document.getElementById(x); if(_e) _e.value='';});
         if(window.clearImgPickers) window.clearImgPickers();
-        if(!products.find(function(x){return x.id==id;})){products.unshift(np);}
+        if(!products.find(function(x){return x.id==id;})){if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np);}
         localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
         tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return;
       }
@@ -1990,7 +2018,7 @@ window.addProduct=async function(){
     }catch(_e2){ tomcoAlert(t2('تعذر الحفظ في السحابة:\n'+(_e2.message||_e2),'Could not save to the cloud:\n'+(_e2.message||_e2))); return; }
   } }
   if(!db){ tomcoAlert(t2('Firebase غير متصل - المنتج حيتحفظ في هاتفك فقط وما حيظهر للزوار','Firebase NOT connected - product will save locally only and will NOT show to visitors')); }
-  products.unshift(np); localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
+  if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np); localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
 };
 window.uploadGalleryToStorage=async function /* TOMCO V109 - DEPRECATED: kept for now, NO callers. Delete only after V109 is tested. */(offerId, gallery){ /* TOMCO V84 - Images go to Supabase Storage, Firestore stores URLs only (max 6) */
   try{
