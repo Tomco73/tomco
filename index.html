@@ -633,9 +633,20 @@ function tomcoDateHTML(p){
   return '<div style="margin-top:4px;font-size:12px;color:#666">📅 ' + dt + '</div>';
 }
 
+
+/* TOMCO V201 - أيقونة المكان - دبوس أحمر SVG */
+function tomcoLocationHTML(p){
+  try{
+    var place = (p.city || p.location || p.place || '').toString().trim();
+    if(!place) return '';
+    var pin = '<svg width="22" height="26" viewBox="0 0 24 30" style="vertical-align:middle;flex-shrink:0"><ellipse cx="12" cy="27.5" rx="10" ry="1.8" fill="none" stroke="#E53935" stroke-width="1.6"/><ellipse cx="12" cy="27.5" rx="6.5" ry="1.1" fill="none" stroke="#E53935" stroke-width="1.4"/><ellipse cx="12" cy="27.5" rx="3.2" ry="0.6" fill="none" stroke="#E53935" stroke-width="1.2"/><path fill="#FF0000" d="M12 1C6.5 1 2 5.5 2 10.5c0 5.8 8.5 12.5 9.3 13.2a1 1 0 0 0 1.4 0C13.5 23 22 16.3 22 10.5 22 5.5 17.5 1 12 1z"/><path fill="#8E0000" d="M12 1c5.5 0 10 4.5 10 9.5 0 5.8-8.5 12.5-9.3 13.2a1 1 0 0 1-.7.3V1z"/><circle cx="12" cy="10.5" r="3.8" fill="#fff"/></svg>';
+    return '<div style="margin-top:4px;font-size:13px;color:#333;display:flex;align-items:center;gap:4px">' + pin + '<span>' + place + '</span></div>';
+  }catch(e){ return ''; }
+}
+
 function card(p){
  let f=favs.includes(p.id)?'❤️':'🤍';
- return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${p.city?`<div class="meta">📍 ${p.city}</div>`:``}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
+ return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${tomcoLocationHTML(p)}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
 }
 /* TOMCO V118: search = the top search button only. The V117 filter bar/engine
    was removed per owner request. tomcoDoSearch runs the search + scrolls to results. */
@@ -884,7 +895,7 @@ window.openStoryFast=function(cat){
 };
 function openP(id){window.tomcoDetailId=id;let p=products.find(x=>x.id==id);if(!p){tomcoAlert(t2('العرض ده ما اتلقى في القائمة - حدّث الصفحة وحاول تاني','Offer not found in the list - reload and retry'));return;}views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
  let specHtml=Object.entries(p.spec||{}).map(([k,v])=>`<div><b>${specLabel(k)}</b>${specVal(v)}</div>`).join('');
- galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
+ galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${tomcoLocationHTML(p)}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
  <div class="spec">${specHtml}</div>
  
  
@@ -1121,14 +1132,14 @@ async function fetchLiveRates(){
       window.tomcoRates.forEach(function(rt){
         if(rt.code==='USD'){ rt.official=Math.round(officialUSD*100)/100; return; }
         var perUSD=off[rt.code];
-        if(perUSD){ rt.official=Math.round((officialUSD/perUSD)*100)/100; }
+        if(window.TOMCO_PEGS && window.TOMCO_PEGS[rt.code]){ rt.official=Math.round((4886/window.TOMCO_PEGS[rt.code])*100)/100; } else if(perUSD){ rt.official=Math.round((officialUSD/perUSD)*100)/100; }
       });
     }
     if(cashBuy){
       window.tomcoRates.forEach(function(rt){
         if(rt.code==='USD'){ rt.parallel=Math.round(cashBuy*100)/100; return; }
         var perUSD2=(off&&off[rt.code])?off[rt.code]:null;
-        if(perUSD2){ rt.parallel=Math.round((cashBuy/perUSD2)*100)/100; }
+        if(window.TOMCO_PEGS && window.TOMCO_PEGS[rt.code]){ rt.parallel=Math.round((cashBuy/window.TOMCO_PEGS[rt.code])*100)/100; } else if(perUSD2){ rt.parallel=Math.round((cashBuy/perUSD2)*100)/100; }
       });
       try{
         var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD');
@@ -1141,6 +1152,25 @@ async function fetchLiveRates(){
       var now2=new Date(); if(!window.tomcoGold) window.tomcoGold={price:0,date:''}; window.tomcoGold.date=now2.getDate()+'/'+(now2.getMonth()+1)+'/'+now2.getFullYear();
       saveRates(); renderRates(); try{ renderRatesAdmin(); }catch(e){} try{ render(); }catch(e){}
     }
+  }catch(e){}
+}
+
+
+/* TOMCO V202 - العملات الثابتة مقابل الدولار - PEGS - لا تتغير - أعيدت بعد ما ضاعت في الدمج */
+window.TOMCO_PEGS = {"SAR":3.75,"AED":3.67,"QAR":3.64,"OMR":0.385,"BHD":0.376,"JOD":0.709,"KWD":0.305};
+window.TOMCO_OFFICIAL_USD = 4886;
+function tomcoApplyPegs(avg, officialUSD){
+  try{
+    var av = avg || window.tomcoCashBuy || 12035;
+    var off = officialUSD || 4886;
+    (window.tomcoRates||[]).forEach(function(rt){
+      var peg = window.TOMCO_PEGS[rt.code];
+      if(peg){
+        rt.parallel = Math.round((av/peg)*100)/100;
+        rt.official = Math.round((off/peg)*100)/100;
+      }
+      if(rt.code==='USD'){ rt.parallel = Math.round(av*100)/100; rt.official = off; }
+    });
   }catch(e){}
 }
 
@@ -1169,11 +1199,7 @@ async function fetchFromRatesJson(){
       window.tomcoGold = { price: Math.round((window.tomcoGoldOunceUSD / 31.1035) * avg), date: new Date().getDate()+'/'+(new Date().getMonth()+1)+'/'+new Date().getFullYear() };
     }
     // العملات: الدولار = متوسط البيع، باقي العملات من النسبة الرسمية لو متوفرة
-    try{
-      window.tomcoRates.forEach(function(rt){
-        if(rt.code==='USD'){ rt.parallel = Math.round(avg*100)/100; }
-      });
-    }catch(e){}
+    try{ tomcoApplyPegs(avg, 4886); }catch(e){}
     try{ if(typeof saveRates==='function') saveRates(); }catch(e){}
     try{ if(typeof renderRates==='function') renderRates(); }catch(e){}
     try{ if(typeof render==='function') render(); }catch(e){}
