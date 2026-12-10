@@ -603,7 +603,7 @@ function priceLoc(p){ let v=livePrice(p); if(!v&&p.priceTxt) return p.priceTxt; 
 
 /* TOMCO V199 - العمولة 1% - سيارات وعقارات فقط - تظهر تحت السعر مباشرة - دون المساس بالسعر */
 function tomcoCommissionSDG(prod){ try{ if(!prod) return 0; if(prod.cat!=='cars' && prod.cat!=='real') return 0; var v=livePrice(prod); if(!v) return 0; return Math.round(v*0.01); }catch(e){ return 0; } }
-function tomcoCommissionHTML(prod){ try{ var c=tomcoCommissionSDG(prod); if(!c) return ''; var txt = Number(c).toLocaleString('en-US') + (typeof lang!=='undefined' && lang==='ar' ? ' ج.س' : ' SDG'); return '<div style="margin-top:4px;font-size:12px;color:#1565C0;font-weight:700">+ عمولة 1% من المشتري<br>المبلغ: ' + txt + '</div><div style="display:inline-block;margin-top:4px;background:#00C853;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">✅ شامل العمولة 1%</div>'; }catch(e){ return ''; } }
+function tomcoCommissionHTML(prod){ try{ var c=tomcoCommissionSDG(prod); if(!c) return ''; var txt = Number(c).toLocaleString('en-US') + (typeof lang!=='undefined' && lang==='ar' ? ' ج.س' : ' SDG'); return '<div style="margin-top:4px;font-size:12px;color:#1565C0;font-weight:700">+ عمولة 1% من المشتري<br>مبلغ العمولة: ' + txt + '</div><div style="display:inline-block;margin-top:4px;background:#00C853;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">✅ شامل العمولة 1%</div>'; }catch(e){ return ''; } }
 
 
 /* TOMCO V200 - تاريخ وزمن العرض */
