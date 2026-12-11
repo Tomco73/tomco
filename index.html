@@ -644,9 +644,85 @@ function tomcoLocationHTML(p){
   }catch(e){ return ''; }
 }
 
+
+/* ===== TOMCO V205 - تعديل العرض بعد النشر - نفس الرقم + نفس الرابط =====
+   القاعدة: التعديل ما بيعمل عرض جديد، بيعدّل نفس المستند في Firestore بنفس الـ id.
+   عشان كده الرابط القديم + المشاركة + الواتساب ما بتتكسر.
+   المالك فقط بيشوف زر التعديل. الزوار ما بيشوفوه.
+   الحقول القابلة للتعديل: الاسم عربي/انجليزي، السعر، المدينة، الوصف، الحالة.
+   القسم + الصور + رقم العرض + تاريخ النشر الأصلي ثابتين - تغيير الصور يتم بالحذف وإعادة الإضافة، عشان ما تضيع صور Supabase بالغلط.
+*/
+window.tomcoIsOwner = function(){ try{ return !!(window.tomcoAuthGet && window.tomcoAuthGet()); }catch(e){ return false; } };
+window.tomcoEditId = null;
+window.tomcoOpenEdit = function(id){
+  try{
+    if(!window.tomcoIsOwner()){ tomcoAlert(t2('سجّل دخول المالك أولاً عشان تعدّل العرض','Owner login required to edit this offer')); return; }
+    var pr = products.find(function(x){ return String(x.id)===String(id); });
+    if(!pr){ tomcoAlert(t2('العرض ده ما اتلقى','Offer not found')); return; }
+    window.tomcoEditId = pr.id;
+    var m = document.getElementById('tomco-edit-modal');
+    if(!m){
+      m = document.createElement('div');
+      m.id = 'tomco-edit-modal';
+      m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:flex-end;justify-content:center';
+      m.innerHTML = '<div style="background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">✏️ تعديل العرض</b><button onclick="tomcoCloseEdit()" style="border:0;background:#eee;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer">✕</button></div>'
+        + '<div id="tomco-edit-idline" style="font-size:13px;color:#666;margin:6px 0"></div>'
+        + '<label style="font-size:13px;font-weight:700">الاسم بالعربي</label><input id="e-title-ar" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
+        + '<label style="font-size:13px;font-weight:700">الاسم بالإنجليزي</label><input id="e-title-en" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
+        + '<label style="font-size:13px;font-weight:700">السعر (ج.س) - العمولة 1% بتتحسب تلقائياً</label><input id="e-price" type="number" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
+        + '<label style="font-size:13px;font-weight:700">المدينة / المكان</label><input id="e-city" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
+        + '<label style="font-size:13px;font-weight:700">الوصف</label><textarea id="e-desc" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></textarea>'
+        + '<label style="font-size:13px;font-weight:700">الحالة</label><select id="e-status" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"><option value="متاح">متاح</option><option value="محجوز">محجوز</option><option value="تم البيع">تم البيع</option></select>'
+        + '<div style="background:#FFF7D6;padding:10px;border-radius:10px;font-size:13px;line-height:1.8">القسم والصور ورقم العرض ثابتين.<br>لو داير تغيّر الصور: احذف العرض وأضفو تاني بالصور الجديدة.</div>'
+        + '<button onclick="tomcoSaveEdit()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#0A1628;color:#fff;font-size:16px;font-weight:800;margin-top:14px;cursor:pointer">💾 حفظ التعديل - نفس الرابط</button>'
+        + '<button onclick="tomcoCloseEdit()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-top:8px;cursor:pointer">إلغاء</button></div>';
+      m.addEventListener('click', function(ev){ if(ev.target===m) window.tomcoCloseEdit(); });
+      document.body.appendChild(m);
+    }
+    document.getElementById('tomco-edit-idline').textContent = 'عرض #' + pr.id + ' • ' + (pr.cat==='cars'?'سيارات':pr.cat==='real'?'عقارات':'بضائع') + ' • الصور محفوظة زي ما هي';
+    document.getElementById('e-title-ar').value = pr.ar || '';
+    document.getElementById('e-title-en').value = pr.en || '';
+    document.getElementById('e-price').value = pr.price || '';
+    document.getElementById('e-city').value = pr.city || '';
+    document.getElementById('e-desc').value = pr.desc || '';
+    document.getElementById('e-status').value = pr.status || 'متاح';
+    m.style.display = 'flex';
+  }catch(e){ tomcoAlert('خطأ في فتح التعديل: ' + (e.message||e)); }
+};
+window.tomcoCloseEdit = function(){ try{ var m=document.getElementById('tomco-edit-modal'); if(m) m.style.display='none'; window.tomcoEditId=null; }catch(e){} };
+window.tomcoSaveEdit = async function(){
+  try{
+    var id = window.tomcoEditId;
+    var pr = products.find(function(x){ return String(x.id)===String(id); });
+    if(!pr){ tomcoAlert(t2('العرض ده ما اتلقى','Offer not found')); return; }
+    var ar = (document.getElementById('e-title-ar').value||'').trim();
+    var en = (document.getElementById('e-title-en').value||'').trim() || ar;
+    var priceRaw = (document.getElementById('e-price').value||'').trim();
+    var city = (document.getElementById('e-city').value||'').trim();
+    var desc = (document.getElementById('e-desc').value||'').trim();
+    var status = document.getElementById('e-status').value;
+    if(!ar || !priceRaw){ tomcoAlert(t2('اكتب الاسم والسعر','Enter name and price')); return; }
+    var price = parseInt(priceRaw, 10) || 0;
+    if(price <= 0){ tomcoAlert(t2('السعر لازم يكون أكبر من صفر','Price must be greater than zero')); return; }
+    if(!window.__cloudSaveProduct){ tomcoAlert(t2('الحفظ السحابي ما اشتغل - حدّث الصفحة وحاول تاني','Cloud save not active - reload and retry')); return; }
+    var updated = Object.assign({}, pr, { ar:ar, en:en, price:price, priceTxt: price.toLocaleString('en-US') + (lang==='ar'?' ج.س':' SDG'), usd: Math.round((price / currentParallel())*100)/100, city:city, desc:desc, status:status, updatedAt: Date.now() });
+    // العمولة ما بتتخزن - بتتحسب من السعر تلقائياً في العرض والفاتورة، عشان كده تعديل السعر بيعدّل العمولة طوالي
+    var r = await window.__cloudSaveProduct(updated, updated.gallery || [updated.img]);
+    if(!(r && r.ok)){ tomcoAlert(t2('تعذر حفظ التعديل:\n'+(r&&r.error?r.error:'سبب غير معروف'),'Could not save edit:\n'+(r&&r.error?r.error:'unknown'))); return; }
+    var idx = products.findIndex(function(x){ return String(x.id)===String(id); });
+    if(idx!==-1) products[idx] = updated;
+    try{ localStorage.setItem('tomco_products', JSON.stringify(products)); }catch(e){}
+    try{ closeModal(); }catch(e){}
+    window.tomcoCloseEdit();
+    try{ render(); renderAdmin(); }catch(e){}
+    tomcoAlert(t2('تم تعديل العرض ✅\nنفس الرقم #'+id+' ونفس الرابط - ما اتعمل عرض جديد','Offer updated ✅\nSame ID #'+id+' and same link - no duplicate created'));
+  }catch(e){ tomcoAlert(t2('تعذر حفظ التعديل:\n'+(e.message||e),'Could not save edit:\n'+(e.message||e))); }
+};
+
 function card(p){
  let f=favs.includes(p.id)?'❤️':'🤍';
- return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${tomcoLocationHTML(p)}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
+ return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${tomcoLocationHTML(p)}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px">${(window.tomcoIsOwner&&window.tomcoIsOwner())?`<button onclick="event.stopPropagation();tomcoOpenEdit(${p.id})" style="flex:1;border:1px solid #C9A227;background:#FFF7D6;padding:7px;border-radius:999px;font-weight:800;cursor:pointer">✏️ ${t('تعديل','Edit')}</button>`:''}<button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
 }
 /* TOMCO V118: search = the top search button only. The V117 filter bar/engine
    was removed per owner request. tomcoDoSearch runs the search + scrolls to results. */
@@ -900,7 +976,7 @@ function openP(id){window.tomcoDetailId=id;let p=products.find(x=>x.id==id);if(!
  
  
  <button class="btn btn-green" style="margin-top:10px" onclick="waInquiry(${p.id})">💬 ${t2('تواصل معي الآن - واتساب','Contact Me Now - WhatsApp')}</button>
- <button class="btn btn-gold" style="margin-top:8px" onclick="shareP(${p.id})">🔗 ${t2('مشاركة العرض','Share Offer')}</button>
+ ${(window.tomcoIsOwner&&window.tomcoIsOwner())?`<button class="btn" style="margin-top:8px;background:#FFF7D6;color:#111;border:1px solid #C9A227" onclick="tomcoOpenEdit(${p.id})">✏️ ${t2('تعديل العرض - نفس الرابط','Edit Offer - Same Link')}</button>`:''}<button class="btn btn-gold" style="margin-top:8px" onclick="shareP(${p.id})">🔗 ${t2('مشاركة العرض','Share Offer')}</button>
  ${p.cat=='goods'&&p.status!='تم البيع'?`<div style='margin-top:14px;border:1px solid #eee;border-radius:14px;padding:12px;background:#FAFAFA'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px'><b style='font-size:15px'>🔢 ${t2('الكمية','Quantity')}</b><div style='display:flex;align-items:center;gap:6px'><button type='button' onclick='tomcoDetailQtyChg(-1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>−</button><input id='detail-qty' type='number' min='1' max='1000' value='1' onchange='tomcoDetailQtySet(this)' oninput='tomcoDetailQtySet(this)' style='width:80px;height:38px;text-align:center;border:1px solid #ddd;border-radius:10px;font-size:16px;font-weight:800'><button type='button' onclick='tomcoDetailQtyChg(1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>+</button></div></div><div style='margin-top:8px;font-size:13px;color:#666'>${t2('سعر القطعة:','Unit price:')} ${priceLoc(p)}</div><div id='detail-total' style='margin-top:4px;font-size:18px;font-weight:900;color:#0A1628'>${t2('الإجمالي:','Total:')} ${priceLoc(p)}</div></div>`:''}${p.cat=='goods'?(p.status=='تم البيع'?`<button class="btn" style="margin-top:8px;background:#ccc;color:#666" disabled>✅ ${t('تم البيع - العرض ده اتباع','Sold - this offer is sold')}</button>`:`<button class="btn" style="margin-top:8px" onclick="addCartQty(${p.id});closeModal()">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}
  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;background:#000;color:#fff" onclick="window.open('https://www.tiktok.com/@tomco.app','_blank')">🎵 ${t2('شاهد في تيك توك','Watch on TikTok')}</button><button class="btn" style="flex:1;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);color:#fff" onclick="window.open('https://www.instagram.com/tomco202','_blank')">📸 ${t2('شاهد في انستقرام','Watch on Instagram')}</button></div>
  <button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #ddd" onclick="closeModal()">${t2('إغلاق','Close')}</button>`;
@@ -1218,7 +1294,7 @@ document.addEventListener('visibilitychange', function(){ if(!document.hidden) f
 fetchLiveRates();
 try{ renderRatesAdmin(); }catch(e){}
 
-function renderAdmin(){ let sf=window.adminStatusFilter||'الكل'; let q=String(window.adminSearch||'').trim().toLowerCase(); let list=products.filter(function(p){ if(sf!=='الكل'&&p.status!==sf) return false; if(!q) return true; let specTxt=''; try{ specTxt=Object.values(p.spec||{}).join(' '); }catch(e){} let hay=[p.id,p.ar||'',p.en||'',p.city||'',p.desc||'',p.status||'',p.cat||'',p.priceTxt||'',p.metaAr||'',p.metaEn||'',specTxt].join(' ').toLowerCase(); if(hay.indexOf(q)!==-1) return true; if((q.indexOf('sold')!==-1||q.indexOf('تم البيع')!==-1)&&p.status==='تم البيع') return true; if((q.indexOf('available')!==-1||q.indexOf('متاح')!==-1)&&p.status==='متاح') return true; if((q.indexOf('reserved')!==-1||q.indexOf('محجوز')!==-1)&&p.status==='محجوز') return true; return false; }); let cnt=document.getElementById('admin-count'); if(cnt) cnt.textContent=list.length? t('عرض '+list.length+' من '+products.length+' عرض','Showing '+list.length+' of '+products.length+' offers') : t('لا توجد نتائج مطابقة','No matching results'); document.getElementById('admin-list').innerHTML=list.length?list.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee"><span>#${p.id} - ${t(p.ar,p.en)} - ${statusTxt(p.status)}${p.status=='تم البيع'?` <small style="color:#c62828">• ${t('يتمسح بعد ','Auto-delete in ')}${Math.max(0,30-Math.floor((Date.now()-(p.soldAt||Date.now()))/86400000))} ${t('يوم','days')}</small>`:''}</span><select onchange="changeStatus(${p.id},this.value)"><option value="متاح" ${p.status=='متاح'?'selected':''}>${t('متاح','Available')}</option><option value="محجوز" ${p.status=='محجوز'?'selected':''}>${t('محجوز','Reserved')}</option><option value="تم البيع" ${p.status=='تم البيع'?'selected':''}>${t('تم البيع','Sold')}</option></select><button onclick="confirmDeleteProduct(${p.id})" style="background:#c62828;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">${(window.tomcoAuthGet&&window.tomcoAuthGet())?'🗑️ حذف':'🔒 سجّل دخول للحذف'}</button></div>`).join(''):''; }
+function renderAdmin(){ let sf=window.adminStatusFilter||'الكل'; let q=String(window.adminSearch||'').trim().toLowerCase(); let list=products.filter(function(p){ if(sf!=='الكل'&&p.status!==sf) return false; if(!q) return true; let specTxt=''; try{ specTxt=Object.values(p.spec||{}).join(' '); }catch(e){} let hay=[p.id,p.ar||'',p.en||'',p.city||'',p.desc||'',p.status||'',p.cat||'',p.priceTxt||'',p.metaAr||'',p.metaEn||'',specTxt].join(' ').toLowerCase(); if(hay.indexOf(q)!==-1) return true; if((q.indexOf('sold')!==-1||q.indexOf('تم البيع')!==-1)&&p.status==='تم البيع') return true; if((q.indexOf('available')!==-1||q.indexOf('متاح')!==-1)&&p.status==='متاح') return true; if((q.indexOf('reserved')!==-1||q.indexOf('محجوز')!==-1)&&p.status==='محجوز') return true; return false; }); let cnt=document.getElementById('admin-count'); if(cnt) cnt.textContent=list.length? t('عرض '+list.length+' من '+products.length+' عرض','Showing '+list.length+' of '+products.length+' offers') : t('لا توجد نتائج مطابقة','No matching results'); document.getElementById('admin-list').innerHTML=list.length?list.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee"><span>#${p.id} - ${t(p.ar,p.en)} - ${statusTxt(p.status)}${p.status=='تم البيع'?` <small style="color:#c62828">• ${t('يتمسح بعد ','Auto-delete in ')}${Math.max(0,30-Math.floor((Date.now()-(p.soldAt||Date.now()))/86400000))} ${t('يوم','days')}</small>`:''}</span><select onchange="changeStatus(${p.id},this.value)"><option value="متاح" ${p.status=='متاح'?'selected':''}>${t('متاح','Available')}</option><option value="محجوز" ${p.status=='محجوز'?'selected':''}>${t('محجوز','Reserved')}</option><option value="تم البيع" ${p.status=='تم البيع'?'selected':''}>${t('تم البيع','Sold')}</option></select><button onclick="tomcoOpenEdit(${p.id})" style="background:#FFF7D6;color:#111;border:1px solid #C9A227;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">✏️ ${t('تعديل','Edit')}</button><button onclick="confirmDeleteProduct(${p.id})" style="background:#c62828;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">${(window.tomcoAuthGet&&window.tomcoAuthGet())?'🗑️ حذف':'🔒 سجّل دخول للحذف'}</button></div>`).join(''):''; }
 
 window.toggleContact=function(){ let f=document.getElementById('contact-form'); if(!f) return; f.style.display=f.style.display==='none'?'block':'none'; let d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
 window.closeContact=function(){ var f=document.getElementById('contact-form'); if(f) f.style.display='none'; var d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
