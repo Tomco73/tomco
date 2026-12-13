@@ -535,7 +535,7 @@ try{
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">📅 زوار اليوم<br><b id="tomcoTodayVisitors" style="font-size:22px">...</b></div>
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">🌍 إجمالي الزوار<br><b id="tomcoTotalVisitors" style="font-size:22px">...</b></div>
   </div>
-  <div style="font-size:12px;color:#aaa;margin-top:8px">تحديث تلقائي كل 30 ثانية وانت داخل لوحة المالك</div>
+  <div id="tomcoStatsStamp" style="font-size:12px;color:#aaa;margin-top:8px">تحديث تلقائي كل 30 ثانية وانت داخل لوحة المالك</div>
 </div>
 </div></div></div></div>
 
@@ -548,6 +548,7 @@ try{
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">📅 زوار اليوم<br><b id="tomcoTodayVisitorsGlobal" style="font-size:22px">...</b></div>
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">🌍 إجمالي الزوار<br><b id="tomcoTotalVisitorsGlobal" style="font-size:22px">...</b></div>
   </div>
+  <div id="tomcoStatsStampGlobal" style="font-size:12px;color:#aaa;margin-top:8px">تحديث تلقائي كل 30 ثانية</div>
 </div>
 <div class="box" id="contact-box" style="border:2px solid #C9A227"><h3 data-ar="💬 راسل الإدارة" data-en="💬 Contact Management">💬 راسل الإدارة</h3><p data-ar="عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك في أقرب وقت." data-en="Have a problem or suggestion? Message us and we will get back to you as soon as possible.">عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك في أقرب وقت.</p><button class="btn btn-gold" onclick="toggleContact()"><span data-ar="💬 افتح نموذج المراسلة" data-en="💬 Open contact form">💬 افتح نموذج المراسلة</span></button>
 <div id="contact-form" style="display:none;margin-top:12px">
@@ -977,7 +978,7 @@ function openP(id){window.tomcoDetailId=id;let p=products.find(x=>x.id==id);if(!
  
  ${p.status=='تم البيع'?`<button class="btn" style="margin-top:10px;background:#ccc;color:#666" disabled>✅ ${t2('تم البيع - العرض ده اتباع','Sold - this offer is sold')}</button>`:p.status=='محجوز'?`<button class="btn btn-green" style="margin-top:10px" onclick="waInquiry(${p.id})">🔒 ${t2('محجوز - تواصل للانتظار واتساب','Reserved - Contact to join waiting list')}</button>`:`<button class="btn btn-green" style="margin-top:10px" onclick="waInquiry(${p.id})">💬 ${t2('تواصل معي الآن - واتساب','Contact Me Now - WhatsApp')}</button>`}
  ${(window.tomcoIsOwner&&window.tomcoIsOwner())?`<button class="btn" style="margin-top:8px;background:#FFF7D6;color:#111;border:1px solid #C9A227" onclick="tomcoOpenEdit(${p.id})">✏️ ${t2('تعديل العرض - نفس الرابط','Edit Offer - Same Link')}</button>`:''}<button class="btn btn-gold" style="margin-top:8px" onclick="shareP(${p.id})">🔗 ${t2('مشاركة العرض','Share Offer')}</button>
- ${p.cat=='goods'&&p.status!='تم البيع'?`<div style='margin-top:14px;border:1px solid #eee;border-radius:14px;padding:12px;background:#FAFAFA'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px'><b style='font-size:15px'>🔢 ${t2('الكمية','Quantity')}</b><div style='display:flex;align-items:center;gap:6px'><button type='button' onclick='tomcoDetailQtyChg(-1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>−</button><input id='detail-qty' type='number' min='1' max='1000' value='1' onchange='tomcoDetailQtySet(this)' oninput='tomcoDetailQtySet(this)' style='width:80px;height:38px;text-align:center;border:1px solid #ddd;border-radius:10px;font-size:16px;font-weight:800'><button type='button' onclick='tomcoDetailQtyChg(1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>+</button></div></div><div style='margin-top:8px;font-size:13px;color:#666'>${t2('سعر القطعة:','Unit price:')} ${priceLoc(p)}</div><div id='detail-total' style='margin-top:4px;font-size:18px;font-weight:900;color:#0A1628'>${t2('الإجمالي:','Total:')} ${priceLoc(p)}</div></div>`:''}${p.cat=='goods'?(p.status=='تم البيع'?`<button class="btn" style="margin-top:8px;background:#ccc;color:#666" disabled>✅ ${t('تم البيع - العرض ده اتباع','Sold - this offer is sold')}</button>`:p.status=='محجوز'?`<button class="btn" style="margin-top:8px;background:#E65100;color:#fff" onclick="addCartQty(${p.id})">🔒 ${t('محجوز - تواصل للانتظار','Reserved - Contact to wait')}</button>`:`<button class="btn" style="margin-top:8px" onclick="addCartQty(${p.id});closeModal()">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}
+ ${p.cat=='goods'&&p.status!='تم البيع'?`<div style='margin-top:14px;border:1px solid #eee;border-radius:14px;padding:12px;background:#FAFAFA'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px'><b style='font-size:15px'>🔢 ${t2('الكمية','Quantity')}</b><div style='display:flex;align-items:center;gap:6px'><button type='button' onclick='tomcoDetailQtyChg(-1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>−</button><input id='detail-qty' type='number' min='1' max='1000' value='1' onchange='tomcoDetailQtySet(this)' oninput='tomcoDetailQtySet(this)' style='width:80px;height:38px;text-align:center;border:1px solid #ddd;border-radius:10px;font-size:16px;font-weight:800'><button type='button' onclick='tomcoDetailQtyChg(1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>+</button></div></div><div style='margin-top:8px;font-size:13px;color:#666'>${t2('سعر القطعة:','Unit price:')} ${priceLoc(p)}</div><div id='detail-total' style='margin-top:4px;font-size:18px;font-weight:900;color:#0A1628'>${t2('الإجمالي:','Total:')} ${priceLoc(p)}</div></div>`:''}${p.cat=='goods'?(p.status=='تم البيع'?`<button class="btn" style="margin-top:8px;background:#ccc;color:#666" disabled>✅ ${t('تم البيع - العرض ده اتباع','Sold - this offer is sold')}</button>`:`<button class="btn" style="margin-top:8px" onclick="addCartQty(${p.id});closeModal()">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}
  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;background:#000;color:#fff" onclick="window.open('https://www.tiktok.com/@tomco.app','_blank')">🎵 ${t2('شاهد في تيك توك','Watch on TikTok')}</button><button class="btn" style="flex:1;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);color:#fff" onclick="window.open('https://www.instagram.com/tomco202','_blank')">📸 ${t2('شاهد في انستقرام','Watch on Instagram')}</button></div>
  <button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #ddd" onclick="closeModal()">${t2('إغلاق','Close')}</button>`;
  document.getElementById('modal').classList.add('open');render();galStart();}
@@ -986,7 +987,7 @@ function closeModal(){document.getElementById('modal').classList.remove('open');
 window.tomcoDetailQtyChg=function(d){var el=document.getElementById('detail-qty');if(!el)return;var v=parseInt(el.value,10)||1;v=Math.min(1000,Math.max(1,v+d));el.value=v;tomcoDetailQtyUpdate();};
 window.tomcoDetailQtySet=function(el){if(!el)return;if(el.value===''){tomcoDetailQtyUpdate();return;}var v=parseInt(el.value,10);if(isNaN(v))v=1;if(v>1000){tomcoAlert(t2('الحد الأقصى للكمية هو 1000','Maximum quantity is 1000'));v=1000;}if(v<1)v=1;el.value=v;tomcoDetailQtyUpdate();};
 function tomcoDetailQtyUpdate(){var el=document.getElementById('detail-qty');var tot=document.getElementById('detail-total');if(!el||!tot)return;var p=products.find(function(x){return x.id==window.tomcoDetailId});if(!p)return;var unit=0;try{unit=livePrice(p);}catch(e){}var q=parseInt(el.value,10)||1;tot.textContent=t2('الإجمالي:','Total:')+' '+Number(unit*q).toLocaleString('en-US')+(lang=='ar'?' ج.س':' SDG');}
-window.addCartQty=function(id){var p=products.find(function(x){return x.id==id});if(!p)return;if(p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}if(p.status=='محجوز'){tomcoAlert(t2('عذراً، العرض ده محجوز 🔒','Sorry, this offer is reserved 🔒'));return;}var qEl=document.getElementById('detail-qty');var q=qEl?parseInt(qEl.value,10):1;if(isNaN(q)||q<1)q=1;q=Math.min(1000,q);var sel=document.getElementById('opt-sel-'+id);var opt=sel?sel.value:'';var it=cart.find(function(x){return x.id==id&&(x.opt||'')==(opt||'')});if(it){it.qty=Math.min(1000,(it.qty||1)+q);}else{cart.push({id:id,qty:q,opt:opt||''});}localStorage.setItem('tomco_cart',JSON.stringify(cart));render();tomcoAlert(t2('تمت إضافة '+q+' قطعة للسلة 🧺','Added '+q+' items to cart 🧺'));};
+window.addCartQty=function(id){var p=products.find(function(x){return x.id==id});if(!p)return;if(p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}var qEl=document.getElementById('detail-qty');var q=qEl?parseInt(qEl.value,10):1;if(isNaN(q)||q<1)q=1;q=Math.min(1000,q);var sel=document.getElementById('opt-sel-'+id);var opt=sel?sel.value:'';var it=cart.find(function(x){return x.id==id&&(x.opt||'')==(opt||'')});if(it){it.qty=Math.min(1000,(it.qty||1)+q);}else{cart.push({id:id,qty:q,opt:opt||''});}localStorage.setItem('tomco_cart',JSON.stringify(cart));render();tomcoAlert(t2('تمت إضافة '+q+' قطعة للسلة 🧺','Added '+q+' items to cart 🧺'));};
 
 function waInquiry(id){let p=products.find(x=>x.id==id);if(p&&p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅ - شوف العروض المتاحة','Sorry, this offer is sold ✅ - check available offers'));return;}let n=+ (localStorage.getItem('tomco_wa')||0)+1;localStorage.setItem('tomco_wa',n);window.open(`https://wa.me/249902409032?text=${encodeURIComponent(`${t2('مرحباً، أستفسر عن','Hello, I am asking about')} ${t(p.ar,p.en)} #${p.id} - ${t2('السعر','Price')} ${p.priceTxt}`)}`,'_blank');}
 function shareP(id){let p=products.find(x=>x.id==id);if(!p)return;let link='https://tomco-three.vercel.app/?offer='+encodeURIComponent(p.id);let txt=`${t(p.ar,p.en)} - ${priceLoc(p)} - ${t2('رقم','No.')} #${p.id} - تومكو\n${link}`;if(navigator.share){navigator.share({title:'TOMCO',text:txt,url:link}).catch(function(){tomcoCopyPrompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)})}else{tomcoCopyPrompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)}}
@@ -3283,22 +3284,52 @@ window.deleteMessage = async function(id){
   var tries = 0; var wait = setInterval(function(){ tries++; if(getClient() || tries > 20){ clearInterval(wait); tomcoTrackVisitor(); } }, 500);
   function tomcoFormatNum(n){ n = Number(n)||0; if(n < 1000) return String(n); if(n < 1000000) return (n/1000).toFixed(1).replace(/\.0$/,'') + 'K'; if(n < 1000000000) return (n/1000000).toFixed(1).replace(/\.0$/,'') + 'M'; return (n/1000000000).toFixed(1).replace(/\.0$/,'') + 'B'; }
   function tomcoSetNum(id, n){ var el = document.getElementById(id); if(el){ el.textContent = tomcoFormatNum(n); el.title = String(n); } }
+  /* TOMCO V207 - اصلاح فرق الارقام بين الزائر والادارة - مصدر واحد للكل
+     الاسباب الثلاثة اللي كانت بتخلي الزائر يشوف اكتر من الادارة:
+     1) select() بدون range بيرجع اول 1000 صف بس (حد Supabase الافتراضي) - لو الزوار اكتر من 1000، الرقم كان بيتقطع بشكل عشوائي.
+     2) زوار اليوم كان بيتحسب من created_at (اول زيارة) مش last_seen - الزائر الراجع اليوم كان ما بيتحسب زائر اليوم، واليوم كان بيتحسب بمنطقة جهاز كل واحد (toDateString).
+     3) ما كان فيه طابع زمني - الادارة كانت بتقارن رقم قديم برقم الزائر الجديد، فبتبدو الارقام مختلفة وهي بس فرق توقيت.
+     الحل: عدّاد من السيرفر (count exact) بدون تحميل الصفوف، اليوم = last_seen من بداية اليوم بتوقيت الخرطوم (UTC+2)، وطابع اخر تحديث واحد في الصندوقين.
+  */
+  window.tomcoStatsLast = null;
   window.tomcoLoadStats = async function(){
     try{
       var client = getClient(); if(!client) return null;
-      var res = await client.from('site_visitors').select('session_id,last_seen,created_at');
-      if(res.error) throw res.error;
-      var data = res.data || []; var now = new Date();
-      var active = data.filter(function(v){ return (now - new Date(v.last_seen)) < 5*60*1000; }).length;
-      var today = data.filter(function(v){ return new Date(v.created_at).toDateString() === now.toDateString(); }).length;
+      var now = new Date();
+      var kh = new Date(now.getTime() + (2*60 + now.getTimezoneOffset())*60*1000);
+      kh.setHours(0,0,0,0);
+      var dayStartUTC = new Date(kh.getTime() - (2*60 + now.getTimezoneOffset())*60*1000).toISOString();
+      var activeSince = new Date(now.getTime() - 5*60*1000).toISOString();
+      var rTotal = await client.from('site_visitors').select('session_id', {count:'exact', head:true});
+      if(rTotal.error) throw rTotal.error;
+      var rActive = await client.from('site_visitors').select('session_id', {count:'exact', head:true}).gte('last_seen', activeSince);
+      if(rActive.error) throw rActive.error;
+      var rToday = await client.from('site_visitors').select('session_id', {count:'exact', head:true}).gte('last_seen', dayStartUTC);
+      if(rToday.error) throw rToday.error;
+      var active = rActive.count || 0, today = rToday.count || 0, total = rTotal.count || 0;
       tomcoSetNum('tomcoActiveNow', active);
       tomcoSetNum('tomcoTodayVisitors', today);
-      tomcoSetNum('tomcoTotalVisitors', data.length);
+      tomcoSetNum('tomcoTotalVisitors', total);
       tomcoSetNum('tomcoActiveNowGlobal', active);
       tomcoSetNum('tomcoTodayVisitorsGlobal', today);
-      tomcoSetNum('tomcoTotalVisitorsGlobal', data.length);
-      return {active:active, today:today, total:data.length};
-    }catch(e){ return null; }
+      tomcoSetNum('tomcoTotalVisitorsGlobal', total);
+      window.tomcoStatsLast = {active:active, today:today, total:total, at: Date.now()};
+      var stamp = 'اخر تحديث: ' + now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+      ['tomcoStatsStamp','tomcoStatsStampGlobal'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent = stamp + ' - نفس الارقام للزائر والادارة'; });
+      return window.tomcoStatsLast;
+    }catch(e){
+      try{
+        var client2 = getClient(); if(!client2) return null;
+        var res = await client2.from('site_visitors').select('session_id,last_seen,created_at');
+        if(res.error) throw res.error;
+        var data = res.data || []; var now2 = new Date();
+        var active2 = data.filter(function(v){ return (now2 - new Date(v.last_seen)) < 5*60*1000; }).length;
+        var today2 = data.filter(function(v){ return (now2 - new Date(v.last_seen)) < 24*60*60*1000; }).length;
+        tomcoSetNum('tomcoActiveNow', active2); tomcoSetNum('tomcoTodayVisitors', today2); tomcoSetNum('tomcoTotalVisitors', data.length);
+        tomcoSetNum('tomcoActiveNowGlobal', active2); tomcoSetNum('tomcoTodayVisitorsGlobal', today2); tomcoSetNum('tomcoTotalVisitorsGlobal', data.length);
+        return {active:active2, today:today2, total:data.length};
+      }catch(e2){ return null; }
+    }
   };
   // منع التكرار: لو لوحة المالك ظاهرة، أخفي لوحة الزوار العامة
   function fixDuplicate(){
