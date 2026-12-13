@@ -1761,6 +1761,7 @@ window.tomcoMergeProducts=function(cloudList){
     (cloudList||[]).forEach(function(p){
       if(!p || p.id==null) return;
       if(DEMO.indexOf(Number(p.id))!==-1) return;
+      try{ var _pend=(window.tomcoPendingStatus&&window.tomcoPendingStatus()[String(p.id)])||null; if(_pend && map[String(p.id)] && map[String(p.id)].status===_pend.status){ p.status=_pend.status; p.soldAt=_pend.soldAt; } }catch(e){}
       map[String(p.id)]=p;
     });
     var merged=Object.keys(map).map(function(k){return map[k];});
@@ -1968,8 +1969,8 @@ window.loadProductsFromCloud=async function(){
 /* TOMCO FIX - V114: AUTO-WIPE REMOVED. tomcoWipeAll must NEVER run on page load. Wipe is manual-only. */
 setTimeout(function(){ try{ window.loadProductsFromCloud(); }catch(e){} }, 1000);
 setTimeout(function(){ try{ window.tomcoRepushLocalOffers(null); }catch(e){} }, 3000); /* V95: re-push on its own timer, not tied to list fetch */
-setInterval(function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} } }, 60000);
-document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} } });
+setInterval(function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} try{ window.tomcoRetryPendingStatus&&window.tomcoRetryPendingStatus(); }catch(e){} } }, 60000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} try{ window.tomcoRetryPendingStatus&&window.tomcoRetryPendingStatus(); }catch(e){} } });
 
 function getSubscribers(){try{return JSON.parse(localStorage.getItem('tomco_subscribers')||'[]')}catch(e){return []}}
 function getPushHistory(){try{return JSON.parse(localStorage.getItem('tomco_push_history')||'[]')}catch(e){return []}}
@@ -2059,19 +2060,11 @@ window.purgeSoldOld=async function(){
   }catch(e){}
 };
 setInterval(function(){ try{ window.purgeSoldOld(); }catch(e){} }, 3600000);
-window.changeStatus=async function(id,s){
-  const p=products.find(x=>x.id==id); if(p){ p.status=s; p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; }
-  if(db){ try{ await updateDoc(doc(db,"products",String(id)),{status:s,soldAt:p?p.soldAt:null}); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin(); return; }catch(e){
-    /* V106: SDK update failed (rules require login) - REST fallback with owner token */
-    try{
-      var _h=await window.tomcoAuthHeadersAsync();
-      var _fields={status:{stringValue:String(s)}, soldAt:(p&&p.soldAt!=null)?{integerValue:String(p.soldAt)}:{nullValue:null}};
-      var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})});
-      if(_r.ok){ try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e2){} render(); renderAdmin(); return; }
-    }catch(e2){}
-  } }
-  localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
-};
+window.tomcoPendingStatus=function(){ try{ return JSON.parse(localStorage.getItem('tomco_pending_status')||'{}'); }catch(e){ return {}; } };
+ window.tomcoSetPendingStatus=function(id,s,soldAt){ try{ var m=window.tomcoPendingStatus(); m[String(id)]={status:s, soldAt:soldAt||null, ts:Date.now()}; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
+ window.tomcoClearPendingStatus=function(id){ try{ var m=window.tomcoPendingStatus(); delete m[String(id)]; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
+ window.tomcoRetryPendingStatus=async function(){ try{ var m=window.tomcoPendingStatus(); var ids=Object.keys(m); if(!ids.length) return; for(var i=0;i<ids.length;i++){ var id=ids[i], pend=m[id]; var p=products.find(function(x){ return String(x.id)===String(id); }); if(!p){ window.tomcoClearPendingStatus(id); continue; } if(p.status!==pend.status){ window.tomcoClearPendingStatus(id); continue; } var ok=false; try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(pend.status)}, soldAt:(pend.soldAt!=null)?{integerValue:String(pend.soldAt)}:{nullValue:null}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); ok=_r.ok; }catch(e){ ok=false; } if(ok){ window.tomcoClearPendingStatus(id); } } }catch(e){} };
+ window.changeStatus=async function(id,s){   const p=products.find(x=>x.id==id); if(!p) return; var newSoldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; p.status=s; p.soldAt=newSoldAt; try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin(); var cloudOk=false; if(db){ try{ await updateDoc(doc(db,\"products\",String(id)),{status:s,soldAt:newSoldAt}); cloudOk=true; }catch(e){ try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(s)}, soldAt:(newSoldAt!=null)?{integerValue:String(newSoldAt)}:{nullValue:null}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); cloudOk=_r.ok; }catch(e2){ cloudOk=false; } } } if(cloudOk){ window.tomcoClearPendingStatus(id); } else { window.tomcoSetPendingStatus(id, s, newSoldAt); tomcoAlert(t2('الحالة اتحفظت في الهاتف بس - ما وصلت السحابة! العرض ح يفضل \"'+s+'\" عندك، لكن ح يرجع \"متاح\" بعد المزامنة لو ما سجلت دخول المالك. سجل دخول المالك وحاول تاني - أو خلي الصفحة فاتحة وح تتحاول تلقائيا.','Status saved locally only - not in cloud! It will revert after sync if owner login is missing. Log in as owner and try again.')); } };
 const _origAdd = window.addProduct;
 window.addProduct=async function(){
   let ar=document.getElementById('a-title-ar').value.trim(), en=document.getElementById('a-title-en').value.trim()||ar,
