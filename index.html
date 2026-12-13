@@ -535,7 +535,7 @@ try{
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">📅 زوار اليوم<br><b id="tomcoTodayVisitors" style="font-size:22px">...</b></div>
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">🌍 إجمالي الزوار<br><b id="tomcoTotalVisitors" style="font-size:22px">...</b></div>
   </div>
-  <div id="tomcoStatsStamp" style="font-size:12px;color:#aaa;margin-top:8px">تحديث تلقائي كل 30 ثانية وانت داخل لوحة المالك</div>
+  <div id="tomcoStatsStamp" style="font-size:12px;color:#aaa;margin-top:8px;text-align:center">تحديث تلقائي كل 30 ثانية وانت داخل لوحة المالك</div>
 </div>
 </div></div></div></div>
 
@@ -548,7 +548,7 @@ try{
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">📅 زوار اليوم<br><b id="tomcoTodayVisitorsGlobal" style="font-size:22px">...</b></div>
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">🌍 إجمالي الزوار<br><b id="tomcoTotalVisitorsGlobal" style="font-size:22px">...</b></div>
   </div>
-  <div id="tomcoStatsStampGlobal" style="font-size:12px;color:#aaa;margin-top:8px">تحديث تلقائي كل 30 ثانية</div>
+  <div id="tomcoStatsStampGlobal" style="font-size:12px;color:#aaa;margin-top:8px;text-align:center">تحديث تلقائي كل 30 ثانية</div>
 </div>
 <div class="box" id="contact-box" style="border:2px solid #C9A227"><h3 data-ar="💬 راسل الإدارة" data-en="💬 Contact Management">💬 راسل الإدارة</h3><p data-ar="عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك في أقرب وقت." data-en="Have a problem or suggestion? Message us and we will get back to you as soon as possible.">عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك في أقرب وقت.</p><button class="btn btn-gold" onclick="toggleContact()"><span data-ar="💬 افتح نموذج المراسلة" data-en="💬 Open contact form">💬 افتح نموذج المراسلة</span></button>
 <div id="contact-form" style="display:none;margin-top:12px">
@@ -3314,8 +3314,8 @@ window.deleteMessage = async function(id){
       tomcoSetNum('tomcoTodayVisitorsGlobal', today);
       tomcoSetNum('tomcoTotalVisitorsGlobal', total);
       window.tomcoStatsLast = {active:active, today:today, total:total, at: Date.now()};
-      var stamp = 'اخر تحديث: ' + now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-      ['tomcoStatsStamp','tomcoStatsStampGlobal'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent = stamp + ' - نفس الارقام للزائر والادارة'; });
+      var stamp = '🕒 اخر تحديث: ' + now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+      ['tomcoStatsStamp','tomcoStatsStampGlobal'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent = stamp; });
       return window.tomcoStatsLast;
     }catch(e){
       try{
