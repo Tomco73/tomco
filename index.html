@@ -1727,7 +1727,7 @@ window.tomcoSyncCheck=async function(){
     if(!window.__cloudSaveProduct){ lines.push('❌ دالة الحفظ السحابي ما شغالة - حدّث الصفحة وحاول تاني'); show(); return; }
     var okN=0;
     for(var i=0;i<localOnly.length;i++){ var p=localOnly[i];
-      try{ var rr=await window.__cloudSaveProduct(p, p.gallery||[]); if(rr&&rr.ok){ okN++; lines.push('✅ "'+(p.ar||p.en||p.id)+'" وصل السحابة'); } else { lines.push('❌ "'+(p.ar||p.en||p.id)+'" فشل: '+(rr&&rr.error?rr.error:'سبب غير معروف')); } }
+      try{ var rr=await window.__cloudSaveProduct(p, p.gallery||[], {repushOnlyIfMissing:true}); if(rr&&rr.ok){ okN++; lines.push('✅ "'+(p.ar||p.en||p.id)+'" وصل السحابة'); } else { lines.push('❌ "'+(p.ar||p.en||p.id)+'" فشل: '+(rr&&rr.error?rr.error:'سبب غير معروف')); } }
       catch(e){ lines.push('❌ "'+(p.ar||p.en||p.id)+'" فشل: '+(e.message||e)); }
       show();
     }
@@ -1738,8 +1738,13 @@ window.tomcoSyncCheck=async function(){
   }catch(e){ lines.push('❌ الفحص نفسو فشل: '+(e.message||e)); show(); }
 };
 
-window.__cloudSaveProduct=async function(np, gallery){
+window.__cloudSaveProduct=async function(np, gallery, opts){
   try{
+     /* TOMCO V212 - تحقق قبل الكتابة: الدفع التلقائي ممنوع يكتب فوق عرض موجود أبدا.
+        القائمة الممررة ممكن تكون ناقصة (مشكلة V100)، فالحكم الوحيد الموثوق هو قراءة
+        المستند نفسه مباشرة. لو المستند موجود -> تخطي، مهما كانت النسخة المحلية قديمة.
+        ده هو البيرجع "تم البيع" لـ "متاح": نسخة قديمة بتتدفع فوق النسخة الجديدة. */
+     if(opts && opts.repushOnlyIfMissing){ try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id))); if(_chk.ok) return {ok:true, skipped:true, error:''}; if(_chk.status!==404) return {ok:false, error:'تعذر التحقق من وجود العرض في السحابة (HTTP '+_chk.status+') - تم إيقاف الدفع لحماية الحالة'}; }catch(e){ return {ok:false, error:'تعذر التحقق من وجود العرض - تم إيقاف الدفع لحماية الحالة: '+(e.message||e)}; } }
     var gal=((gallery||np.gallery||[]).slice(0,6));
     var hasData=gal.some(function(x){return typeof x==='string' && x.indexOf('data:')===0;});
     if(hasData){
@@ -1847,6 +1852,8 @@ window.tomcoRepushLocalOffers=async function(cloudList){
     if(now-last<5*60*1000) return; // throttle: at most once per 5 min
     try{ localStorage.setItem('tomco_repush_ts', String(now)); }catch(e){}
     if(!window.__cloudSaveProduct) return;
+     /* V212: قائمة فارغة/معدومة = لا نعرف شيئا عن السحابة -> ممنوع الدفع تماما. */
+     if(!cloudList || !cloudList.length) return;
     var DEMO=[401,402,403,501,502,503,601,602,603];
     var LEGACY='1795639736670';
     var cloudIds={}; (cloudList||[]).forEach(function(c){ if(c&&c.id!=null) cloudIds[String(c.id)]=1; });
@@ -1865,7 +1872,7 @@ window.tomcoRepushLocalOffers=async function(cloudList){
     if(!cands.length) return;
     var pushed=0, firstErr='';
     for(var i=0;i<cands.length;i++){
-      try{ var r=await window.__cloudSaveProduct(cands[i], cands[i].gallery); if(r&&r.ok) pushed++; else if(r&&r.error&&!firstErr) firstErr=r.error; }catch(e){ if(!firstErr) firstErr=(e.message||e); }
+      try{ var r=await window.__cloudSaveProduct(cands[i], cands[i].gallery, {repushOnlyIfMissing:true}); if(r&&r.ok&&!r.skipped) pushed++; else if(r&&r.error&&!firstErr) firstErr=r.error; }catch(e){ if(!firstErr) firstErr=(e.message||e); }
     }
     if(pushed>0){
       /* V102: silent - auto re-push shows NO popup */
