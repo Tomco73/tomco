@@ -1557,10 +1557,10 @@ window.trackMessage=async function(){
    box.innerHTML=html;
    /* قراءة طازة من السحابة لكل عرض */
    var rows=document.getElementById('tomco-status-diag-rows'); if(!rows) return;
-   rows.innerHTML='⏳ جاري قراءة السحابة...';
+   rows.innerHTML='⏳ جاري قراءة السحابة الحية (بدون كاش)... '+new Date().toLocaleTimeString('ar-EG');
    var out=[];
    var list=(products||[]).slice(0,25);
-   for(var i=0;i<list.length;i++){ var pp=list[i]; var cloud='؟'; try{ var rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id))); if(rr.ok){ var jj=await rr.json(); var f=jj.fields||{}; if(f.status&&f.status.stringValue) cloud=f.status.stringValue; else cloud='(فاضي)'; var _sat=(f.statusAt&&f.statusAt.integerValue!=null)?Number(f.statusAt.integerValue):0; if(_sat) cloud+=' (من '+new Date(_sat).toLocaleString('ar-EG')+')'; } else cloud='HTTP '+rr.status; }catch(e){ cloud='خطأ شبكة'; }
+   for(var i=0;i<list.length;i++){ var pp=list[i]; var cloud='؟'; try{ var rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(rr.ok){ var jj=await rr.json(); var f=jj.fields||{}; if(f.status&&f.status.stringValue) cloud=f.status.stringValue; else cloud='(فاضي)'; var _sat=(f.statusAt&&f.statusAt.integerValue!=null)?Number(f.statusAt.integerValue):0; if(_sat) cloud+=' (من '+new Date(_sat).toLocaleString('ar-EG')+')'; } else cloud='HTTP '+rr.status; }catch(e){ cloud='خطأ شبكة'; }
      var match=(cloud===pp.status)?'✅':'❌';
      out.push(match+' #'+pp.id+' | هاتفك: <b>'+pp.status+'</b> | السحابة: <b>'+cloud+'</b>'+(pend[String(pp.id)]?' | ⏳ معلقة':''));
    }
@@ -1571,9 +1571,13 @@ window.trackMessage=async function(){
    var list=(products||[]).slice();
    if(!list.length){ tomcoAlert('لا توجد عروض'); return; }
    var lines=[]; var okN=0;
-   for(var i=0;i<list.length;i++){ var pp=list[i]; var soldAt=(pp.status=='تم البيع')?(pp.soldAt||Date.now()):null;
+   for(var i=0;i<list.length;i++){ var pp=list[i];
+      /* TOMCO V215 - الإجبار بيصلّح مش بيرجّع: قراءة طازة قبل الدفع، ولو السحابة تم البيع
+         والمحلي أقل -> نرفع المحلي لتم البيع وندفع تم البيع، مش العكس. */
+      try{ var _fr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_fr.ok){ var _fj=await _fr.json(); var _ff=_fj.fields||{}; var _fcs=(_ff.status&&_ff.status.stringValue)||''; if(_fcs==='تم البيع' && pp.status!=='تم البيع'){ pp.status='تم البيع'; pp.soldAt=(_ff.soldAt&&_ff.soldAt.integerValue!=null)?Number(_ff.soldAt.integerValue):(pp.soldAt||Date.now()); } } }catch(e){}
+      var soldAt=(pp.status=='تم البيع')?(pp.soldAt||Date.now()):null;
      var http=0, errT='';
-     try{ var _h=await window.tomcoAuthHeadersAsync(); var _f={status:{stringValue:String(pp.status)}, soldAt:(soldAt!=null)?{integerValue:String(soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_f})}); http=_r.status; if(!_r.ok){ try{ errT=await _r.text(); }catch(e){} throw new Error('HTTP '+http); } okN++; window.tomcoClearPendingStatus(pp.id); }
+     try{ var _h=await window.tomcoAuthHeadersAsync(); var _f={status:{stringValue:String(pp.status)}, soldAt:(soldAt!=null)?{integerValue:String(soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_f})}); http=_r.status; if(!_r.ok){ try{ errT=await _r.text(); }catch(e){} throw new Error('HTTP '+http); } okN++; window.tomcoClearPendingStatus(pp.id); }
      catch(e){ window.tomcoSetPendingStatus(pp.id, pp.status, soldAt); errT=errT||String(e.message||e); }
      lines.push('#'+pp.id+' "'+pp.status+'" -> '+(http>=200&&http<300?('✅ HTTP '+http):('❌ HTTP '+(http||'لا اتصال')+' '+(errT||'').slice(0,160))));
    }
@@ -1583,7 +1587,7 @@ window.trackMessage=async function(){
  }catch(e){ tomcoAlert('فشل الإجبار: '+(e.message||e)); } };
  async function changeStatus(id,s){ /* V210: ممنوع الرجوع للقديم - لو السحابة فشلت، الحالة تفضل في الهاتف + معلقة + تنبيه */
  let p=products.find(x=>x.id==id); if(!p) return; let newSoldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; p.status=s; p.soldAt=newSoldAt; localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
- try{ if(window.tomcoAuthHeadersAsync){ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(s)}, soldAt:(newSoldAt!=null)?{integerValue:String(newSoldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},_h),body:JSON.stringify({fields:_fields})}); if(!_r.ok) throw new Error('cloud save failed '+_r.status); window.tomcoClearPendingStatus(id); return; } throw new Error('no auth'); }
+ try{ if(window.tomcoAuthHeadersAsync){ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(s)}, soldAt:(newSoldAt!=null)?{integerValue:String(newSoldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},_h),body:JSON.stringify({fields:_fields})}); if(!_r.ok) throw new Error('cloud save failed '+_r.status); window.tomcoClearPendingStatus(id); return; } throw new Error('no auth'); }
  catch(e){ window.tomcoSetPendingStatus(id, s, newSoldAt); tomcoAlert(t2('الحالة اتحفظت في الهاتف بس - ما وصلت السحابة!\nالسبب: '+(e.message||e)+'\n\nسجل دخول المالك تاني وحاول تغيير الحالة - أو خلي الصفحة فاتحة وح تتحاول تلقائيا كل دقيقة.','Status saved locally only - not in cloud!\nReason: '+(e.message||e)+'\n\nLog in as owner and try again - or keep the page open for auto-retry every minute.')); } }
 async function addProduct(){let ar=document.getElementById('a-title-ar').value.trim(),en=document.getElementById('a-title-en').value.trim()||ar,price=document.getElementById('a-price').value.trim(),city=(document.getElementById('a-city')?document.getElementById('a-city').value.trim():''),desc=(document.getElementById('a-desc')?document.getElementById('a-desc').value.trim():''),gallery=(window.pendingGallery||[]).filter(Boolean),
   img=gallery[0]||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',cat=document.getElementById('a-cat').value,catMap={'سيارات':'cars','عقارات':'real','بضائع':'goods'};if(!ar||!price){tomcoAlert(t2('اكتب الاسم والسعر','Enter name and price'));return}let id=Date.now();
@@ -1600,7 +1604,7 @@ try{ var _r=await window.__cloudSaveProduct(np,gallery);
   var _found=false;
   try{
     for(var _try=0; _try<2 && !_found; _try++){
-      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found=true; }catch(e){}
+      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_chk.ok) _found=true; }catch(e){}
       if(!_found && _try===0){ await new Promise(function(r){setTimeout(r,1500);}); }
     }
   }catch(e){}
@@ -1715,7 +1719,7 @@ window.tomcoSyncCheck=async function(){
     var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){}
     lines=['الدخول: '+(tok?'✅ مسجّل كمالك':'❌ غير مسجّل - سجّل دخول أولاً من حسابي')]; show();
     var cloudIds={}; var cloudN=0, readErr='';
-    try{ var r=await fetch(FS+'/products?pageSize=200'); if(!r.ok) readErr='HTTP '+r.status; else { var j=await r.json(); (j.documents||[]).forEach(function(d){ try{ var f=d.fields||{}; if(f.id){ var _id=String(typeof fsDecode==='function'?fsDecode(f.id):f.id.integerValue||''); if(_id) { cloudIds[_id]=1; cloudN++; } } }catch(e){} }); } }catch(e){ readErr=e.message||e; }
+    try{ var r=await fetch(FS+'/products?pageSize=200', {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(!r.ok) readErr='HTTP '+r.status; else { var j=await r.json(); (j.documents||[]).forEach(function(d){ try{ var f=d.fields||{}; if(f.id){ var _id=String(typeof fsDecode==='function'?fsDecode(f.id):f.id.integerValue||''); if(_id) { cloudIds[_id]=1; cloudN++; } } }catch(e){} }); } }catch(e){ readErr=e.message||e; }
     lines.push('قراءة السحابة: '+(readErr?'❌ '+readErr:'✅ '+cloudN+' عرض في السحابة')); show();
     var DEMO=[401,402,403,501,502,503,601,602,603]; var LEGACY='1795639736670';
     var wt=0; try{ wt=Number(localStorage.getItem('tomco_wipe_ts')||0)||0; }catch(e){}
@@ -1744,11 +1748,11 @@ window.__cloudSaveProduct=async function(np, gallery, opts){
         القائمة الممررة ممكن تكون ناقصة (مشكلة V100)، فالحكم الوحيد الموثوق هو قراءة
         المستند نفسه مباشرة. لو المستند موجود -> تخطي، مهما كانت النسخة المحلية قديمة.
         ده هو البيرجع "تم البيع" لـ "متاح": نسخة قديمة بتتدفع فوق النسخة الجديدة. */
-     /* TOMCO V213 - حماية عامة ضد الرجوع: قبل أي حفظ كامل، نقرأ المستند من السحابة.
+     /* TOMCO V215 - حماية عامة ضد الرجوع: قبل أي حفظ كامل، نقرأ المستند من السحابة.
        لو السحابة بتقول "تم البيع" والنسخة الطالعة بتقول غير كده -> نحتفظ بحالة السحابة.
        ده بيحمي من: حفظ التعديل بحقل مودال قديم، نسخ قديمة، فحص مزامنة بقائمة ناقصة.
        "تم البيع" حالة نهائية: ما بتنزل لـ "متاح" أو "محجوز" إلا بحذف العرض. */
-      try{ var _cur=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id))); if(_cur.ok){ var _cj=await _cur.json(); var _cf=_cj.fields||{}; var _cloudStatus=(_cf.status&&_cf.status.stringValue)||''; var _cloudSoldAt=(_cf.soldAt&&_cf.soldAt.integerValue!=null)?Number(_cf.soldAt.integerValue):null; var _cloudStatusAt=(_cf.statusAt&&_cf.statusAt.integerValue!=null)?Number(_cf.statusAt.integerValue):0; var _localStatusAt=Number(np.statusAt||0);
+      try{ var _cur=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_cur.ok){ var _cj=await _cur.json(); var _cf=_cj.fields||{}; var _cloudStatus=(_cf.status&&_cf.status.stringValue)||''; var _cloudSoldAt=(_cf.soldAt&&_cf.soldAt.integerValue!=null)?Number(_cf.soldAt.integerValue):null; var _cloudStatusAt=(_cf.statusAt&&_cf.statusAt.integerValue!=null)?Number(_cf.statusAt.integerValue):0; var _localStatusAt=Number(np.statusAt||0);
         if(_cloudStatus==='تم البيع' && np.status!=='تم البيع' && !(opts&&opts.forceStatusChange)){
           if(_localStatusAt<=_cloudStatusAt || !_localStatusAt){ np.status='تم البيع'; np.soldAt=(_cloudSoldAt!=null?_cloudSoldAt:(np.soldAt||Date.now())); np.statusAt=_cloudStatusAt||Date.now(); try{ var _lp=products.find(function(x){return String(x.id)===String(np.id);}); if(_lp){ _lp.status='تم البيع'; _lp.soldAt=np.soldAt; _lp.statusAt=np.statusAt; localStorage.setItem('tomco_products', JSON.stringify(products)); try{ render(); renderAdmin(); }catch(e){} } }catch(e){} }
         }
@@ -1825,6 +1829,10 @@ window.tomcoMergeProducts=function(cloudList){
       if(!p || p.id==null) return;
       if(DEMO.indexOf(Number(p.id))!==-1) return;
       try{ var _pend=(window.tomcoPendingStatus&&window.tomcoPendingStatus()[String(p.id)])||null; if(_pend && map[String(p.id)] && map[String(p.id)].status===_pend.status){ p.status=_pend.status; p.soldAt=_pend.soldAt; } }catch(e){}
+      /* TOMCO V215 - الحالة لا ترجع للوراء أبداً عند الدمج: متاح(0) < محجوز(1) < تم البيع(2).
+         قراءة قديمة مخزنة من السحابة (متاح) ممنوع تكتب فوق حالة أحدث في التلفون (تم البيع).
+         ده هو اللي كان بيرجّع العرض: دمج بقراءة قديمة -> إجبار بيدفع الحالة المسمومة للسحابة. */
+      try{ var _loc=map[String(p.id)]; if(_loc && _loc.status && p.status){ var _rank=function(s){ return s==='تم البيع'?2:(s==='محجوز'?1:0); }; if(_rank(_loc.status)>_rank(p.status)){ p.status=_loc.status; p.soldAt=_loc.soldAt; if(_loc.statusAt) p.statusAt=_loc.statusAt; } } }catch(e){}
       map[String(p.id)]=p;
     });
     var merged=Object.keys(map).map(function(k){return map[k];});
@@ -1971,7 +1979,7 @@ window.tomcoGuardList=function(list){
 window.loadProductsFromCloud=async function(){
   var done=false;
   try{
-    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products?pageSize=200');
+    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products?pageSize=200', {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}});
     if(res.ok){
       var j=await res.json();
       var docs=j.documents||[];
@@ -2163,7 +2171,7 @@ window.addProduct=async function(){
   var _found2=false;
   try{
     for(var _try=0; _try<2 && !_found2; _try++){
-      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found2=true; }catch(e){}
+      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_chk.ok) _found2=true; }catch(e){}
       if(!_found2 && _try===0){ await new Promise(function(r){setTimeout(r,1500);}); }
     }
   }catch(e){}
