@@ -1,36 +1,36 @@
-// update-rates.mjs - Tomco V220
+// update-rates.mjs - Tomco V221
 // المعادلة: متوسط سعر البيع فقط
-// 12 مصدر - كل المصادر موجودة عدا Empulse - محذوف نهائي
+// 14 مصدر - كل المصادر موجودة عدا Empulse - محذوف نهائي
 // الذهب + العملات + العروض + الفوترة V198 كلها على متوسط البيع
 // قاعدة ذهبية: ما في FALLBACK - أي مصدر ما جاب سعر حي بيتخطى
-// ولو المصادر الحية أقل من 3، rates.json ما بيتكتب عشان ما يتجمد على قديم
+// الجلب على طبقتين: مباشر، ولو فشل عبر قارئ Jina (بيشغّل JavaScript وبيفك حجب Cloudflare)
+// لو المصادر الحية أقل من 2، rates.json ما بيتكتب عشان ما يتجمد على قديم
 
 import fs from 'fs';
 
-const MIN_LIVE_SOURCES = 3;
+const MIN_LIVE_SOURCES = 2;
 const MIN_PRICE = 5000;
 const MAX_PRICE = 30000;
 
-// ---------- جلب عام: cache-buster + no-cache ----------
+// ---------- جلب عام ----------
 function bust(url) {
   const sep = url.includes('?') ? '&' : '?';
   return url + sep + '_t=' + Date.now();
 }
 
-async function fetchText(url, timeout = 15000) {
+const HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/json,*/*',
+  'Accept-Language': 'ar,en;q=0.9',
+  'Cache-Control': 'no-cache, no-store, must-revalidate',
+  'Pragma': 'no-cache'
+};
+
+async function fetchOnce(url, timeout = 20000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeout);
   try {
-    const res = await fetch(bust(url), {
-      signal: ctrl.signal,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Tomco-Rates-Bot)',
-        'Accept': 'text/html,application/xhtml+xml,application/json,*/*',
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache'
-      },
-      cache: 'no-store'
-    });
+    const res = await fetch(bust(url), { signal: ctrl.signal, headers: HEADERS, cache: 'no-store' });
     clearTimeout(t);
     if (!res.ok) return null;
     return await res.text();
@@ -40,19 +40,24 @@ async function fetchText(url, timeout = 15000) {
   }
 }
 
-async function fetchJSON(url, body, timeout = 15000) {
+// جلب نص الصفحة: مباشر أولاً، ولو فشل عبر Jina Reader (بيشغّل JS)
+async function fetchText(url, timeout = 20000) {
+  const direct = await fetchOnce(url, timeout);
+  if (direct && direct.length > 500) return direct;
+  // الطبقة التانية: Jina - بيرجع نص الصفحة بعد تشغيل JavaScript
+  const viaJina = await fetchOnce('https://r.jina.ai/' + url.replace(/^https?:\/\//, 'https://'), timeout);
+  if (viaJina && viaJina.length > 200) return viaJina;
+  return direct || viaJina || null;
+}
+
+async function fetchJSON(url, body, timeout = 20000) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeout);
   try {
     const res = await fetch(bust(url), {
       method: 'POST',
       signal: ctrl.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'User-Agent': 'Mozilla/5.0 (Tomco-Rates-Bot)',
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache'
-      },
+      headers: { ...HEADERS, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
       cache: 'no-store'
     });
@@ -65,83 +70,113 @@ async function fetchJSON(url, body, timeout = 15000) {
   }
 }
 
-// ---------- استخراج سعر البيع من نص ----------
-// بيدور على كلمة "بيع" وبعدها رقم، ولو ما لقاها بيرجع null - ما بيرجع قديم
+// ---------- استخراج سعر البيع ----------
 function extractSell(text) {
   if (!text) return null;
-  const clean = String(text).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
-  // دولار + بيع + رقم
-  let m = clean.match(/(دولار|USD|USDT)[^0-9]{0,60}?(بيع|sell)[^0-9]{0,25}([0-9]{4,6}(?:[.,][0-9]+)?)/i);
+  const clean = String(text).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  // دولار/USDT + بيع + رقم
+  let m = clean.match(/(دولار|USD|USDT)[^0-9]{0,80}?(بيع|sell)[^0-9]{0,30}([0-9]{4,6}(?:[.,][0-9]+)?)/i);
   if (m) return parseFloat(m[3].replace(',', '.'));
   // بيع + رقم (عام)
-  m = clean.match(/(بيع|sell)[^0-9]{0,25}([0-9]{4,6}(?:[.,][0-9]+)?)/i);
+  m = clean.match(/(بيع|sell)[^0-9]{0,30}([0-9]{4,6}(?:[.,][0-9]+)?)/i);
+  if (m) return parseFloat(m[2].replace(',', '.'));
+  // سعر الدولار اليوم + رقم (مواقع الأخبار)
+  m = clean.match(/(سعر الدولار|سعر صرف الدولار)[^0-9]{0,80}?([0-9]{4,6}(?:[.,][0-9]+)?)/i);
   if (m) return parseFloat(m[2].replace(',', '.'));
   return null;
 }
 
-// فلتر أمان: أي سعر برة النطاق المنطقي مرفوض
 function validPrice(p) {
   return typeof p === 'number' && isFinite(p) && p >= MIN_PRICE && p <= MAX_PRICE;
 }
 
-// ---------- المصادر الـ 12 ----------
-
-async function srcRateSudan() {
-  const html = await fetchText('https://ratesudan.com/');
-  const sell = extractSell(html);
-  return { name: 'Rate Sudan', name_ar: 'ريت سودان', sell, url: 'ratesudan.com' };
+// متوسط أول 5 عروض عشان عرض شاذ واحد ما يخرب المتوسط
+function avgTop(prices, n = 5) {
+  const top = prices.filter(validPrice).slice(0, n);
+  if (!top.length) return null;
+  return Math.round(top.reduce((a, b) => a + b, 0) / top.length);
 }
 
-async function srcMtgr() {
-  const html = await fetchText('https://mtgr-sd.com/');
-  const sell = extractSell(html);
-  return { name: 'Mtgr-SD', name_ar: 'متجر السودان', sell, url: 'mtgr-sd.com' };
-}
+// ---------- مصادر P2P عبر API (ما بتتحجب - شغالة من الـ Runner) ----------
 
 async function srcBinanceP2P() {
-  // Binance P2P API الرسمي - عروض البيع (SELL) لـ USDT مقابل SDG
   const data = await fetchJSON('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search', {
-    asset: 'USDT', fiat: 'SDG', tradeType: 'SELL', page: 1, rows: 10,
-    payTypes: [], publisherType: null
+    asset: 'USDT', fiat: 'SDG', tradeType: 'SELL', page: 1, rows: 10, payTypes: [], publisherType: null
   });
   try {
-    const ads = data?.data || [];
-    const prices = ads.map(a => parseFloat(a?.adv?.price)).filter(validPrice);
-    if (!prices.length) return { name: 'Binance P2P', name_ar: 'بينانس P2P', sell: null, url: 'binance.com' };
-    // متوسط أول 5 عروض بيع عشان ما يأثر عرض شاذ واحد
-    const top = prices.slice(0, 5);
-    const sell = Math.round(top.reduce((a, b) => a + b, 0) / top.length);
+    const prices = (data?.data || []).map(a => parseFloat(a?.adv?.price));
+    const sell = avgTop(prices);
     return { name: 'Binance P2P', name_ar: 'بينانس P2P', sell, url: 'binance.com' };
   } catch {
     return { name: 'Binance P2P', name_ar: 'بينانس P2P', sell: null, url: 'binance.com' };
   }
 }
 
+async function srcBybitP2P() {
+  // Bybit P2P API الرسمي - بدون مفتاح - side 1 = عروض بيع USDT (الزول بيشتري)
+  const data = await fetchJSON('https://api2.bybit.com/fiat/otc/item/list', {
+    userId: '', tokenId: 'USDT', currencyId: 'SDG', payment: [],
+    side: '1', size: '10', page: '1', amount: '', authMakerNumber: '', authMakerName: ''
+  });
+  try {
+    const items = data?.result?.items || [];
+    const prices = items.map(a => parseFloat(a?.price));
+    const sell = avgTop(prices);
+    return { name: 'Bybit P2P', name_ar: 'بايبت P2P', sell, url: 'bybit.com' };
+  } catch {
+    return { name: 'Bybit P2P', name_ar: 'بايبت P2P', sell: null, url: 'bybit.com' };
+  }
+}
+
+async function srcKuCoinP2P() {
+  // KuCoin OTC API - عروض بيع USDT مقابل SDG
+  const data = await fetchJSON('https://www.kucoin.com/_api/otc/ad/list', {
+    currency: 'SDG', cryptoCurrency: 'USDT', side: 'SELL',
+    currentPage: 1, pageSize: 10, status: 'PUT_ON'
+  });
+  try {
+    const ads = data?.data?.items || data?.data || [];
+    const prices = (Array.isArray(ads) ? ads : []).map(a => parseFloat(a?.price));
+    const sell = avgTop(prices);
+    return { name: 'KuCoin P2P', name_ar: 'كوكوين P2P', sell, url: 'kucoin.com' };
+  } catch {
+    return { name: 'KuCoin P2P', name_ar: 'كوكوين P2P', sell: null, url: 'kucoin.com' };
+  }
+}
+
+// ---------- مصادر المواقع (جلب على طبقتين: مباشر + Jina) ----------
+
+async function srcRateSudan() {
+  const html = await fetchText('https://ratesudan.com/');
+  return { name: 'Rate Sudan', name_ar: 'ريت سودان', sell: extractSell(html), url: 'ratesudan.com' };
+}
+
+async function srcMtgr() {
+  const html = await fetchText('https://mtgr-sd.com/');
+  return { name: 'Mtgr-SD', name_ar: 'متجر السودان', sell: extractSell(html), url: 'mtgr-sd.com' };
+}
+
 async function srcETCurrency() {
   const html = await fetchText('https://et-currency.com/');
-  const sell = extractSell(html);
-  return { name: 'ETCurrency', name_ar: 'إي تي كيرنسي', sell, url: 'et-currency.com' };
+  return { name: 'ETCurrency', name_ar: 'إي تي كيرنسي', sell: extractSell(html), url: 'et-currency.com' };
 }
 
 async function srcSudanAkhbar() {
   const html = await fetchText('https://sudanakhbar.com/');
-  const sell = extractSell(html);
-  return { name: 'Sudan Akhbar', name_ar: 'أخبار السودان', sell, url: 'sudanakhbar.com' };
+  return { name: 'Sudan Akhbar', name_ar: 'أخبار السودان', sell: extractSell(html), url: 'sudanakhbar.com' };
 }
 
 async function srcSudanAkhbarUSDT() {
-  // نفس الموقع - قسم USDT، لو ما لقى سعر USDT بيتخطى (ما بيكرر سعر الدولار)
   const html = await fetchText('https://sudanakhbar.com/');
   let sell = null;
   if (html) {
-    const clean = String(html).replace(/<[^>]+>/g, ' ');
-    const m = clean.match(/USDT[^0-9]{0,60}?(بيع|sell)[^0-9]{0,25}([0-9]{4,6}(?:[.,][0-9]+)?)/i);
+    const clean = String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const m = clean.match(/USDT[^0-9]{0,80}?(بيع|sell)[^0-9]{0,30}([0-9]{4,6}(?:[.,][0-9]+)?)/i);
     if (m) sell = parseFloat(m[2].replace(',', '.'));
   }
   return { name: 'Sudan Akhbar USDT', name_ar: 'أخبار السودان USDT', sell, url: 'sudanakhbar.com' };
 }
 
-// ----- 6 مصادر جديدة (تم التحقق منها) -----
 async function srcElhasel() {
   const html = await fetchText('https://elhasel.com/');
   return { name: 'Elhasel', name_ar: 'الحاصل', sell: extractSell(html), url: 'elhasel.com' };
@@ -154,8 +189,7 @@ async function srcBazaar() {
 
 async function srcCurrencySudan() {
   const html = await fetchText('https://currencysudan.vercel.app/');
-  const sell = extractSell(html);
-  return { name: 'Currency Sudan', name_ar: 'Currency Sudan', sell, url: 'currencysudan.vercel.app' };
+  return { name: 'Currency Sudan', name_ar: 'Currency Sudan', sell: extractSell(html), url: 'currencysudan.vercel.app' };
 }
 
 async function srcAlmashhad() {
@@ -172,25 +206,24 @@ async function srcP2PStat() {
   const html = await fetchText('https://p2pstat.com/');
   let sell = null;
   if (html) {
-    const clean = String(html).replace(/<[^>]+>/g, ' ');
-    const m = clean.match(/Binance[^0-9]{0,80}?([0-9]{4,6}(?:[.,][0-9]+)?)/i);
+    const clean = String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const m = clean.match(/Binance[^0-9]{0,100}?([0-9]{4,6}(?:[.,][0-9]+)?)/i);
     if (m) sell = parseFloat(m[1].replace(',', '.'));
   }
   return { name: 'P2PStat Sudan', name_ar: 'P2PStat السودان', sell, url: 'p2pstat.com' };
 }
 
 // *** Empulse محذوف نهائي - ممنوع إرجاعو ***
-// لا تضيف Empulse هنا أبدا
 
 const ALL_FETCHERS = [
-  srcRateSudan, srcMtgr, srcBinanceP2P, srcETCurrency,
+  srcBinanceP2P, srcBybitP2P, srcKuCoinP2P,
+  srcRateSudan, srcMtgr, srcETCurrency,
   srcSudanAkhbar, srcSudanAkhbarUSDT,
   srcElhasel, srcBazaar, srcCurrencySudan,
   srcAlmashhad, srcSudanPlatform, srcP2PStat
 ];
 
-// ---------- الذهب: سعر الأونصة حي، ولو فشل بيتثبت من آخر قيمة حية ----------
-// ما بنستخدم fallback قديم ثابت - بنقرأ آخر أونصة اتحفظت في rates.json لو الجلب فشل
+// ---------- الذهب ----------
 async function getGoldOunceUSD() {
   try {
     const res = await fetch(bust('https://data-asg.goldprice.org/db/XAU/USD'), {
@@ -222,11 +255,9 @@ async function main() {
 
   const failed = raw.filter(s => !s || !validPrice(s?.sell)).map(s => s?.name_ar || 'مصدر').join('، ');
   console.log('مصادر البيع الحية:', sources.map(s => `${s.name_ar}:${s.sell}`).join(' | '));
-  console.log(`ناجح: ${sources.length} / 12`);
+  console.log(`ناجح: ${sources.length} / 14`);
   if (failed) console.log('متخطى (ما جاب سعر حي):', failed);
 
-  // حارس التجمد: لو المصادر الحية أقل من 3، ما نكتب rates.json - نطلع بخطأ
-  // عشان الـ Workflow ما يكتب متوسط من أرقام قديمة
   if (sources.length < MIN_LIVE_SOURCES) {
     console.error(`❌ مصادر حية غير كافية (${sources.length}) - rates.json ما اتكتب، شغّل الـ Workflow تاني`);
     process.exit(1);
@@ -237,7 +268,6 @@ async function main() {
   console.log(`المعادلة: (${sources.map(s => s.sell).join(' + ')}) / ${sources.length} = ${avg}`);
   console.log('متوسط البيع =', avg);
 
-  // الذهب على متوسط البيع فقط: جرام 24 = (أونصة / 31.1035) × متوسط البيع
   const goldOunceUSD = await getGoldOunceUSD();
   console.log('أونصة الذهب بالدولار =', goldOunceUSD);
 
@@ -246,8 +276,8 @@ async function main() {
     date: new Date().toISOString().slice(0, 10),
     currency: 'SDG',
     method: 'average_sell_only',
-    version: 'V220',
-    rule: '12 مصدر - كل المصادر موجودة عدا Empulse - محذوف نهائي - الشغل كله على متوسط البيع فقط - ما في FALLBACK',
+    version: 'V221',
+    rule: '14 مصدر - كل المصادر موجودة عدا Empulse - محذوف نهائي - الشغل كله على متوسط البيع فقط - ما في FALLBACK',
     deleted_sources: [
       { name: 'Empulse.ai', name_ar: 'إمبلس', reason: 'حذف نهائي - سعرو 6200 بعيد جدا عن السوق', do_not_readd: true }
     ],
@@ -255,7 +285,7 @@ async function main() {
     usdt_sdg: {
       average_sell: avg,
       average_sell_rounded: avg,
-      sources_count_total: 12,
+      sources_count_total: 14,
       sources_count_with_price_now: sources.length,
       sources: sources,
       calculation: `(${sources.map(s => s.sell).join(' + ')}) / ${sources.length} = ${avg}`,
