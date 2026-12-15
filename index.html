@@ -1535,7 +1535,7 @@ window.trackMessage=async function(){
  window.tomcoSetPendingStatus=function(id,s,soldAt){ try{ var m=window.tomcoPendingStatus(); m[String(id)]={status:s, soldAt:soldAt||null, ts:Date.now()}; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
  window.tomcoClearPendingStatus=function(id){ try{ var m=window.tomcoPendingStatus(); delete m[String(id)]; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
  window.tomcoRetryPendingStatus=async function(){ try{ var m=window.tomcoPendingStatus(); var ids=Object.keys(m); if(!ids.length) return; for(var i=0;i<ids.length;i++){ var id=ids[i], pend=m[id]; var p=products.find(function(x){ return String(x.id)===String(id); }); if(!p){ window.tomcoClearPendingStatus(id); continue; } if(p.status!==pend.status){ window.tomcoClearPendingStatus(id); continue; } var ok=false;
-     /* TOMCO V217 - إعادة المحاولة ممنوع تنزّل الحالة: قراءة طازة أولاً، ولو السحابة أحدث
+     /* TOMCO V218 - إعادة المحاولة ممنوع تنزّل الحالة: قراءة طازة أولاً، ولو السحابة أحدث
         (تم البيع) من المعلّق (متاح) -> امسح المعلّق وما تدفع شي. */
      try{ var _rr2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_rr2.ok){ var _rj2=await _rr2.json(); var _rf2=_rj2.fields||{}; var _cs2=(_rf2.status&&_rf2.status.stringValue)||''; var _rk=function(ss){ return ss==='تم البيع'?2:(ss==='محجوز'?1:0); }; if(_rk(_cs2)>_rk(pend.status)){ window.tomcoClearPendingStatus(id); continue; } } }catch(e){}
      try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(pend.status)}, soldAt:(pend.soldAt!=null)?{integerValue:String(pend.soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'retry'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); ok=_r.ok; }catch(e){ ok=false; } if(ok){ window.tomcoClearPendingStatus(id); } } }catch(e){} };
@@ -1572,12 +1572,12 @@ window.trackMessage=async function(){
    if(!list.length){ tomcoAlert('لا توجد عروض'); return; }
    var lines=[]; var okN=0;
    for(var i=0;i<list.length;i++){ var pp=list[i];
-      /* TOMCO V217 - الإجبار بيصلّح مش بيرجّع: قراءة طازة قبل الدفع، ولو السحابة تم البيع
+      /* TOMCO V218 - الإجبار بيصلّح مش بيرجّع: قراءة طازة قبل الدفع، ولو السحابة تم البيع
          والمحلي أقل -> نرفع المحلي لتم البيع وندفع تم البيع، مش العكس. */
       try{ var _fr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_fr.ok){ var _fj=await _fr.json(); var _ff=_fj.fields||{}; var _fcs=(_ff.status&&_ff.status.stringValue)||''; if(_fcs==='تم البيع' && pp.status!=='تم البيع'){ pp.status='تم البيع'; pp.soldAt=(_ff.soldAt&&_ff.soldAt.integerValue!=null)?Number(_ff.soldAt.integerValue):(pp.soldAt||Date.now()); } } }catch(e){}
       var soldAt=(pp.status=='تم البيع')?(pp.soldAt||Date.now()):null;
      var http=0, errT='';
-     try{ var _h=await window.tomcoAuthHeadersAsync(); var _f={status:{stringValue:String(pp.status)}, soldAt:(soldAt!=null)?{integerValue:String(soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'forcePush'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_f})}); http=_r.status; if(!_r.ok){ try{ errT=await _r.text(); }catch(e){} throw new Error('HTTP '+http); } okN++; window.tomcoClearPendingStatus(pp.id); }
+     try{ var _h=await window.tomcoAuthHeadersAsync(); var _f={status:{stringValue:String(pp.status)}, soldAt:(soldAt!=null)?{integerValue:String(soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'forcePush'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_f})}); http=_r.status; if(!_r.ok){ try{ errT=await _r.text(); }catch(e){} throw new Error('HTTP '+http); } okN++; window.tomcoClearPendingStatus(pp.id); }
      catch(e){ window.tomcoSetPendingStatus(pp.id, pp.status, soldAt); errT=errT||String(e.message||e); }
      lines.push('#'+pp.id+' "'+pp.status+'" -> '+(http>=200&&http<300?('✅ HTTP '+http):('❌ HTTP '+(http||'لا اتصال')+' '+(errT||'').slice(0,160))));
    }
@@ -1743,14 +1743,14 @@ window.tomcoSyncCheck=async function(){
 };
 
 window.__cloudSaveProduct=async function(np, gallery, opts){
-   /* TOMCO V217 - أي حفظ كامل بيوقّع باسمه عشان التشخيص يسمّي الكاتب لو رجّع الحالة. */
+   /* TOMCO V218 - أي حفظ كامل بيوقّع باسمه عشان التشخيص يسمّي الكاتب لو رجّع الحالة. */
    try{ if(np && np.status && !np.statusBy) np.statusBy='fullSave'; }catch(e){}
   try{
      /* TOMCO V212 - تحقق قبل الكتابة: الدفع التلقائي ممنوع يكتب فوق عرض موجود أبدا.
         القائمة الممررة ممكن تكون ناقصة (مشكلة V100)، فالحكم الوحيد الموثوق هو قراءة
         المستند نفسه مباشرة. لو المستند موجود -> تخطي، مهما كانت النسخة المحلية قديمة.
         ده هو البيرجع "تم البيع" لـ "متاح": نسخة قديمة بتتدفع فوق النسخة الجديدة. */
-     /* TOMCO V217 - حماية عامة ضد الرجوع: قبل أي حفظ كامل، نقرأ المستند من السحابة.
+     /* TOMCO V218 - حماية عامة ضد الرجوع: قبل أي حفظ كامل، نقرأ المستند من السحابة.
        لو السحابة بتقول "تم البيع" والنسخة الطالعة بتقول غير كده -> نحتفظ بحالة السحابة.
        ده بيحمي من: حفظ التعديل بحقل مودال قديم، نسخ قديمة، فحص مزامنة بقائمة ناقصة.
        "تم البيع" حالة نهائية: ما بتنزل لـ "متاح" أو "محجوز" إلا بحذف العرض. */
@@ -1831,7 +1831,7 @@ window.tomcoMergeProducts=function(cloudList){
       if(!p || p.id==null) return;
       if(DEMO.indexOf(Number(p.id))!==-1) return;
       try{ var _pend=(window.tomcoPendingStatus&&window.tomcoPendingStatus()[String(p.id)])||null; if(_pend && map[String(p.id)] && map[String(p.id)].status===_pend.status){ p.status=_pend.status; p.soldAt=_pend.soldAt; } }catch(e){}
-      /* TOMCO V217 - الحالة لا ترجع للوراء أبداً عند الدمج: متاح(0) < محجوز(1) < تم البيع(2).
+      /* TOMCO V218 - الحالة لا ترجع للوراء أبداً عند الدمج: متاح(0) < محجوز(1) < تم البيع(2).
          قراءة قديمة مخزنة من السحابة (متاح) ممنوع تكتب فوق حالة أحدث في التلفون (تم البيع).
          ده هو اللي كان بيرجّع العرض: دمج بقراءة قديمة -> إجبار بيدفع الحالة المسمومة للسحابة. */
       try{ var _loc=map[String(p.id)]; if(_loc && _loc.status && p.status){ var _rank=function(s){ return s==='تم البيع'?2:(s==='محجوز'?1:0); }; if(_rank(_loc.status)>_rank(p.status)){ p.status=_loc.status; p.soldAt=_loc.soldAt; if(_loc.statusAt) p.statusAt=_loc.statusAt; } } }catch(e){}
@@ -2138,18 +2138,30 @@ setInterval(function(){ try{ window.purgeSoldOld(); }catch(e){} }, 3600000);
 window.tomcoPendingStatus=function(){ try{ return JSON.parse(localStorage.getItem('tomco_pending_status')||'{}'); }catch(e){ return {}; } };
  window.tomcoSetPendingStatus=function(id,s,soldAt){ try{ var m=window.tomcoPendingStatus(); m[String(id)]={status:s, soldAt:soldAt||null, ts:Date.now()}; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
  window.tomcoClearPendingStatus=function(id){ try{ var m=window.tomcoPendingStatus(); delete m[String(id)]; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
- window.tomcoRetryPendingStatus=async function(){ try{ var m=window.tomcoPendingStatus(); var ids=Object.keys(m); if(!ids.length) return; for(var i=0;i<ids.length;i++){ var id=ids[i], pend=m[id]; var p=products.find(function(x){ return String(x.id)===String(id); }); if(!p){ window.tomcoClearPendingStatus(id); continue; } if(p.status!==pend.status){ window.tomcoClearPendingStatus(id); continue; } var ok=false; try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(pend.status)}, soldAt:(pend.soldAt!=null)?{integerValue:String(pend.soldAt)}:{nullValue:null}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); ok=_r.ok; }catch(e){ ok=false; } if(ok){ window.tomcoClearPendingStatus(id); } } }catch(e){} };
+ window.tomcoRetryPendingStatus=async function(){ try{ var m=window.tomcoPendingStatus(); var ids=Object.keys(m); if(!ids.length) return; for(var i=0;i<ids.length;i++){ var id=ids[i], pend=m[id]; var p=products.find(function(x){ return String(x.id)===String(id); }); if(!p){ window.tomcoClearPendingStatus(id); continue; } if(p.status!==pend.status){ window.tomcoClearPendingStatus(id); continue; } var ok=false;
+     /* TOMCO V218 - إعادة المحاولة ممنوع تنزّل الحالة: قراءة طازة أولاً، ولو السحابة أحدث
+        (تم البيع) من المعلّق (متاح) -> امسح المعلّق وما تدفع شي. */
+     try{ var _rr2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_rr2.ok){ var _rj2=await _rr2.json(); var _rf2=_rj2.fields||{}; var _cs2=(_rf2.status&&_rf2.status.stringValue)||''; var _rk=function(ss){ return ss==='تم البيع'?2:(ss==='محجوز'?1:0); }; if(_rk(_cs2)>_rk(pend.status)){ window.tomcoClearPendingStatus(id); continue; } } }catch(e){}
+     try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(pend.status)}, soldAt:(pend.soldAt!=null)?{integerValue:String(pend.soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'retry'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); ok=_r.ok; }catch(e){ ok=false; } if(ok){ window.tomcoClearPendingStatus(id); } } }catch(e){} };
  window.changeStatus=async function(id,s){ /* V211: REST فقط - الـ SDK ما عندو مستخدم مسجل دخول (الدخول بالـ REST)، فمحاولة الـ SDK كانت بتفشل دايما وبتضيع وقت */
-   const p=products.find(x=>x.id==id); if(!p) return; var newSoldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; p.status=s; p.soldAt=newSoldAt; p.statusAt=Date.now(); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin();
-   var http=0, errText=''; var _verified=null, _cloudStatus='', _cloudBy='';
-   try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(s)}, soldAt:(newSoldAt!=null)?{integerValue:String(newSoldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'changeStatus'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); http=_r.status; if(!_r.ok){ try{ errText=await _r.text(); }catch(e){} throw new Error('HTTP '+http+' '+(errText||'').slice(0,300)); } window.tomcoClearPendingStatus(id);
-     /* TOMCO V217 - تحقق بعد الكتابة: قراءة طازة لنفس المستند. لو السحابة لسه ما اتغيرت
-        رغم HTTP 200 -> في كاتب تاني بيكتب فوق، والتشخيص حيسمّيه من statusBy. */
-     try{ var _vf=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_vf.ok){ var _vj=await _vf.json(); var _vff=_vj.fields||{}; _cloudStatus=(_vff.status&&_vff.status.stringValue)||''; _cloudBy=(_vff.statusBy&&_vff.statusBy.stringValue)||'؟'; _verified=(_cloudStatus===s); } }catch(e){}
+   const p=products.find(x=>x.id==id); if(!p) return; var newSoldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; p.status=s; p.soldAt=newSoldAt; p.statusAt=Date.now(); p.statusBy='changeStatus'; try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin();
+   var http=0, errText=''; var _verified=null, _cloudStatus='', _cloudBy=''; var _attempts=0;
+   /* TOMCO V218 - دفع + تحقق في حلقة (3 محاولات): لو نسخة قديمة كتبت فوقنا في نفس
+      اللحظة، نعيد الدفع فوراً بدل ما نستسلم من أول مرة. */
+   for(var _att=0; _att<3; _att++){ _attempts=_att+1;
+     try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(s)}, soldAt:(newSoldAt!=null)?{integerValue:String(newSoldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'changeStatus'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); http=_r.status; if(!_r.ok){ try{ errText=await _r.text(); }catch(e){} throw new Error('HTTP '+http+' '+(errText||'').slice(0,300)); } window.tomcoClearPendingStatus(id);
+       /* تحقق بعد الكتابة: قراءة طازة لنفس المستند. */
+       try{ var _vf=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_vf.ok){ var _vj=await _vf.json(); var _vff=_vj.fields||{}; _cloudStatus=(_vff.status&&_vff.status.stringValue)||''; _cloudBy=(_vff.statusBy&&_vff.statusBy.stringValue)||'؟'; _verified=(_cloudStatus===s); } }catch(e){}
+       if(_verified) break;
+       if(_att<2){ await new Promise(function(_res){ setTimeout(_res, 800); }); }
+     }
+     catch(e){ errText=errText||String(e.message||e); if(_att<2){ await new Promise(function(_res){ setTimeout(_res, 800); }); } }
    }
-   catch(e){ window.tomcoSetPendingStatus(id, s, newSoldAt); errText=errText||String(e.message||e); }
-   try{ localStorage.setItem('tomco_last_status_save', JSON.stringify({ts:Date.now(), id:id, status:s, http:http, error:errText, verified:_verified, cloudStatus:_cloudStatus, cloudBy:_cloudBy})); }catch(e){}
-   if(_verified===false){ tomcoAlert('⚠️ الحفظ رجع HTTP 200 لكن السحابة لسه "'+_cloudStatus+'"!\n\nآخر كاتب في السحابة: '+_cloudBy+'\n\nمعناه في كاتب تاني بيكتب "'+_cloudStatus+'" فوق "'+s+'" بعد حفظك. ارجع جرّب تغيير الحالة مرة تانية - لو اتكررت، صوّر الشاشة.'); }
+   /* لو التحقق فشل بعد 3 محاولات -> رجّع الحالة المعلّقة عشان إعادة المحاولة
+      التلقائية تفضل تدفع الحالة الصحيحة كل دقيقة لحد ما النسخة القديمة تموت. */
+   if(_verified===false){ try{ window.tomcoSetPendingStatus(id, s, newSoldAt); }catch(e){} }
+   try{ localStorage.setItem('tomco_last_status_save', JSON.stringify({ts:Date.now(), id:id, status:s, http:http, error:errText, verified:_verified, cloudStatus:_cloudStatus, cloudBy:_cloudBy, attempts:_attempts})); }catch(e){}
+   if(_verified===false){ tomcoAlert('⚠️ الحفظ رجع HTTP 200 لكن السحابة لسه "'+_cloudStatus+'"!\n\nآخر كاتب في السحابة: '+_cloudBy+'\n\nمعناه في كاتب تاني بيكتب "'+_cloudStatus+'" فوق "'+s+'" بعد حفظك. حاولنا الدفع 3 مرات والسحابة لسه بترجع - آخر كاتب: '+_cloudBy+' (علامة ؟ = نسخة قديمة). اقفل كل تابات تومكو + التطبيق المثبّت، وافتح نسخة واحدة بس، بعدين غيّر الحالة مرة واحدة.'); }
    if(http!==0 && http<300){ /* saved */ }
    else { tomcoAlert(t2('الحالة اتحفظت في الهاتف بس - ما وصلت السحابة!\nالعرض: #'+id+' -> "'+s+'"\nنتيجة السحابة: HTTP '+(http||'لا يوجد اتصال')+'\n'+(errText?errText.slice(0,300):'')+'\n\nالحالة محفوظة في الهاتف وحتتحاول تترفع تلقائياً.','Status saved locally only - not in cloud!\nOffer #'+id+' -> "'+s+'"\nCloud result: HTTP '+(http||'no connection')+'\n'+(errText?errText.slice(0,300):''))); }
    try{ if(window.tomcoRenderStatusDiag) window.tomcoRenderStatusDiag(); }catch(e){}
