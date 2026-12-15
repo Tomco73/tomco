@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
+<!-- TOMCO V223 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على متوسط البيع -->
 <script>
 /* TOMCO V198 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
@@ -470,7 +471,11 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <div class="box"><h3 data-ar="📦 تتبع طلبك" data-en="📦 Track Your Order">📦 تتبع طلبك</h3><p><span data-ar="حالة طلبك الحالي:" data-en="Your current order status:">حالة طلبك الحالي:</span> <b id="track"><span data-ar="— لا يوجد طلب —" data-en="— No order yet —">— لا يوجد طلب —</span></b></p><p style="font-size:13px"><span data-ar="بعد الإرسال عبر واتساب، سنؤكد لك: تم الاستلام → قيد التجهيز → تم الشحن → تم التسليم" data-en="After sending via WhatsApp, we will confirm: Received → Preparing → Shipped → Delivered">بعد الإرسال عبر واتساب، سنؤكد لك: تم الاستلام → قيد التجهيز → تم الشحن → تم التسليم</span></p></div></div>
 <div id="page-account" class="page"><div class="box"><h3 data-ar="👤 حسابي" data-en="👤 My Account">👤 حسابي</h3><div id="login-form"><input id="login-email" type="email" placeholder="البريد الإلكتروني" data-ph-ar="البريد الإلكتروني" data-ph-en="Email"><input id="login-pass" type="password" placeholder="كلمة المرور" data-ph-ar="كلمة المرور" data-ph-en="Password"><label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:700"><input type="checkbox" id="remember-me" checked style="width:20px;height:20px"> <span data-ar="تذكرني" data-en="Remember me">تذكرني</span></label><button class="btn" onclick="doLogin()" data-ar="دخول" data-en="Login">دخول</button><p style="text-align:center;margin-top:8px"><a href="#" onclick="tomcoForgotPassword();return false;"><span data-ar="نسيت كلمة المرور؟" data-en="Forgot password?">نسيت كلمة المرور؟</span></a></p><p style="text-align:center;margin-top:10px"> <span data-ar="أو" data-en="or">أو</span> <a href="#" onclick="show('home')"><span data-ar="تصفح كزائر" data-en="Browse as guest">تصفح كزائر</span></a></p></div><div id="logged-box" style="display:none;text-align:center"><button onclick="show('account')" style="width:100%;padding:14px;border:0;border-radius:12px;background:#0A1628;color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px"><span data-ar="👤 حسابي" data-en="👤 My Account">👤 حسابي</span></button><button onclick="doLogout()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#c62828;color:#fff;font-size:16px;font-weight:700;cursor:pointer"><span data-ar="🔐 خروج" data-en="🔐 Logout">🔐 خروج</span></button></div></div>
 <div class="box" id="owner-box" style="display:none"><h3 data-ar="🔐 لوحة تحكم المالك" data-en="🔐 Owner Dashboard">🔐 لوحة تحكم المالك</h3>
-<div id="admin-panel" style="display:block;margin-top:14px">
+<div style="margin-top:12px;background:#0A1628;border:1px solid #C9A227;border-radius:14px;padding:12px">
+<div style="font-weight:900">☁️ مزامنة السحابة</div>
+<div id="tomco-sync-status" style="font-size:13px;color:#ccc;margin-top:6px">اضغط فحص المزامنة عشان تعرف شنو في ذاكرة الهاتف بس وشنو وصل السحابة.</div>
+<button class="btn" style="margin-top:8px" onclick="window.tomcoSyncCheck&&window.tomcoSyncCheck()">🔄 فحص المزامنة</button>
+</div><div id="admin-panel" style="display:block;margin-top:14px">
 <select id="a-cat"><option data-ar="سيارات" data-en="Cars">سيارات</option><option data-ar="عقارات" data-en="Real Estate">عقارات</option><option data-ar="بضائع" data-en="Goods">بضائع</option></select>
 <input id="a-title-ar" placeholder="الاسم بالعربي - مثال: تويوتا لاندكروزر 2022" data-ph-ar="الاسم بالعربي - مثال: تويوتا لاندكروزر 2022" data-ph-en="Name in Arabic">
 <input id="a-title-en" placeholder="Name in English" data-ph-ar="الاسم بالإنجليزي" data-ph-en="Name in English">
@@ -486,6 +491,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <p style="font-size:12px;color:#666"><span data-ar="اضغط على المربع مرة واحدة واختر حتى 6 صور مع بعض من الاستوديو. أول صورة اخترتها هي الرئيسية اللي بتظهر في البطاقة." data-en="Tap the box once and pick up to 6 photos together from your gallery. The first photo you pick is the main card photo.">اضغط على المربع مرة واحدة واختر حتى 6 صور مع بعض من الاستوديو. أول صورة اخترتها هي الرئيسية اللي بتظهر في البطاقة.</span></p>
 <select id="a-status"><option data-ar="متاح" data-en="Available">متاح</option><option data-ar="محجوز" data-en="Reserved">محجوز</option><option data-ar="تم البيع" data-en="Sold">تم البيع</option></select>
 <button class="btn" onclick="addProduct()"><span data-ar="➕ إضافة العرض" data-en="➕ Add Offer">➕ إضافة العرض</span></button>
+<div style="background:#FFF7D6;padding:12px;border-radius:12px;margin-top:10px"><b><span data-ar="🔔 إرسال تنبيه حقيقي للجميع" data-en="🔔 Send real notification to all">🔔 إرسال تنبيه حقيقي للجميع</span></b><p id="admin-sub-count" style="font-size:13px;margin:6px 0">عدد المشتركين: 0</p><input id="push-msg" placeholder="اكتب رسالة التنبيه - مثال: وصل حديثاً: لاندكروزر 2026" data-ph-ar="اكتب رسالة التنبيه - مثال: وصل حديثاً: لاندكروزر 2026" data-ph-en="Write notification message"><button class="btn btn-green" style="margin-top:8px" onclick="pushNotify()"><span data-ar="🔔 إرسال التنبيه الآن" data-en="🔔 Send Notification Now">🔔 إرسال التنبيه الآن</span></button><p style="font-size:12px;color:#666;margin-top:6px"><span data-ar="التنبيه بيوصل فقط للزوار اللي ضغطوا: اسمح بالتنبيهات. لو العدد 0، ما حيوصل لأي زول." data-en="Notification reaches only visitors who allowed notifications. If count is 0, it will reach no one.">التنبيه بيوصل فقط للزوار اللي ضغطوا: اسمح بالتنبيهات. لو العدد 0، ما حيوصل لأي زول.</span></p></div>
 <h4 style="margin-top:14px"><span data-ar="📊 تحليلات" data-en="📊 Analytics">📊 تحليلات</span></h4><p id="analytics" style="font-size:14px"></p>
 <h4 style="margin-top:10px"><span data-ar="إدارة الحالات" data-en="Manage Statuses">إدارة الحالات</span></h4><div style="margin-bottom:10px"><input id="admin-search" placeholder="ابحث بالاسم أو الرقم أو المدينة أو الحالة..." data-ph-ar="ابحث بالاسم أو الرقم أو المدينة أو الحالة..." data-ph-en="Search by name, ID, city or status..." oninput="window.adminSearch=this.value;renderAdmin()" style="width:100%;padding:12px;border:1px solid #C9A227;border-radius:12px;font-size:15px;font-family:inherit"><div id="admin-filter-btns" style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button onclick="setAdminFilter('الكل',this)" style="flex:1;padding:9px 4px;border-radius:999px;border:1px solid #C9A227;background:#C9A227;color:#111;font-weight:800;cursor:pointer">الكل</button><button onclick="setAdminFilter('متاح',this)" style="flex:1;padding:9px 4px;border-radius:999px;border:1px solid #C9A227;background:#fff;color:#111;font-weight:800;cursor:pointer">✅ متاح</button><button onclick="setAdminFilter('محجوز',this)" style="flex:1;padding:9px 4px;border-radius:999px;border:1px solid #C9A227;background:#fff;color:#111;font-weight:800;cursor:pointer">🔒 محجوز</button><button onclick="setAdminFilter('تم البيع',this)" style="flex:1;padding:9px 4px;border-radius:999px;border:1px solid #C9A227;background:#fff;color:#111;font-weight:800;cursor:pointer">💰 تم البيع</button></div><div id="admin-count" style="margin-top:8px;font-size:13px;color:#888"></div></div><div id="admin-list"></div><h4 style="margin-top:14px"><span data-ar="💬 رسائل الزوار" data-en="💬 Visitor Messages">💬 رسائل الزوار</span></h4><div id="admin-messages-diag" style="display:none;font-size:12px;color:#555;background:#FFF8E1;border:1px solid #FFE082;border-radius:8px;padding:8px;margin-bottom:8px"></div><div style="display:flex;gap:6px;margin-bottom:8px"><button onclick="refreshAdminMessages()" style="flex:1;background:#0A7A3D;color:#fff;border:0;padding:9px;border-radius:8px;cursor:pointer;font-weight:700">🔄 تحديث الرسائل</button><button onclick="tomcoClearMsgBlocklist()" style="flex:1;background:#C9A227;color:#111;border:0;padding:9px;border-radius:8px;cursor:pointer;font-weight:700">👁️ إظهار الكل (مسح الحظر)</button></div><div id="admin-messages"></div>
 <h4 style="margin-top:14px"><span data-ar="💱 إدارة أسعار العملات" data-en="💱 Manage Currency Rates">💱 إدارة أسعار العملات</span></h4>
@@ -501,27 +507,6 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <p style="font-size:12px;color:#666;margin:10px 0 0">رتّب العملات بالأسهم ⬆️ ⬇️ — الترتيب البتختارو هنا بيظهر للزوار بنفس الشكل.</p><div id="admin-rates-list" style="margin-top:10px"></div>
 </div>
 
-
-<div style="margin-top:18px;background:#0A1628;color:#fff;border-radius:16px;padding:14px">
-<h3 style="margin:0">📊 إجمالي عمولات تومكو 1% - سيارات وعقارات</h3>
-<div style="font-size:13px;line-height:2;margin-top:8px" id="tomco-commission-admin">جاري الحساب...</div>
-<script>
-try{
-  setTimeout(function(){
-    var el=document.getElementById('tomco-commission-admin');
-    if(!el) return;
-    var cars=0, real=0;
-    (window.products||[]).forEach(function(pr){
-      var c=(typeof tomcoCommissionSDG==='function')?tomcoCommissionSDG(pr):0;
-      if(pr.cat==='cars') cars+=c;
-      if(pr.cat==='real') real+=c;
-    });
-    el.innerHTML='اليوم (من العروض المتاحة): سيارات '+Number(cars).toLocaleString('en-US')+' ج.س • عقارات '+Number(real).toLocaleString('en-US')+' ج.س<br>هذا الأسبوع (تقديري × 4): '+(Number((cars+real)*4).toLocaleString('en-US'))+' ج.س<br>هذا الشهر (تقديري): '+(Number((cars+real)*12).toLocaleString('en-US'))+' ج.س<br><span style="color:#FFD54F">العمولة تتحرك مع متوسط البيع - السعر المكتوب لا يُمس</span>';
-  },1500);
-}catch(e){}
-</script>
-</div>
-
 <!-- 📊 إحصائيات تومكو - داخل لوحة تحكم المالك فقط -->
 <div style="margin-top:18px;background:#0A1628;border:2px solid #C9A227;border-radius:16px;padding:14px;text-align:center">
   <div style="font-weight:900;font-size:17px;color:#fff;margin-bottom:10px">📊 إحصائيات تومكو</div>
@@ -530,7 +515,7 @@ try{
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">📅 زوار اليوم<br><b id="tomcoTodayVisitors" style="font-size:22px">...</b></div>
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">🌍 إجمالي الزوار<br><b id="tomcoTotalVisitors" style="font-size:22px">...</b></div>
   </div>
-  <div id="tomcoStatsStamp" style="font-size:12px;color:#aaa;margin-top:8px;text-align:center">تحديث تلقائي كل 30 ثانية وانت داخل لوحة المالك</div>
+  <div style="font-size:12px;color:#aaa;margin-top:8px">تحديث تلقائي كل 30 ثانية وانت داخل لوحة المالك</div>
 </div>
 </div></div></div></div>
 
@@ -543,7 +528,6 @@ try{
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">📅 زوار اليوم<br><b id="tomcoTodayVisitorsGlobal" style="font-size:22px">...</b></div>
     <div style="flex:1;background:#fff;color:#111;border-radius:12px;padding:12px 4px">🌍 إجمالي الزوار<br><b id="tomcoTotalVisitorsGlobal" style="font-size:22px">...</b></div>
   </div>
-  <div id="tomcoStatsStampGlobal" style="font-size:12px;color:#aaa;margin-top:8px;text-align:center">تحديث تلقائي كل 30 ثانية</div>
 </div>
 <div class="box" id="contact-box" style="border:2px solid #C9A227"><h3 data-ar="💬 راسل الإدارة" data-en="💬 Contact Management">💬 راسل الإدارة</h3><p data-ar="عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك في أقرب وقت." data-en="Have a problem or suggestion? Message us and we will get back to you as soon as possible.">عندك مشكلة أو اقتراح؟ راسلنا وحنرد عليك في أقرب وقت.</p><button class="btn btn-gold" onclick="toggleContact()"><span data-ar="💬 افتح نموذج المراسلة" data-en="💬 Open contact form">💬 افتح نموذج المراسلة</span></button>
 <div id="contact-form" style="display:none;margin-top:12px">
@@ -565,7 +549,7 @@ try{
 <a class="yt" href="#" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.509A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.123 2.136c1.872.509 9.377.509 9.377.509s7.505 0 9.377-.509A3.02 3.02 0 0 0 23.5 17.81C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
 </div>
 
-<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V198" data-en="© 2026 TOMCO - Exclusive Showroom • V198">© 2026 تومكو - المعرض الحصري • V198</span></div>
+<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V223" data-en="© 2026 TOMCO - Exclusive Showroom • V223">© 2026 تومكو - المعرض الحصري • V223</span></div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
 <a class="wa-float" href="https://wa.me/249902409032?text=مرحبا%20تومكو"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
@@ -596,129 +580,9 @@ function currentParallel(){ var r=(window.tomcoRates||[]).find(function(x){ retu
 function livePrice(p){ if(p&&p.usd&&p.usd>0) return Math.round(p.usd*currentParallel()); return p?p.price||0:0; }
 function migratePrices(){ var changed=false; var par=currentParallel(); (products||[]).forEach(function(p){ if(!p.usd&&p.price>0){ p.usd=Math.round((p.price/par)*100)/100; changed=true; } }); if(changed){ try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} } }
 function priceLoc(p){ let v=livePrice(p); if(!v&&p.priceTxt) return p.priceTxt; return Number(v).toLocaleString('en-US')+(lang=='ar'?' ج.س':' SDG');}
-
-/* TOMCO V199 - العمولة 1% - سيارات وعقارات فقط - تظهر تحت السعر مباشرة - دون المساس بالسعر */
-function tomcoCommissionSDG(prod){ try{ if(!prod) return 0; if(prod.cat!=='cars' && prod.cat!=='real') return 0; var v=livePrice(prod); if(!v) return 0; return Math.round(v*0.01); }catch(e){ return 0; } }
-function tomcoCommissionHTML(prod){ try{ var c=tomcoCommissionSDG(prod); if(!c) return ''; var txt = Number(c).toLocaleString('en-US') + (typeof lang!=='undefined' && lang==='ar' ? ' ج.س' : ' SDG'); return '<div style="margin-top:4px;font-size:12px;color:#1565C0;font-weight:700">+ عمولة 1% من المشتري<br>مبلغ العمولة: ' + txt + '</div><div style="display:inline-block;margin-top:4px;background:#00C853;color:#fff;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800">✅ شامل العمولة 1%</div>'; }catch(e){ return ''; } }
-
-
-/* TOMCO V200 - تاريخ وزمن العرض */
-function tomcoOfferDateTime(p){
-  try{
-    var ts = 0;
-    if(p.createdAt) ts = new Date(p.createdAt).getTime();
-    else if(p.date) ts = new Date(p.date).getTime();
-    else if(p.created) ts = new Date(p.created).getTime();
-    else if(p.id && Number(p.id) > 1000000000000) ts = Number(p.id);
-    else if(p.id && Number(p.id) > 1000000000 && Number(p.id) < 10000000000) ts = Number(p.id)*1000;
-    if(!ts || isNaN(ts)) return '';
-    var d = new Date(ts);
-    if(isNaN(d.getTime())) return '';
-    var day = String(d.getDate()).padStart(2,'0');
-    var month = String(d.getMonth()+1).padStart(2,'0');
-    var year = d.getFullYear();
-    var hh = d.getHours(), mm = String(d.getMinutes()).padStart(2,'0');
-    var ampm = hh >= 12 ? 'مساءً' : 'صباحاً';
-    var h12 = hh % 12; if(h12===0) h12=12;
-    return day + '/' + month + '/' + year + ' - ' + h12 + ':' + mm + ' ' + ampm;
-  }catch(e){ return ''; }
-}
-function tomcoDateHTML(p){
-  var dt = tomcoOfferDateTime(p);
-  if(!dt) return '';
-  return '<div style="margin-top:4px;font-size:12px;color:#666">📅 ' + dt + '</div>';
-}
-
-
-/* TOMCO V201 - أيقونة المكان - دبوس أحمر SVG */
-function tomcoLocationHTML(p){
-  try{
-    var place = (p.city || p.location || p.place || '').toString().trim();
-    if(!place) return '';
-    var pin = '<svg width="22" height="26" viewBox="0 0 24 30" style="vertical-align:middle;flex-shrink:0"><ellipse cx="12" cy="27.5" rx="10" ry="1.8" fill="none" stroke="#E53935" stroke-width="1.6"/><ellipse cx="12" cy="27.5" rx="6.5" ry="1.1" fill="none" stroke="#E53935" stroke-width="1.4"/><ellipse cx="12" cy="27.5" rx="3.2" ry="0.6" fill="none" stroke="#E53935" stroke-width="1.2"/><path fill="#FF0000" d="M12 1C6.5 1 2 5.5 2 10.5c0 5.8 8.5 12.5 9.3 13.2a1 1 0 0 0 1.4 0C13.5 23 22 16.3 22 10.5 22 5.5 17.5 1 12 1z"/><path fill="#8E0000" d="M12 1c5.5 0 10 4.5 10 9.5 0 5.8-8.5 12.5-9.3 13.2a1 1 0 0 1-.7.3V1z"/><circle cx="12" cy="10.5" r="3.8" fill="#fff"/></svg>';
-    return '<div style="margin-top:4px;font-size:13px;color:#333;display:flex;align-items:center;gap:4px">' + pin + '<span>' + place + '</span></div>';
-  }catch(e){ return ''; }
-}
-
-
-/* ===== TOMCO V205 - تعديل العرض بعد النشر - نفس الرقم + نفس الرابط =====
-   القاعدة: التعديل ما بيعمل عرض جديد، بيعدّل نفس المستند في Firestore بنفس الـ id.
-   عشان كده الرابط القديم + المشاركة + الواتساب ما بتتكسر.
-   المالك فقط بيشوف زر التعديل. الزوار ما بيشوفوه.
-   الحقول القابلة للتعديل: الاسم عربي/انجليزي، السعر، المدينة، الوصف، الحالة.
-   القسم + الصور + رقم العرض + تاريخ النشر الأصلي ثابتين - تغيير الصور يتم بالحذف وإعادة الإضافة، عشان ما تضيع صور Supabase بالغلط.
-*/
-window.tomcoIsOwner = function(){ try{ return !!(window.tomcoAuthGet && window.tomcoAuthGet()); }catch(e){ return false; } };
-window.tomcoEditId = null;
-window.tomcoOpenEdit = function(id){
-  try{
-    if(!window.tomcoIsOwner()){ tomcoAlert(t2('سجّل دخول المالك أولاً عشان تعدّل العرض','Owner login required to edit this offer')); return; }
-    var pr = products.find(function(x){ return String(x.id)===String(id); });
-    if(!pr){ tomcoAlert(t2('العرض ده ما اتلقى','Offer not found')); return; }
-    window.tomcoEditId = pr.id;
-    var m = document.getElementById('tomco-edit-modal');
-    if(!m){
-      m = document.createElement('div');
-      m.id = 'tomco-edit-modal';
-      m.style.cssText = 'display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:flex-end;justify-content:center';
-      m.innerHTML = '<div style="background:#fff;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px">'
-        + '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">✏️ تعديل العرض</b><button onclick="tomcoCloseEdit()" style="border:0;background:#eee;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer">✕</button></div>'
-        + '<div id="tomco-edit-idline" style="font-size:13px;color:#666;margin:6px 0"></div>'
-        + '<label style="font-size:13px;font-weight:700">الاسم بالعربي</label><input id="e-title-ar" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
-        + '<label style="font-size:13px;font-weight:700">الاسم بالإنجليزي</label><input id="e-title-en" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
-        + '<label style="font-size:13px;font-weight:700">السعر (ج.س) - العمولة 1% بتتحسب تلقائياً</label><input id="e-price" type="number" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
-        + '<label style="font-size:13px;font-weight:700">المدينة / المكان</label><input id="e-city" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px">'
-        + '<label style="font-size:13px;font-weight:700">الوصف</label><textarea id="e-desc" rows="3" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"></textarea>'
-        + '<label style="font-size:13px;font-weight:700">الحالة</label><select id="e-status" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0 12px"><option value="متاح">متاح</option><option value="محجوز">محجوز</option><option value="تم البيع">تم البيع</option></select>'
-        + '<div style="background:#FFF7D6;padding:10px;border-radius:10px;font-size:13px;line-height:1.8">القسم والصور ورقم العرض ثابتين.<br>لو داير تغيّر الصور: احذف العرض وأضفو تاني بالصور الجديدة.</div>'
-        + '<button onclick="tomcoSaveEdit()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#0A1628;color:#fff;font-size:16px;font-weight:800;margin-top:14px;cursor:pointer">💾 حفظ التعديل - نفس الرابط</button>'
-        + '<button onclick="tomcoCloseEdit()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;background:#fff;margin-top:8px;cursor:pointer">إلغاء</button></div>';
-      m.addEventListener('click', function(ev){ if(ev.target===m) window.tomcoCloseEdit(); });
-      document.body.appendChild(m);
-    }
-    document.getElementById('tomco-edit-idline').textContent = 'عرض #' + pr.id + ' • ' + (pr.cat==='cars'?'سيارات':pr.cat==='real'?'عقارات':'بضائع') + ' • الصور محفوظة زي ما هي';
-    document.getElementById('e-title-ar').value = pr.ar || '';
-    document.getElementById('e-title-en').value = pr.en || '';
-    document.getElementById('e-price').value = pr.price || '';
-    document.getElementById('e-city').value = pr.city || '';
-    document.getElementById('e-desc').value = pr.desc || '';
-    document.getElementById('e-status').value = pr.status || 'متاح';
-    m.style.display = 'flex';
-  }catch(e){ tomcoAlert('خطأ في فتح التعديل: ' + (e.message||e)); }
-};
-window.tomcoCloseEdit = function(){ try{ var m=document.getElementById('tomco-edit-modal'); if(m) m.style.display='none'; window.tomcoEditId=null; }catch(e){} };
-window.tomcoSaveEdit = async function(){
-  try{
-    var id = window.tomcoEditId;
-    var pr = products.find(function(x){ return String(x.id)===String(id); });
-    if(!pr){ tomcoAlert(t2('العرض ده ما اتلقى','Offer not found')); return; }
-    var ar = (document.getElementById('e-title-ar').value||'').trim();
-    var en = (document.getElementById('e-title-en').value||'').trim() || ar;
-    var priceRaw = (document.getElementById('e-price').value||'').trim();
-    var city = (document.getElementById('e-city').value||'').trim();
-    var desc = (document.getElementById('e-desc').value||'').trim();
-    var status = document.getElementById('e-status').value;
-    if(!ar || !priceRaw){ tomcoAlert(t2('اكتب الاسم والسعر','Enter name and price')); return; }
-    var price = parseInt(priceRaw, 10) || 0;
-    if(price <= 0){ tomcoAlert(t2('السعر لازم يكون أكبر من صفر','Price must be greater than zero')); return; }
-    if(!window.__cloudSaveProduct){ tomcoAlert(t2('الحفظ السحابي ما اشتغل - حدّث الصفحة وحاول تاني','Cloud save not active - reload and retry')); return; }
-    var _newSoldAt = (status==='تم البيع') ? (pr.soldAt || Date.now()) : null; var updated = Object.assign({}, pr, { ar:ar, en:en, price:price, priceTxt: price.toLocaleString('en-US') + (lang==='ar'?' ج.س':' SDG'), usd: Math.round((price / currentParallel())*100)/100, city:city, desc:desc, status:status, soldAt:_newSoldAt, updatedAt: Date.now() });
-    // العمولة ما بتتخزن - بتتحسب من السعر تلقائياً في العرض والفاتورة، عشان كده تعديل السعر بيعدّل العمولة طوالي
-    var r = await window.__cloudSaveProduct(updated, updated.gallery || [updated.img]);
-    if(!(r && r.ok)){ tomcoAlert(t2('تعذر حفظ التعديل:\n'+(r&&r.error?r.error:'سبب غير معروف'),'Could not save edit:\n'+(r&&r.error?r.error:'unknown'))); return; }
-    var idx = products.findIndex(function(x){ return String(x.id)===String(id); });
-    if(idx!==-1) products[idx] = updated;
-    try{ localStorage.setItem('tomco_products', JSON.stringify(products)); }catch(e){}
-    try{ closeModal(); }catch(e){}
-    window.tomcoCloseEdit();
-    try{ render(); renderAdmin(); }catch(e){}
-    tomcoAlert(t2('تم تعديل العرض ✅\nنفس الرقم #'+id+' ونفس الرابط - ما اتعمل عرض جديد','Offer updated ✅\nSame ID #'+id+' and same link - no duplicate created'));
-  }catch(e){ tomcoAlert(t2('تعذر حفظ التعديل:\n'+(e.message||e),'Could not save edit:\n'+(e.message||e))); }
-};
-
 function card(p){
  let f=favs.includes(p.id)?'❤️':'🤍';
- return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<div class="meta">${t(p.metaAr,p.metaEn)}</div>${tomcoLocationHTML(p)}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px">${(window.tomcoIsOwner&&window.tomcoIsOwner())?`<button onclick="event.stopPropagation();tomcoOpenEdit(${p.id})" style="flex:1;border:1px solid #C9A227;background:#FFF7D6;padding:7px;border-radius:999px;font-weight:800;cursor:pointer">✏️ ${t('تعديل','Edit')}</button>`:''}<button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:p.status=='محجوز'?`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#E65100;color:#fff;border:0;padding:7px;border-radius:999px;cursor:pointer">🔒 ${t('محجوز','Reserved')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
+ return `<div class="card${p.cat=='goods'?' goods':''}" onclick="openP(${p.id})"><img src="${p.img}"><div class="b"><span class="badge">${p.cat=='cars'?t('🚗 سيارات','🚗 Cars'):p.cat=='real'?t('🏠 عقارات','🏠 Real Estate'):t('🛒 بضائع','🛒 Goods')}</span><span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span><h3>${t(p.ar,p.en)}</h3><div class="price">${priceLoc(p)}</div><div class="meta">${t(p.metaAr,p.metaEn)}</div>${p.city?`<div class="meta">📍 ${p.city}</div>`:``}<div class="id">#${p.id} • ${t('المالك: تومكو','Owner: TOMCO')}</div><div style="margin-top:8px;display:flex;gap:6px"><button onclick="event.stopPropagation();toggleFav(${p.id})" style="flex:1;border:1px solid #ddd;background:#fff;padding:7px;border-radius:999px">${f}</button>${p.cat=='goods'?(p.status=='تم البيع'?`<button onclick="event.stopPropagation()" disabled style="flex:2;background:#ccc;color:#666;border:0;padding:7px;border-radius:999px;cursor:not-allowed">✅ ${t('تم البيع','Sold')}</button>`:`<button onclick="event.stopPropagation();addCart(${p.id})" style="flex:2;background:#0A1628;color:#fff;border:0;padding:7px;border-radius:999px">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}</div></div></div>`;
 }
 /* TOMCO V118: search = the top search button only. The V117 filter bar/engine
    was removed per owner request. tomcoDoSearch runs the search + scrolls to results. */
@@ -967,12 +831,12 @@ window.openStoryFast=function(cat){
 };
 function openP(id){window.tomcoDetailId=id;let p=products.find(x=>x.id==id);if(!p){tomcoAlert(t2('العرض ده ما اتلقى في القائمة - حدّث الصفحة وحاول تاني','Offer not found in the list - reload and retry'));return;}views[id]=(views[id]||0)+1;localStorage.setItem('tomco_views',JSON.stringify(views));
  let specHtml=Object.entries(p.spec||{}).map(([k,v])=>`<div><b>${specLabel(k)}</b>${specVal(v)}</div>`).join('');
- galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div>${tomcoCommissionHTML(p)}${tomcoDateHTML(p)}<p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${tomcoLocationHTML(p)}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
+ galList=getGallery(p);galIdx=0;document.getElementById('sheet').innerHTML=`<div class="g-gal"><img id="gal-img" src="${galList[0]}" onclick="galHold10()"><span class="g-counter" id="gal-count">1 / ${galList.length}</span><button class="g-arrow g-prev" onclick="galGo(galIdx-1)">‹</button><button class="g-arrow g-next" onclick="galGo(galIdx+1)">›</button></div><div class="g-dots">${galList.map((_,i)=>`<button class="g-dot ${i==0?'on':''}" onclick="galGo(${i})"></button>`).join('')}</div><div class="g-thumbs">${galList.map((g,i)=>`<img src="${g}" class="${i==0?'on':''}" onclick="galGo(${i})">`).join('')}</div><h2>${t(p.ar,p.en)}</h2><div class="price" style="font-size:20px">${priceLoc(p)}</div><p>#${p.id} • ${t(p.metaAr,p.metaEn)} • <span class="status ${statusClass(p.status)}">${statusTxt(p.status)}</span></p>${p.city?`<div style="margin-top:4px">📍 ${p.city}</div>`:``}${p.desc?`<div style="margin-top:10px;line-height:1.9;white-space:pre-wrap">${p.desc}</div>`:``}
  <div class="spec">${specHtml}</div>
  
  
- ${p.status=='تم البيع'?`<button class="btn" style="margin-top:10px;background:#ccc;color:#666" disabled>✅ ${t2('تم البيع - العرض ده اتباع','Sold - this offer is sold')}</button>`:p.status=='محجوز'?`<button class="btn btn-green" style="margin-top:10px" onclick="waInquiry(${p.id})">🔒 ${t2('محجوز - تواصل للانتظار واتساب','Reserved - Contact to join waiting list')}</button>`:`<button class="btn btn-green" style="margin-top:10px" onclick="waInquiry(${p.id})">💬 ${t2('تواصل معي الآن - واتساب','Contact Me Now - WhatsApp')}</button>`}
- ${(window.tomcoIsOwner&&window.tomcoIsOwner())?`<button class="btn" style="margin-top:8px;background:#FFF7D6;color:#111;border:1px solid #C9A227" onclick="tomcoOpenEdit(${p.id})">✏️ ${t2('تعديل العرض - نفس الرابط','Edit Offer - Same Link')}</button>`:''}<button class="btn btn-gold" style="margin-top:8px" onclick="shareP(${p.id})">🔗 ${t2('مشاركة العرض','Share Offer')}</button>
+ <button class="btn btn-green" style="margin-top:10px" onclick="waInquiry(${p.id})">💬 ${t2('تواصل معي الآن - واتساب','Contact Me Now - WhatsApp')}</button>
+ <button class="btn btn-gold" style="margin-top:8px" onclick="shareP(${p.id})">🔗 ${t2('مشاركة العرض','Share Offer')}</button>
  ${p.cat=='goods'&&p.status!='تم البيع'?`<div style='margin-top:14px;border:1px solid #eee;border-radius:14px;padding:12px;background:#FAFAFA'><div style='display:flex;align-items:center;justify-content:space-between;gap:8px'><b style='font-size:15px'>🔢 ${t2('الكمية','Quantity')}</b><div style='display:flex;align-items:center;gap:6px'><button type='button' onclick='tomcoDetailQtyChg(-1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>−</button><input id='detail-qty' type='number' min='1' max='1000' value='1' onchange='tomcoDetailQtySet(this)' oninput='tomcoDetailQtySet(this)' style='width:80px;height:38px;text-align:center;border:1px solid #ddd;border-radius:10px;font-size:16px;font-weight:800'><button type='button' onclick='tomcoDetailQtyChg(1)' style='width:38px;height:38px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer'>+</button></div></div><div style='margin-top:8px;font-size:13px;color:#666'>${t2('سعر القطعة:','Unit price:')} ${priceLoc(p)}</div><div id='detail-total' style='margin-top:4px;font-size:18px;font-weight:900;color:#0A1628'>${t2('الإجمالي:','Total:')} ${priceLoc(p)}</div></div>`:''}${p.cat=='goods'?(p.status=='تم البيع'?`<button class="btn" style="margin-top:8px;background:#ccc;color:#666" disabled>✅ ${t('تم البيع - العرض ده اتباع','Sold - this offer is sold')}</button>`:`<button class="btn" style="margin-top:8px" onclick="addCartQty(${p.id});closeModal()">🧺 ${t('أضف للسلة','Add to Cart')}</button>`):''}
  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;background:#000;color:#fff" onclick="window.open('https://www.tiktok.com/@tomco.app','_blank')">🎵 ${t2('شاهد في تيك توك','Watch on TikTok')}</button><button class="btn" style="flex:1;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);color:#fff" onclick="window.open('https://www.instagram.com/tomco202','_blank')">📸 ${t2('شاهد في انستقرام','Watch on Instagram')}</button></div>
  <button class="btn" style="margin-top:8px;background:#fff;color:#111;border:1px solid #ddd" onclick="closeModal()">${t2('إغلاق','Close')}</button>`;
@@ -984,13 +848,13 @@ window.tomcoDetailQtySet=function(el){if(!el)return;if(el.value===''){tomcoDetai
 function tomcoDetailQtyUpdate(){var el=document.getElementById('detail-qty');var tot=document.getElementById('detail-total');if(!el||!tot)return;var p=products.find(function(x){return x.id==window.tomcoDetailId});if(!p)return;var unit=0;try{unit=livePrice(p);}catch(e){}var q=parseInt(el.value,10)||1;tot.textContent=t2('الإجمالي:','Total:')+' '+Number(unit*q).toLocaleString('en-US')+(lang=='ar'?' ج.س':' SDG');}
 window.addCartQty=function(id){var p=products.find(function(x){return x.id==id});if(!p)return;if(p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}var qEl=document.getElementById('detail-qty');var q=qEl?parseInt(qEl.value,10):1;if(isNaN(q)||q<1)q=1;q=Math.min(1000,q);var sel=document.getElementById('opt-sel-'+id);var opt=sel?sel.value:'';var it=cart.find(function(x){return x.id==id&&(x.opt||'')==(opt||'')});if(it){it.qty=Math.min(1000,(it.qty||1)+q);}else{cart.push({id:id,qty:q,opt:opt||''});}localStorage.setItem('tomco_cart',JSON.stringify(cart));render();tomcoAlert(t2('تمت إضافة '+q+' قطعة للسلة 🧺','Added '+q+' items to cart 🧺'));};
 
-function waInquiry(id){let p=products.find(x=>x.id==id);if(p&&p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅ - شوف العروض المتاحة','Sorry, this offer is sold ✅ - check available offers'));return;}let n=+ (localStorage.getItem('tomco_wa')||0)+1;localStorage.setItem('tomco_wa',n);window.open(`https://wa.me/249902409032?text=${encodeURIComponent(`${t2('مرحباً، أستفسر عن','Hello, I am asking about')} ${t(p.ar,p.en)} #${p.id} - ${t2('السعر','Price')} ${p.priceTxt}`)}`,'_blank');}
+function waInquiry(id){let p=products.find(x=>x.id==id);let n=+ (localStorage.getItem('tomco_wa')||0)+1;localStorage.setItem('tomco_wa',n);window.open(`https://wa.me/249902409032?text=${encodeURIComponent(`${t2('مرحباً، أستفسر عن','Hello, I am asking about')} ${t(p.ar,p.en)} #${p.id} - ${t2('السعر','Price')} ${p.priceTxt}`)}`,'_blank');}
 function shareP(id){let p=products.find(x=>x.id==id);if(!p)return;let link='https://tomco-three.vercel.app/?offer='+encodeURIComponent(p.id);let txt=`${t(p.ar,p.en)} - ${priceLoc(p)} - ${t2('رقم','No.')} #${p.id} - تومكو\n${link}`;if(navigator.share){navigator.share({title:'TOMCO',text:txt,url:link}).catch(function(){tomcoCopyPrompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)})}else{tomcoCopyPrompt(t2('انسخ رابط العرض:','Copy offer link:'),txt)}}
 function toggleFav(id){favs=favs.includes(id)?favs.filter(x=>x!=id):[...favs,id];localStorage.setItem('tomco_fav',JSON.stringify(favs));render();}
-function addCart(id){let _p=products.find(x=>x.id==id);if(_p&&_p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}if(_p&&_p.status=='محجوز'){tomcoAlert(t2('عذراً، العرض ده محجوز 🔒\nتواصل واتساب لو داير تدخل قائمة الانتظار','Sorry, this offer is reserved 🔒\nContact on WhatsApp to join the waiting list'));return;}let it=cart.find(x=>x.id==id);if(it)it.qty++;else cart.push({id,qty:1});localStorage.setItem('tomco_cart',JSON.stringify(cart));render();tomcoAlert(t2('تمت الإضافة للسلة 🧺','Added to cart 🧺'));}
+function addCart(id){let _p=products.find(x=>x.id==id);if(_p&&_p.status=='تم البيع'){tomcoAlert(t2('عذراً، العرض ده اتباع ✅','Sorry, this offer is sold ✅'));return;}let it=cart.find(x=>x.id==id);if(it)it.qty++;else cart.push({id,qty:1});localStorage.setItem('tomco_cart',JSON.stringify(cart));render();tomcoAlert(t2('تمت الإضافة للسلة 🧺','Added to cart 🧺'));}
 function removeCart(i){cart.splice(i,1);localStorage.setItem('tomco_cart',JSON.stringify(cart));render();}
 function clearCart(){cart=[];localStorage.setItem('tomco_cart','[]');render();}
-function checkout(){if(!cart.length){tomcoAlert(t2('السلة فارغة','Cart is empty'));return}let txt=cart.map(it=>{let p=products.find(x=>x.id==it.id);let c=tomcoCommissionSDG(p);let line=`${t(p.ar,p.en)} × ${it.qty}`; if(c) line+=`\n+ عمولة 1% من المشتري: ${Number(c*it.qty).toLocaleString('en-US')} ج.س`; return line;}).join('\n');document.getElementById('track').textContent=t2('تم الاستلام - قيد التجهيز','Received - Preparing');window.open(`https://wa.me/249902409032?text=${encodeURIComponent('طلب جديد من تومكو:\n'+txt)}`,'_blank');}
+function checkout(){if(!cart.length){tomcoAlert(t2('السلة فارغة','Cart is empty'));return}let txt=cart.map(it=>{let p=products.find(x=>x.id==it.id);return `${t(p.ar,p.en)} × ${it.qty}`}).join('\n');document.getElementById('track').textContent=t2('تم الاستلام - قيد التجهيز','Received - Preparing');window.open(`https://wa.me/249902409032?text=${encodeURIComponent('طلب جديد من تومكو:\n'+txt)}`,'_blank');}
 function finance(){let price=+document.getElementById('f-price').value||0,down=+document.getElementById('f-down').value||0,m=+document.getElementById('f-m').value;let r=document.getElementById('f-res');r.style.display='block';r.textContent=`قسطك الشهري: ${Math.round((price-down)/m*1.12).toLocaleString()} ${lang=='ar'?'ج.س':'SDG'} ${t('لمدة','for')} ${m} ${t('شهر','months')}`;}
 function show(p,btn){ try{ if(window.closeContact) closeContact(); }catch(e){} /* V123: never leave messaging open across sections */ document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');if(btn){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}window.scrollTo(0,0);try{var _pg=document.getElementById('page-'+p);if(_pg&&_pg.querySelector('#admin-messages')&&window.refreshAdminMessages)window.refreshAdminMessages();}catch(e){}}
  function tomcoSoon(){ tomcoAlert(t2('قريباً ⏳','Coming soon ⏳')); }function applyStaticLang(){
@@ -1097,8 +961,8 @@ function setAdminFilter(v,btn){ window.adminStatusFilter=v; document.querySelect
 
 /* ===== أسعار العملات والذهب ===== */
 window.tomcoRates=[]; try{ let _r=JSON.parse(localStorage.getItem('tomco_rates')||'[]'); if(Array.isArray(_r)&&_r.length) window.tomcoRates=_r; }catch(e){}
-if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الدولار الأمريكي", "en": "US Dollar", "flag": "🇺🇸", "parallel": 12035, "official": 9250}, {"code": "SAR", "ar": "الريال السعودي", "en": "Saudi Riyal", "flag": "🇸🇦", "parallel": 3085, "official": 2465}, {"code": "AED", "ar": "الدرهم الإماراتي", "en": "UAE Dirham", "flag": "🇦🇪", "parallel": 3265, "official": 2520}, {"code": "EGP", "ar": "الجنيه المصري", "en": "Egyptian Pound", "flag": "🇪🇬", "parallel": 225, "official": 165}, {"code": "EUR", "ar": "اليورو", "en": "Euro", "flag": "🇪🇺", "parallel": 13000, "official": 10195}, {"code": "KWD", "ar": "الدينار الكويتي", "en": "Kuwaiti Dinar", "flag": "🇰🇼", "parallel": 31240, "official": 24540}, {"code": "BHD", "ar": "الدينار البحريني", "en": "Bahraini Dinar", "flag": "🇧🇭", "parallel": 32650, "official": 24535}, {"code": "OMR", "ar": "الريال العماني", "en": "Omani Rial", "flag": "🇴🇲", "parallel": 30155, "official": 24050}, {"code": "QAR", "ar": "الريال القطري", "en": "Qatari Riyal", "flag": "🇶🇦", "parallel": 3215, "official": 2540}, {"code": "JOD", "ar": "الدينار الأردني", "en": "Jordanian Dinar", "flag": "🇯🇴", "parallel": 16045, "official": 6395}, {"code": "GBP", "ar": "الجنيه الإسترليني", "en": "British Pound", "flag": "🇬🇧", "parallel": 13960, "official": 12220}, {"code": "CHF", "ar": "الفرنك السويسري", "en": "Swiss Franc", "flag": "🇨🇭", "parallel": 10894, "official": 8186}, {"code": "CAD", "ar": "الدولار الكندي", "en": "Canadian Dollar", "flag": "🇨🇦", "parallel": 8793, "official": 6607}, {"code": "AUD", "ar": "الدولار الأسترالي", "en": "Australian Dollar", "flag": "🇦🇺", "parallel": 8046, "official": 6045}, {"code": "CNY", "ar": "اليوان الصيني", "en": "Chinese Yuan", "flag": "🇨🇳", "parallel": 1395, "official": 680}, {"code": "TRY", "ar": "الليرة التركية", "en": "Turkish Lira", "flag": "🇹🇷", "parallel": 290, "official": 218}, {"code": "INR", "ar": "الروبية الهندية", "en": "Indian Rupee", "flag": "🇮🇳", "parallel": 140, "official": 105}, {"code": "JPY", "ar": "الين الياباني", "en": "Japanese Yen", "flag": "🇯🇵", "parallel": 79, "official": 59}, {"code": "KRW", "ar": "الوون الكوري", "en": "South Korean Won", "flag": "🇰🇷", "parallel": 8.4, "official": 6.3}, {"code": "BRL", "ar": "الريال البرازيلي", "en": "Brazilian Real", "flag": "🇧🇷", "parallel": 2280, "official": 1713}, {"code": "ZAR", "ar": "الراند الجنوب أفريقي", "en": "South African Rand", "flag": "🇿🇦", "parallel": 712, "official": 535}, {"code": "SEK", "ar": "الكرونة السويدية", "en": "Swedish Krona", "flag": "🇸🇪", "parallel": 1296, "official": 974}, {"code": "NOK", "ar": "الكرونة النرويجية", "en": "Norwegian Krone", "flag": "🇳🇴", "parallel": 1207, "official": 907}, {"code": "DKK", "ar": "الكرونة الدنماركية", "en": "Danish Krone", "flag": "🇩🇰", "parallel": 1923, "official": 1445}, {"code": "IQD", "ar": "الدينار العراقي", "en": "Iraqi Dinar", "flag": "🇮🇶", "parallel": 9.4, "official": 7.1}, {"code": "YER", "ar": "الريال اليمني", "en": "Yemeni Rial", "flag": "🇾🇪", "parallel": 23, "official": 17}, {"code": "ETB", "ar": "البر الإثيوبي", "en": "Ethiopian Birr", "flag": "🇪🇹", "parallel": 61.2, "official": 0}, {"code": "LYD", "ar": "الدينار الليبي", "en": "Libyan Dinar", "flag": "🇱🇾", "parallel": 1115, "official": 0}, {"code": "MYR", "ar": "الرينغيت الماليزي", "en": "Malaysian Ringgit", "flag": "🇲🇾", "parallel": 2335, "official": 0}, {"code": "LBP", "ar": "الليرة اللبنانية", "en": "Lebanese Pound", "flag": "🇱🇧", "parallel": 0.14, "official": 0.1}]; }
-window.tomcoLowestBuy=12035;window.tomcoGoldOunceUSD=3780.60;window.tomcoGold={price:1462842,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
+if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الدولار الأمريكي", "en": "US Dollar", "flag": "🇺🇸", "parallel": 12310, "official": 9250}, {"code": "SAR", "ar": "الريال السعودي", "en": "Saudi Riyal", "flag": "🇸🇦", "parallel": 3085, "official": 2465}, {"code": "AED", "ar": "الدرهم الإماراتي", "en": "UAE Dirham", "flag": "🇦🇪", "parallel": 3265, "official": 2520}, {"code": "EGP", "ar": "الجنيه المصري", "en": "Egyptian Pound", "flag": "🇪🇬", "parallel": 225, "official": 165}, {"code": "EUR", "ar": "اليورو", "en": "Euro", "flag": "🇪🇺", "parallel": 13090, "official": 10195}, {"code": "KWD", "ar": "الدينار الكويتي", "en": "Kuwaiti Dinar", "flag": "🇰🇼", "parallel": 31240, "official": 24540}, {"code": "BHD", "ar": "الدينار البحريني", "en": "Bahraini Dinar", "flag": "🇧🇭", "parallel": 32650, "official": 24535}, {"code": "OMR", "ar": "الريال العماني", "en": "Omani Rial", "flag": "🇴🇲", "parallel": 30155, "official": 24050}, {"code": "QAR", "ar": "الريال القطري", "en": "Qatari Riyal", "flag": "🇶🇦", "parallel": 3215, "official": 2540}, {"code": "JOD", "ar": "الدينار الأردني", "en": "Jordanian Dinar", "flag": "🇯🇴", "parallel": 16045, "official": 6395}, {"code": "GBP", "ar": "الجنيه الإسترليني", "en": "British Pound", "flag": "🇬🇧", "parallel": 13960, "official": 12220}, {"code": "CHF", "ar": "الفرنك السويسري", "en": "Swiss Franc", "flag": "🇨🇭", "parallel": 10894, "official": 8186}, {"code": "CAD", "ar": "الدولار الكندي", "en": "Canadian Dollar", "flag": "🇨🇦", "parallel": 8793, "official": 6607}, {"code": "AUD", "ar": "الدولار الأسترالي", "en": "Australian Dollar", "flag": "🇦🇺", "parallel": 8046, "official": 6045}, {"code": "CNY", "ar": "اليوان الصيني", "en": "Chinese Yuan", "flag": "🇨🇳", "parallel": 1395, "official": 680}, {"code": "TRY", "ar": "الليرة التركية", "en": "Turkish Lira", "flag": "🇹🇷", "parallel": 290, "official": 218}, {"code": "INR", "ar": "الروبية الهندية", "en": "Indian Rupee", "flag": "🇮🇳", "parallel": 140, "official": 105}, {"code": "JPY", "ar": "الين الياباني", "en": "Japanese Yen", "flag": "🇯🇵", "parallel": 79, "official": 59}, {"code": "KRW", "ar": "الوون الكوري", "en": "South Korean Won", "flag": "🇰🇷", "parallel": 8.4, "official": 6.3}, {"code": "BRL", "ar": "الريال البرازيلي", "en": "Brazilian Real", "flag": "🇧🇷", "parallel": 2280, "official": 1713}, {"code": "ZAR", "ar": "الراند الجنوب أفريقي", "en": "South African Rand", "flag": "🇿🇦", "parallel": 712, "official": 535}, {"code": "SEK", "ar": "الكرونة السويدية", "en": "Swedish Krona", "flag": "🇸🇪", "parallel": 1296, "official": 974}, {"code": "NOK", "ar": "الكرونة النرويجية", "en": "Norwegian Krone", "flag": "🇳🇴", "parallel": 1207, "official": 907}, {"code": "DKK", "ar": "الكرونة الدنماركية", "en": "Danish Krone", "flag": "🇩🇰", "parallel": 1923, "official": 1445}, {"code": "IQD", "ar": "الدينار العراقي", "en": "Iraqi Dinar", "flag": "🇮🇶", "parallel": 9.4, "official": 7.1}, {"code": "YER", "ar": "الريال اليمني", "en": "Yemeni Rial", "flag": "🇾🇪", "parallel": 23, "official": 17}, {"code": "ETB", "ar": "البر الإثيوبي", "en": "Ethiopian Birr", "flag": "🇪🇹", "parallel": 61.2, "official": 0}, {"code": "LYD", "ar": "الدينار الليبي", "en": "Libyan Dinar", "flag": "🇱🇾", "parallel": 1115, "official": 0}, {"code": "MYR", "ar": "الرينغيت الماليزي", "en": "Malaysian Ringgit", "flag": "🇲🇾", "parallel": 2335, "official": 0}, {"code": "LBP", "ar": "الليرة اللبنانية", "en": "Lebanese Pound", "flag": "🇱🇧", "parallel": 0.14, "official": 0.1}]; }
+window.tomcoLowestBuy=11560;window.tomcoGoldOunceUSD=3771;window.tomcoGold={price:1436698,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
 function fmtN(n){ if(!n||isNaN(Number(n))) return 'غير متوفر'; return Number(n).toLocaleString('en-US'); }
 function saveRates(){ try{ localStorage.setItem('tomco_rates',JSON.stringify(window.tomcoRates)); localStorage.setItem('tomco_gold',JSON.stringify(window.tomcoGold)); }catch(e){} if(window.saveRatesToFirebase){ try{ window.saveRatesToFirebase(); }catch(e){} } }
 function renderRates(){ let box=document.getElementById('rates-list'); if(!box) return; let d=document.getElementById('rates-date'); if(d) d.textContent=t('آخر تحديث: ','Last update: ')+(window.tomcoGold.date||''); let g=window.tomcoGold||{}; let html='<div class="gold-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><span style="font-weight:900;font-size:16px">🪙 '+t('سعر جرام الذهب','Gold gram price')+'</span><span style="font-size:12px;text-align:left;line-height:1.7">📅 '+(g.date||'')+'</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(g.price)+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 24 📊</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;border-top:1px solid rgba(0,0,0,.18);padding-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(Math.round(g.price*21/24))+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 21 📊</span></div></div>'; var _usdEntry=((window.tomcoRates||[]).find&&((window.tomcoRates||[]).find(function(r){ return r.code==='USD'; })||{}))||{}; var hu=(window.tomcoHighestUSDT||((window.tomcoUSDTBest||{}).price)||((window.tomcoRates||{}).usdParallel)||(_usdEntry.parallel)||0); html+='<div class="gold-card" style="background:linear-gradient(135deg,#005A26,#00A651);border:2px solid #fff;color:#000;box-shadow:0 0 11px rgba(0,230,118,.42),0 0 22px rgba(0,200,83,.25);text-shadow:0 1px 2px rgba(255,255,255,.35)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;font-size:16px">💲 '+t('سعر USDT','USDT price')+'</span><span style="font-size:12px">📅 '+(g.date||'')+'</span></div><div style="font-size:26px;font-weight:900;margin-top:6px">'+fmtN(hu)+' <small style="font-size:14px">ج.س</small></div></div>'; html+=window.tomcoRates.map(function(r){ return '<div class="rate-card"><div><div class="rn">'+(r.flag||'')+' '+t(r.ar,r.en)+'</div><div class="rc">'+r.code+'</div></div><div class="rv"><small>'+t('السوق الموازي','Parallel')+'</small><b>'+fmtN(r.parallel)+'</b><small>'+t('الرسمي','Official')+'</small><b style="color:#fff">'+fmtN(r.official)+'</b></div></div>'; }).join(''); box.innerHTML=html; }
@@ -1204,14 +1068,14 @@ async function fetchLiveRates(){
       window.tomcoRates.forEach(function(rt){
         if(rt.code==='USD'){ rt.official=Math.round(officialUSD*100)/100; return; }
         var perUSD=off[rt.code];
-        if(window.TOMCO_PEGS && window.TOMCO_PEGS[rt.code]){ rt.official=Math.round((4886/window.TOMCO_PEGS[rt.code])*100)/100; } else if(perUSD){ rt.official=Math.round((officialUSD/perUSD)*100)/100; }
+        if(perUSD){ rt.official=Math.round((officialUSD/perUSD)*100)/100; }
       });
     }
     if(cashBuy){
       window.tomcoRates.forEach(function(rt){
         if(rt.code==='USD'){ rt.parallel=Math.round(cashBuy*100)/100; return; }
         var perUSD2=(off&&off[rt.code])?off[rt.code]:null;
-        if(window.TOMCO_PEGS && window.TOMCO_PEGS[rt.code]){ rt.parallel=Math.round((cashBuy/window.TOMCO_PEGS[rt.code])*100)/100; } else if(perUSD2){ rt.parallel=Math.round((cashBuy/perUSD2)*100)/100; }
+        if(perUSD2){ rt.parallel=Math.round((cashBuy/perUSD2)*100)/100; }
       });
       try{
         var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD');
@@ -1226,71 +1090,12 @@ async function fetchLiveRates(){
     }
   }catch(e){}
 }
-
-
-/* TOMCO V202 - العملات الثابتة مقابل الدولار - PEGS - لا تتغير - أعيدت بعد ما ضاعت في الدمج */
-window.TOMCO_PEGS = {"SAR":3.75,"AED":3.67,"QAR":3.64,"OMR":0.385,"BHD":0.376,"JOD":0.709,"KWD":0.305};
-window.TOMCO_OFFICIAL_USD = 4886;
-function tomcoApplyPegs(avg, officialUSD){
-  try{
-    var av = avg || window.tomcoCashBuy || 12035;
-    var off = officialUSD || 4886;
-    (window.tomcoRates||[]).forEach(function(rt){
-      var peg = window.TOMCO_PEGS[rt.code];
-      if(peg){
-        rt.parallel = Math.round((av/peg)*100)/100;
-        rt.official = Math.round((off/peg)*100)/100;
-      }
-      if(rt.code==='USD'){ rt.parallel = Math.round(av*100)/100; rt.official = off; }
-    });
-  }catch(e){}
-}
-
-/* TOMCO V198 FIX - اقرأ من rates.json أولا - متوسط البيع فقط */
-async function fetchFromRatesJson(){
-  try{
-    var r = await fetch('rates.json?v=' + Date.now());
-    if(!r.ok) return false;
-    var data = await r.json();
-    var avg = null;
-    if(data.usdt_sdg && data.usdt_sdg.average_sell) avg = parseFloat(data.usdt_sdg.average_sell);
-    else if(data.usd_sdg && data.usd_sdg.sell_average) avg = parseFloat(data.usd_sdg.sell_average);
-    if(!avg || avg < 5000 || avg > 60000) return false;
-    window.tomcoCashBuy = avg;
-    window.tomcoLowestBuy = avg;
-    try{ localStorage.setItem('tomco_cash_buy', JSON.stringify(avg)); }catch(e){}
-    // الذهب من rates.json
-    if(data.gold && data.gold.ounce_usd){
-      window.tomcoGoldOunceUSD = parseFloat(data.gold.ounce_usd);
-    }
-    if(data.gold && data.gold.gram_24_sdg){
-      window.tomcoGold = { price: parseInt(data.gold.gram_24_sdg), date: new Date().getDate()+'/'+(new Date().getMonth()+1)+'/'+new Date().getFullYear() };
-      try{ localStorage.setItem('tomco_gold', JSON.stringify(window.tomcoGold)); }catch(e){}
-    } else {
-      // معادلة جرام 24 = (الأونصة / 31.1035) * متوسط البيع
-      window.tomcoGold = { price: Math.round((window.tomcoGoldOunceUSD / 31.1035) * avg), date: new Date().getDate()+'/'+(new Date().getMonth()+1)+'/'+new Date().getFullYear() };
-    }
-    // العملات: الدولار = متوسط البيع، باقي العملات من النسبة الرسمية لو متوفرة
-    try{ tomcoApplyPegs(avg, 4886); }catch(e){}
-    try{ if(typeof saveRates==='function') saveRates(); }catch(e){}
-    try{ if(typeof renderRates==='function') renderRates(); }catch(e){}
-    try{ if(typeof render==='function') render(); }catch(e){}
-    console.log('✅ Tomco V198 - rates.json - متوسط البيع:', avg);
-    return true;
-  }catch(e){ return false; }
-}
-// أول ما يفتح التطبيق، اقرأ من rates.json قبل أي سكرب
-fetchFromRatesJson();
-// وكل 60 ثانية حدث من rates.json أولا، وبعدها fetchLiveRates كـ backup فقط
-var _origFetchLiveRates = fetchLiveRates;
-fetchLiveRates = async function(){ var ok = await fetchFromRatesJson(); if(ok) return; return _origFetchLiveRates(); };
-
-setInterval(fetchLiveRates, 60000);
+setInterval(fetchLiveRates, 900000);
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) fetchLiveRates(); });
 fetchLiveRates();
 try{ renderRatesAdmin(); }catch(e){}
 
-function renderAdmin(){ let sf=window.adminStatusFilter||'الكل'; let q=String(window.adminSearch||'').trim().toLowerCase(); let list=products.filter(function(p){ if(sf!=='الكل'&&p.status!==sf) return false; if(!q) return true; let specTxt=''; try{ specTxt=Object.values(p.spec||{}).join(' '); }catch(e){} let hay=[p.id,p.ar||'',p.en||'',p.city||'',p.desc||'',p.status||'',p.cat||'',p.priceTxt||'',p.metaAr||'',p.metaEn||'',specTxt].join(' ').toLowerCase(); if(hay.indexOf(q)!==-1) return true; if((q.indexOf('sold')!==-1||q.indexOf('تم البيع')!==-1)&&p.status==='تم البيع') return true; if((q.indexOf('available')!==-1||q.indexOf('متاح')!==-1)&&p.status==='متاح') return true; if((q.indexOf('reserved')!==-1||q.indexOf('محجوز')!==-1)&&p.status==='محجوز') return true; return false; }); let cnt=document.getElementById('admin-count'); if(cnt) cnt.textContent=list.length? t('عرض '+list.length+' من '+products.length+' عرض','Showing '+list.length+' of '+products.length+' offers') : t('لا توجد نتائج مطابقة','No matching results'); document.getElementById('admin-list').innerHTML=list.length?list.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee"><span>#${p.id} - ${t(p.ar,p.en)} - ${statusTxt(p.status)}${p.status=='تم البيع'?` <small style="color:#c62828">• ${t('يتمسح بعد ','Auto-delete in ')}${Math.max(0,30-Math.floor((Date.now()-(p.soldAt||Date.now()))/86400000))} ${t('يوم','days')}</small>`:''}</span><select onchange="changeStatus(${p.id},this.value)"><option value="متاح" ${p.status=='متاح'?'selected':''}>${t('متاح','Available')}</option><option value="محجوز" ${p.status=='محجوز'?'selected':''}>${t('محجوز','Reserved')}</option><option value="تم البيع" ${p.status=='تم البيع'?'selected':''}>${t('تم البيع','Sold')}</option></select><button onclick="tomcoOpenEdit(${p.id})" style="background:#FFF7D6;color:#111;border:1px solid #C9A227;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">✏️ ${t('تعديل','Edit')}</button><button onclick="confirmDeleteProduct(${p.id})" style="background:#c62828;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">${(window.tomcoAuthGet&&window.tomcoAuthGet())?'🗑️ حذف':'🔒 سجّل دخول للحذف'}</button></div>`).join(''):''; }
+function renderAdmin(){ let sf=window.adminStatusFilter||'الكل'; let q=String(window.adminSearch||'').trim().toLowerCase(); let list=products.filter(function(p){ if(sf!=='الكل'&&p.status!==sf) return false; if(!q) return true; let specTxt=''; try{ specTxt=Object.values(p.spec||{}).join(' '); }catch(e){} let hay=[p.id,p.ar||'',p.en||'',p.city||'',p.desc||'',p.status||'',p.cat||'',p.priceTxt||'',p.metaAr||'',p.metaEn||'',specTxt].join(' ').toLowerCase(); if(hay.indexOf(q)!==-1) return true; if((q.indexOf('sold')!==-1||q.indexOf('تم البيع')!==-1)&&p.status==='تم البيع') return true; if((q.indexOf('available')!==-1||q.indexOf('متاح')!==-1)&&p.status==='متاح') return true; if((q.indexOf('reserved')!==-1||q.indexOf('محجوز')!==-1)&&p.status==='محجوز') return true; return false; }); let cnt=document.getElementById('admin-count'); if(cnt) cnt.textContent=list.length? t('عرض '+list.length+' من '+products.length+' عرض','Showing '+list.length+' of '+products.length+' offers') : t('لا توجد نتائج مطابقة','No matching results'); document.getElementById('admin-list').innerHTML=list.length?list.map(p=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #eee"><span>#${p.id} - ${t(p.ar,p.en)} - ${statusTxt(p.status)}${p.status=='تم البيع'?` <small style="color:#c62828">• ${t('يتمسح بعد ','Auto-delete in ')}${Math.max(0,30-Math.floor((Date.now()-(p.soldAt||Date.now()))/86400000))} ${t('يوم','days')}</small>`:''}</span><select onchange="changeStatus(${p.id},this.value)"><option value="متاح" ${p.status=='متاح'?'selected':''}>${t('متاح','Available')}</option><option value="محجوز" ${p.status=='محجوز'?'selected':''}>${t('محجوز','Reserved')}</option><option value="تم البيع" ${p.status=='تم البيع'?'selected':''}>${t('تم البيع','Sold')}</option></select><button onclick="confirmDeleteProduct(${p.id})" style="background:#c62828;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap">${(window.tomcoAuthGet&&window.tomcoAuthGet())?'🗑️ حذف':'🔒 سجّل دخول للحذف'}</button></div>`).join(''):''; }
 
 window.toggleContact=function(){ let f=document.getElementById('contact-form'); if(!f) return; f.style.display=f.style.display==='none'?'block':'none'; let d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
 window.closeContact=function(){ var f=document.getElementById('contact-form'); if(f) f.style.display='none'; var d=document.getElementById('contact-done'); if(d) d.style.display='none'; };
@@ -1530,65 +1335,7 @@ window.trackMessage=async function(){
   res.innerHTML=head;
   window._trackFound=found; window._trackCode=code; window._trackDocs=threadDocs; try{ window._trackSig=(threadDocs||[]).map(function(d){return (d.id||'')+'|'+(d.from||'')+'|'+(d.msg||'');}).sort().join(';;'); }catch(e){}
 }
-/* TOMCO V210 - دوال الحالة المعلقة هنا في السكربت العادي (مش الموديول) عشان تشتغل حتى لو سكربت Firebase فشل يتحمّل */
- window.tomcoPendingStatus=function(){ try{ return JSON.parse(localStorage.getItem('tomco_pending_status')||'{}'); }catch(e){ return {}; } };
- window.tomcoSetPendingStatus=function(id,s,soldAt){ try{ var m=window.tomcoPendingStatus(); m[String(id)]={status:s, soldAt:soldAt||null, ts:Date.now()}; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
- window.tomcoClearPendingStatus=function(id){ try{ var m=window.tomcoPendingStatus(); delete m[String(id)]; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
- window.tomcoRetryPendingStatus=async function(){ try{ var m=window.tomcoPendingStatus(); var ids=Object.keys(m); if(!ids.length) return; for(var i=0;i<ids.length;i++){ var id=ids[i], pend=m[id]; var p=products.find(function(x){ return String(x.id)===String(id); }); if(!p){ window.tomcoClearPendingStatus(id); continue; } if(p.status!==pend.status){ window.tomcoClearPendingStatus(id); continue; } var ok=false;
-     /* TOMCO V219 - إعادة المحاولة ممنوع تنزّل الحالة: قراءة طازة أولاً، ولو السحابة أحدث
-        (تم البيع) من المعلّق (متاح) -> امسح المعلّق وما تدفع شي. */
-     try{ var _rr2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_rr2.ok){ var _rj2=await _rr2.json(); var _rf2=_rj2.fields||{}; var _cs2=(_rf2.status&&_rf2.status.stringValue)||''; var _rk=function(ss){ return ss==='تم البيع'?2:(ss==='محجوز'?1:0); }; if(_rk(_cs2)>_rk(pend.status)){ window.tomcoClearPendingStatus(id); continue; } } }catch(e){}
-     try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(pend.status)}, soldAt:(pend.soldAt!=null)?{integerValue:String(pend.soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'retry'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); ok=_r.ok; }catch(e){ ok=false; } if(ok){ window.tomcoClearPendingStatus(id); } } }catch(e){} };
-
- /* TOMCO V211 - تشخيص الحالات + إجبار الحفظ: بدل التخمين، اللوحة دي بتوريك لكل عرض:
-    الحالة في تلفونك | الحالة في السحابة (قراءة طازة) | هل متطابقين
-    وزرار الإجبار بيرفع حالة كل عرض من تلفونك للسحابة وبيعرض نتيجة كل واحد (HTTP + رسالة). */
- window.tomcoRenderStatusDiag=async function(){ try{
-   var box=document.getElementById('tomco-status-diag'); if(!box) return;
-   var auth=window.tomcoAuthGet&&window.tomcoAuthGet();
-   var pend=window.tomcoPendingStatus?window.tomcoPendingStatus():{};
-   var last={}; try{ last=JSON.parse(localStorage.getItem('tomco_last_status_save')||'{}'); }catch(e){}
-   var html='<div style="background:#0b1e3a;border:1px solid #C9A227;border-radius:10px;padding:10px;margin-top:10px;text-align:right">';
-   html+='<b>🔍 تشخيص الحالات</b> &nbsp; <span style="font-size:12px">الدخول: '+(auth?('✅ '+auth.email):'❌ ما مسجل دخول')+' | حالات معلقة: '+Object.keys(pend).length+'</span>';
-   if(last && last.id) html+='<br><span style="font-size:12px">آخر محاولة حفظ: #'+last.id+' -> "'+last.status+'" | HTTP '+(last.http||'لا يوجد اتصال')+' | '+(last.error?String(last.error).slice(0,200):'تم ✅')+'</span>';
-   if(last && last.verified===false) html+='<br><span style="font-size:12px;color:#ff8080;font-weight:800">⚠️ الحفظ رجع 200 لكن السحابة لسه "'+last.cloudStatus+'" - آخر كاتب: '+(last.cloudBy||'؟')+' - في كاتب تاني بيكتب فوق!</span>';
-   html+='<br><button onclick="tomcoForcePushStatuses()" style="background:#C9A227;color:#111;border:0;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:8px">🔧 إجبار حفظ كل الحالات في السحابة</button> <button onclick="tomcoRenderStatusDiag()" style="background:#1d4ed8;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer;margin-top:8px">↻ تحديث التشخيص</button>';
-   html+='<div id="tomco-status-diag-rows" style="margin-top:8px;font-size:13px"></div></div>';
-   box.innerHTML=html;
-   /* قراءة طازة من السحابة لكل عرض */
-   var rows=document.getElementById('tomco-status-diag-rows'); if(!rows) return;
-   rows.innerHTML='⏳ جاري قراءة السحابة الحية (بدون كاش)... '+new Date().toLocaleTimeString('ar-EG');
-   var out=[];
-   var list=(products||[]).slice(0,25);
-   for(var i=0;i<list.length;i++){ var pp=list[i]; var cloud='؟'; try{ var rr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(rr.ok){ var jj=await rr.json(); var f=jj.fields||{}; if(f.status&&f.status.stringValue) cloud=f.status.stringValue; else cloud='(فاضي)'; if(f.statusBy&&f.statusBy.stringValue) cloud+=' | كاتب: '+f.statusBy.stringValue; var _sat=(f.statusAt&&f.statusAt.integerValue!=null)?Number(f.statusAt.integerValue):0; if(_sat) cloud+=' (من '+new Date(_sat).toLocaleString('ar-EG')+')'; } else cloud='HTTP '+rr.status; }catch(e){ cloud='خطأ شبكة'; }
-     var match=(cloud===pp.status)?'✅':'❌';
-     out.push(match+' #'+pp.id+' | هاتفك: <b>'+pp.status+'</b> | السحابة: <b>'+cloud+'</b>'+(pend[String(pp.id)]?' | ⏳ معلقة':''));
-   }
-   rows.innerHTML=out.join('<br>')||'لا توجد عروض';
- }catch(e){ try{ var b2=document.getElementById('tomco-status-diag'); if(b2) b2.innerHTML='تعذر التشخيص: '+(e.message||e); }catch(e2){} } };
- window.tomcoForcePushStatuses=async function(){ try{
-   var btn=event&&event.target?event.target:null;
-   var list=(products||[]).slice();
-   if(!list.length){ tomcoAlert('لا توجد عروض'); return; }
-   var lines=[]; var okN=0;
-   for(var i=0;i<list.length;i++){ var pp=list[i];
-      /* TOMCO V219 - الإجبار بيصلّح مش بيرجّع: قراءة طازة قبل الدفع، ولو السحابة تم البيع
-         والمحلي أقل -> نرفع المحلي لتم البيع وندفع تم البيع، مش العكس. */
-      try{ var _fr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_fr.ok){ var _fj=await _fr.json(); var _ff=_fj.fields||{}; var _fcs=(_ff.status&&_ff.status.stringValue)||''; if(_fcs==='تم البيع' && pp.status!=='تم البيع'){ pp.status='تم البيع'; pp.soldAt=(_ff.soldAt&&_ff.soldAt.integerValue!=null)?Number(_ff.soldAt.integerValue):(pp.soldAt||Date.now()); } } }catch(e){}
-      var soldAt=(pp.status=='تم البيع')?(pp.soldAt||Date.now()):null;
-     var http=0, errT='';
-     try{ var _h=await window.tomcoAuthHeadersAsync(); var _f={status:{stringValue:String(pp.status)}, soldAt:(soldAt!=null)?{integerValue:String(soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'forcePush'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(pp.id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_f})}); http=_r.status; if(!_r.ok){ try{ errT=await _r.text(); }catch(e){} throw new Error('HTTP '+http); } okN++; window.tomcoClearPendingStatus(pp.id); }
-     catch(e){ window.tomcoSetPendingStatus(pp.id, pp.status, soldAt); errT=errT||String(e.message||e); }
-     lines.push('#'+pp.id+' "'+pp.status+'" -> '+(http>=200&&http<300?('✅ HTTP '+http):('❌ HTTP '+(http||'لا اتصال')+' '+(errT||'').slice(0,160))));
-   }
-   try{ localStorage.setItem('tomco_last_status_save', JSON.stringify({ts:Date.now(), id:'ALL', status:'force-push', http:okN+'/'+list.length, error:lines.join(' | ').slice(0,500)})); }catch(e){}
-   tomcoAlert(t2('نتيجة إجبار الحفظ: '+okN+' من '+list.length+' وصلوا السحابة\n\n'+lines.join('\n'),'Force-push result: '+okN+' of '+list.length+' reached cloud\n\n'+lines.join('\n')));
-   try{ window.tomcoRenderStatusDiag(); }catch(e){}
- }catch(e){ tomcoAlert('فشل الإجبار: '+(e.message||e)); } };
- async function changeStatus(id,s){ /* V210: ممنوع الرجوع للقديم - لو السحابة فشلت، الحالة تفضل في الهاتف + معلقة + تنبيه */
- let p=products.find(x=>x.id==id); if(!p) return; let newSoldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; p.status=s; p.soldAt=newSoldAt; localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
- try{ if(window.tomcoAuthHeadersAsync){ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(s)}, soldAt:(newSoldAt!=null)?{integerValue:String(newSoldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'changeStatus'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},_h),body:JSON.stringify({fields:_fields})}); if(!_r.ok) throw new Error('cloud save failed '+_r.status); window.tomcoClearPendingStatus(id); return; } throw new Error('no auth'); }
- catch(e){ window.tomcoSetPendingStatus(id, s, newSoldAt); tomcoAlert(t2('الحالة اتحفظت في الهاتف بس - ما وصلت السحابة!\nالسبب: '+(e.message||e)+'\n\nسجل دخول المالك تاني وحاول تغيير الحالة - أو خلي الصفحة فاتحة وح تتحاول تلقائيا كل دقيقة.','Status saved locally only - not in cloud!\nReason: '+(e.message||e)+'\n\nLog in as owner and try again - or keep the page open for auto-retry every minute.')); } }
+function changeStatus(id,s){let p=products.find(x=>x.id==id);if(p){p.status=s;p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null;}localStorage.setItem('tomco_products',JSON.stringify(products));render();renderAdmin();}
 async function addProduct(){let ar=document.getElementById('a-title-ar').value.trim(),en=document.getElementById('a-title-en').value.trim()||ar,price=document.getElementById('a-price').value.trim(),city=(document.getElementById('a-city')?document.getElementById('a-city').value.trim():''),desc=(document.getElementById('a-desc')?document.getElementById('a-desc').value.trim():''),gallery=(window.pendingGallery||[]).filter(Boolean),
   img=gallery[0]||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',cat=document.getElementById('a-cat').value,catMap={'سيارات':'cars','عقارات':'real','بضائع':'goods'};if(!ar||!price){tomcoAlert(t2('اكتب الاسم والسعر','Enter name and price'));return}let id=Date.now();
 const np={id,cat:catMap[cat],ar,en,priceTxt:price+(lang=='ar'?' ج.س':' SDG'),price:parseInt(price)||0,usd:Math.round(((parseInt(price)||0)/currentParallel())*100)/100,status:document.getElementById('a-status').value,metaAr:'جديد من المالك',metaEn:'New from owner',city,desc,img,gallery:gallery.length?gallery:[img],spec:{}};
@@ -1604,18 +1351,18 @@ try{ var _r=await window.__cloudSaveProduct(np,gallery);
   var _found=false;
   try{
     for(var _try=0; _try<2 && !_found; _try++){
-      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_chk.ok) _found=true; }catch(e){}
+      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found=true; }catch(e){}
       if(!_found && _try===0){ await new Promise(function(r){setTimeout(r,1500);}); }
     }
   }catch(e){}
   if(!_found){
-    if(!products.find(function(x){return x.id==id;})){if(_final && !_final.createdAt) _final.createdAt = Date.now(); products.unshift(_final);}
+    if(!products.find(function(x){return x.id==id;})){products.unshift(_final);}
     try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin();
     tomcoAlert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
     return;
   }
   ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(function(x){var e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers();
-  if(!products.find(function(x){return x.id==id;})){if(_final && !_final.createdAt) _final.createdAt = Date.now(); products.unshift(_final);}
+  if(!products.find(function(x){return x.id==id;})){products.unshift(_final);}
   try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }
   tomcoAlert(t2('تعذر الحفظ:\n'+(_r&&_r.error?_r.error:'سبب غير معروف')+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(_r&&_r.error?_r.error:'unknown')+'\n\nProduct NOT saved')); return;
 }catch(e){ tomcoAlert(t2('تعذر الحفظ:\n'+(e.message||e)+'\n\nالمنتج ما اتحفظ','Could not save:\n'+(e.message||e)+'\n\nProduct NOT saved')); return; }
@@ -1719,7 +1466,7 @@ window.tomcoSyncCheck=async function(){
     var tok=null; try{ tok=await window.tomcoAuthGetToken(); }catch(e){}
     lines=['الدخول: '+(tok?'✅ مسجّل كمالك':'❌ غير مسجّل - سجّل دخول أولاً من حسابي')]; show();
     var cloudIds={}; var cloudN=0, readErr='';
-    try{ var r=await fetch(FS+'/products?pageSize=200', {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(!r.ok) readErr='HTTP '+r.status; else { var j=await r.json(); (j.documents||[]).forEach(function(d){ try{ var f=d.fields||{}; if(f.id){ var _id=String(typeof fsDecode==='function'?fsDecode(f.id):f.id.integerValue||''); if(_id) { cloudIds[_id]=1; cloudN++; } } }catch(e){} }); } }catch(e){ readErr=e.message||e; }
+    try{ var r=await fetch(FS+'/products?pageSize=200'); if(!r.ok) readErr='HTTP '+r.status; else { var j=await r.json(); (j.documents||[]).forEach(function(d){ try{ var f=d.fields||{}; if(f.id){ var _id=String(typeof fsDecode==='function'?fsDecode(f.id):f.id.integerValue||''); if(_id) { cloudIds[_id]=1; cloudN++; } } }catch(e){} }); } }catch(e){ readErr=e.message||e; }
     lines.push('قراءة السحابة: '+(readErr?'❌ '+readErr:'✅ '+cloudN+' عرض في السحابة')); show();
     var DEMO=[401,402,403,501,502,503,601,602,603]; var LEGACY='1795639736670';
     var wt=0; try{ wt=Number(localStorage.getItem('tomco_wipe_ts')||0)||0; }catch(e){}
@@ -1731,7 +1478,7 @@ window.tomcoSyncCheck=async function(){
     if(!window.__cloudSaveProduct){ lines.push('❌ دالة الحفظ السحابي ما شغالة - حدّث الصفحة وحاول تاني'); show(); return; }
     var okN=0;
     for(var i=0;i<localOnly.length;i++){ var p=localOnly[i];
-      try{ var rr=await window.__cloudSaveProduct(p, p.gallery||[], {repushOnlyIfMissing:true}); if(rr&&rr.ok){ okN++; lines.push('✅ "'+(p.ar||p.en||p.id)+'" وصل السحابة'); } else { lines.push('❌ "'+(p.ar||p.en||p.id)+'" فشل: '+(rr&&rr.error?rr.error:'سبب غير معروف')); } }
+      try{ var rr=await window.__cloudSaveProduct(p, p.gallery||[]); if(rr&&rr.ok){ okN++; lines.push('✅ "'+(p.ar||p.en||p.id)+'" وصل السحابة'); } else { lines.push('❌ "'+(p.ar||p.en||p.id)+'" فشل: '+(rr&&rr.error?rr.error:'سبب غير معروف')); } }
       catch(e){ lines.push('❌ "'+(p.ar||p.en||p.id)+'" فشل: '+(e.message||e)); }
       show();
     }
@@ -1742,24 +1489,8 @@ window.tomcoSyncCheck=async function(){
   }catch(e){ lines.push('❌ الفحص نفسو فشل: '+(e.message||e)); show(); }
 };
 
-window.__cloudSaveProduct=async function(np, gallery, opts){
-   /* TOMCO V219 - أي حفظ كامل بيوقّع باسمه عشان التشخيص يسمّي الكاتب لو رجّع الحالة. */
-   try{ if(np && np.status && !np.statusBy) np.statusBy='fullSave'; }catch(e){}
+window.__cloudSaveProduct=async function(np, gallery){
   try{
-     /* TOMCO V212 - تحقق قبل الكتابة: الدفع التلقائي ممنوع يكتب فوق عرض موجود أبدا.
-        القائمة الممررة ممكن تكون ناقصة (مشكلة V100)، فالحكم الوحيد الموثوق هو قراءة
-        المستند نفسه مباشرة. لو المستند موجود -> تخطي، مهما كانت النسخة المحلية قديمة.
-        ده هو البيرجع "تم البيع" لـ "متاح": نسخة قديمة بتتدفع فوق النسخة الجديدة. */
-     /* TOMCO V219 - حماية عامة ضد الرجوع: قبل أي حفظ كامل، نقرأ المستند من السحابة.
-       لو السحابة بتقول "تم البيع" والنسخة الطالعة بتقول غير كده -> نحتفظ بحالة السحابة.
-       ده بيحمي من: حفظ التعديل بحقل مودال قديم، نسخ قديمة، فحص مزامنة بقائمة ناقصة.
-       "تم البيع" حالة نهائية: ما بتنزل لـ "متاح" أو "محجوز" إلا بحذف العرض. */
-      try{ var _cur=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_cur.ok){ var _cj=await _cur.json(); var _cf=_cj.fields||{}; var _cloudStatus=(_cf.status&&_cf.status.stringValue)||''; var _cloudSoldAt=(_cf.soldAt&&_cf.soldAt.integerValue!=null)?Number(_cf.soldAt.integerValue):null; var _cloudStatusAt=(_cf.statusAt&&_cf.statusAt.integerValue!=null)?Number(_cf.statusAt.integerValue):0; var _localStatusAt=Number(np.statusAt||0);
-        if(_cloudStatus==='تم البيع' && np.status!=='تم البيع' && !(opts&&opts.forceStatusChange)){
-          if(_localStatusAt<=_cloudStatusAt || !_localStatusAt){ np.status='تم البيع'; np.soldAt=(_cloudSoldAt!=null?_cloudSoldAt:(np.soldAt||Date.now())); np.statusAt=_cloudStatusAt||Date.now(); try{ var _lp=products.find(function(x){return String(x.id)===String(np.id);}); if(_lp){ _lp.status='تم البيع'; _lp.soldAt=np.soldAt; _lp.statusAt=np.statusAt; localStorage.setItem('tomco_products', JSON.stringify(products)); try{ render(); renderAdmin(); }catch(e){} } }catch(e){} }
-        }
-      } }catch(e){}
-if(opts && opts.repushOnlyIfMissing){ try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id))); if(_chk.ok) return {ok:true, skipped:true, error:''}; if(_chk.status!==404) return {ok:false, error:'تعذر التحقق من وجود العرض في السحابة (HTTP '+_chk.status+') - تم إيقاف الدفع لحماية الحالة'}; }catch(e){ return {ok:false, error:'تعذر التحقق من وجود العرض - تم إيقاف الدفع لحماية الحالة: '+(e.message||e)}; } }
     var gal=((gallery||np.gallery||[]).slice(0,6));
     var hasData=gal.some(function(x){return typeof x==='string' && x.indexOf('data:')===0;});
     if(hasData){
@@ -1830,11 +1561,6 @@ window.tomcoMergeProducts=function(cloudList){
     (cloudList||[]).forEach(function(p){
       if(!p || p.id==null) return;
       if(DEMO.indexOf(Number(p.id))!==-1) return;
-      try{ var _pend=(window.tomcoPendingStatus&&window.tomcoPendingStatus()[String(p.id)])||null; if(_pend && map[String(p.id)] && map[String(p.id)].status===_pend.status){ p.status=_pend.status; p.soldAt=_pend.soldAt; } }catch(e){}
-      /* TOMCO V219 - الحالة لا ترجع للوراء أبداً عند الدمج: متاح(0) < محجوز(1) < تم البيع(2).
-         قراءة قديمة مخزنة من السحابة (متاح) ممنوع تكتب فوق حالة أحدث في التلفون (تم البيع).
-         ده هو اللي كان بيرجّع العرض: دمج بقراءة قديمة -> إجبار بيدفع الحالة المسمومة للسحابة. */
-      try{ var _loc=map[String(p.id)]; if(_loc && _loc.status && p.status){ var _rank=function(s){ return s==='تم البيع'?2:(s==='محجوز'?1:0); }; if(_rank(_loc.status)>_rank(p.status)){ p.status=_loc.status; p.soldAt=_loc.soldAt; if(_loc.statusAt) p.statusAt=_loc.statusAt; } } }catch(e){}
       map[String(p.id)]=p;
     });
     var merged=Object.keys(map).map(function(k){return map[k];});
@@ -1871,8 +1597,6 @@ window.tomcoRepushLocalOffers=async function(cloudList){
     if(now-last<5*60*1000) return; // throttle: at most once per 5 min
     try{ localStorage.setItem('tomco_repush_ts', String(now)); }catch(e){}
     if(!window.__cloudSaveProduct) return;
-     /* V212: قائمة فارغة/معدومة = لا نعرف شيئا عن السحابة -> ممنوع الدفع تماما. */
-     if(!cloudList || !cloudList.length) return;
     var DEMO=[401,402,403,501,502,503,601,602,603];
     var LEGACY='1795639736670';
     var cloudIds={}; (cloudList||[]).forEach(function(c){ if(c&&c.id!=null) cloudIds[String(c.id)]=1; });
@@ -1891,7 +1615,7 @@ window.tomcoRepushLocalOffers=async function(cloudList){
     if(!cands.length) return;
     var pushed=0, firstErr='';
     for(var i=0;i<cands.length;i++){
-      try{ var r=await window.__cloudSaveProduct(cands[i], cands[i].gallery, {repushOnlyIfMissing:true}); if(r&&r.ok&&!r.skipped) pushed++; else if(r&&r.error&&!firstErr) firstErr=r.error; }catch(e){ if(!firstErr) firstErr=(e.message||e); }
+      try{ var r=await window.__cloudSaveProduct(cands[i], cands[i].gallery); if(r&&r.ok) pushed++; else if(r&&r.error&&!firstErr) firstErr=r.error; }catch(e){ if(!firstErr) firstErr=(e.message||e); }
     }
     if(pushed>0){
       /* V102: silent - auto re-push shows NO popup */
@@ -1981,7 +1705,7 @@ window.tomcoGuardList=function(list){
 window.loadProductsFromCloud=async function(){
   var done=false;
   try{
-    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products?pageSize=200', {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}});
+    var res=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products?pageSize=200');
     if(res.ok){
       var j=await res.json();
       var docs=j.documents||[];
@@ -2044,8 +1768,8 @@ window.loadProductsFromCloud=async function(){
 /* TOMCO FIX - V114: AUTO-WIPE REMOVED. tomcoWipeAll must NEVER run on page load. Wipe is manual-only. */
 setTimeout(function(){ try{ window.loadProductsFromCloud(); }catch(e){} }, 1000);
 setTimeout(function(){ try{ window.tomcoRepushLocalOffers(null); }catch(e){} }, 3000); /* V95: re-push on its own timer, not tied to list fetch */
-setInterval(function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} try{ window.tomcoRetryPendingStatus&&window.tomcoRetryPendingStatus(); }catch(e){} } }, 60000);
-document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} try{ window.tomcoRetryPendingStatus&&window.tomcoRetryPendingStatus(); }catch(e){} } });
+setInterval(function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} } }, 60000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ try{ window.loadProductsFromCloud(); }catch(e){} } });
 
 function getSubscribers(){try{return JSON.parse(localStorage.getItem('tomco_subscribers')||'[]')}catch(e){return []}}
 function getPushHistory(){try{return JSON.parse(localStorage.getItem('tomco_push_history')||'[]')}catch(e){return []}}
@@ -2135,37 +1859,19 @@ window.purgeSoldOld=async function(){
   }catch(e){}
 };
 setInterval(function(){ try{ window.purgeSoldOld(); }catch(e){} }, 3600000);
-window.tomcoPendingStatus=function(){ try{ return JSON.parse(localStorage.getItem('tomco_pending_status')||'{}'); }catch(e){ return {}; } };
- window.tomcoSetPendingStatus=function(id,s,soldAt){ try{ var m=window.tomcoPendingStatus(); m[String(id)]={status:s, soldAt:soldAt||null, ts:Date.now()}; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
- window.tomcoClearPendingStatus=function(id){ try{ var m=window.tomcoPendingStatus(); delete m[String(id)]; localStorage.setItem('tomco_pending_status', JSON.stringify(m)); }catch(e){} };
- window.tomcoRetryPendingStatus=async function(){ try{ var m=window.tomcoPendingStatus(); var ids=Object.keys(m); if(!ids.length) return; for(var i=0;i<ids.length;i++){ var id=ids[i], pend=m[id]; var p=products.find(function(x){ return String(x.id)===String(id); }); if(!p){ window.tomcoClearPendingStatus(id); continue; } if(p.status!==pend.status){ window.tomcoClearPendingStatus(id); continue; } var ok=false;
-     /* TOMCO V219 - إعادة المحاولة ممنوع تنزّل الحالة: قراءة طازة أولاً، ولو السحابة أحدث
-        (تم البيع) من المعلّق (متاح) -> امسح المعلّق وما تدفع شي. */
-     try{ var _rr2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_rr2.ok){ var _rj2=await _rr2.json(); var _rf2=_rj2.fields||{}; var _cs2=(_rf2.status&&_rf2.status.stringValue)||''; var _rk=function(ss){ return ss==='تم البيع'?2:(ss==='محجوز'?1:0); }; if(_rk(_cs2)>_rk(pend.status)){ window.tomcoClearPendingStatus(id); continue; } } }catch(e){}
-     try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(pend.status)}, soldAt:(pend.soldAt!=null)?{integerValue:String(pend.soldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'retry'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); ok=_r.ok; }catch(e){ ok=false; } if(ok){ window.tomcoClearPendingStatus(id); } } }catch(e){} };
- window.changeStatus=async function(id,s){ /* V211: REST فقط - الـ SDK ما عندو مستخدم مسجل دخول (الدخول بالـ REST)، فمحاولة الـ SDK كانت بتفشل دايما وبتضيع وقت */
-   const p=products.find(x=>x.id==id); if(!p) return; var newSoldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; p.status=s; p.soldAt=newSoldAt; p.statusAt=Date.now(); p.statusBy='changeStatus'; try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin();
-   var http=0, errText=''; var _verified=null, _cloudStatus='', _cloudBy=''; var _attempts=0;
-   /* TOMCO V219 - دفع + تحقق في حلقة (3 محاولات): لو نسخة قديمة كتبت فوقنا في نفس
-      اللحظة، نعيد الدفع فوراً بدل ما نستسلم من أول مرة. */
-   for(var _att=0; _att<3; _att++){ _attempts=_att+1;
-     try{ var _h=await window.tomcoAuthHeadersAsync(); var _fields={status:{stringValue:String(s)}, soldAt:(newSoldAt!=null)?{integerValue:String(newSoldAt)}:{nullValue:null}, statusAt:{integerValue:String(Date.now())}, statusBy:{stringValue:'changeStatus'}}; var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt&updateMask.fieldPaths=statusAt&updateMask.fieldPaths=statusBy', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})}); http=_r.status; if(!_r.ok){ try{ errText=await _r.text(); }catch(e){} throw new Error('HTTP '+http+' '+(errText||'').slice(0,300)); } window.tomcoClearPendingStatus(id);
-       /* تحقق بعد الكتابة: قراءة طازة لنفس المستند. */
-       try{ var _vf=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_vf.ok){ var _vj=await _vf.json(); var _vff=_vj.fields||{}; _cloudStatus=(_vff.status&&_vff.status.stringValue)||''; _cloudBy=(_vff.statusBy&&_vff.statusBy.stringValue)||'؟'; _verified=(_cloudStatus===s); } }catch(e){}
-       if(_verified) break;
-       if(_att<2){ await new Promise(function(_res){ setTimeout(_res, 800); }); }
-     }
-     catch(e){ errText=errText||String(e.message||e); if(_att<2){ await new Promise(function(_res){ setTimeout(_res, 800); }); } }
-   }
-   /* لو التحقق فشل بعد 3 محاولات -> رجّع الحالة المعلّقة عشان إعادة المحاولة
-      التلقائية تفضل تدفع الحالة الصحيحة كل دقيقة لحد ما النسخة القديمة تموت. */
-   if(_verified===false){ try{ window.tomcoSetPendingStatus(id, s, newSoldAt); }catch(e){} }
-   try{ localStorage.setItem('tomco_last_status_save', JSON.stringify({ts:Date.now(), id:id, status:s, http:http, error:errText, verified:_verified, cloudStatus:_cloudStatus, cloudBy:_cloudBy, attempts:_attempts})); }catch(e){}
-   if(_verified===false){ tomcoAlert('⚠️ الحفظ رجع HTTP 200 لكن السحابة لسه "'+_cloudStatus+'"!\n\nآخر كاتب في السحابة: '+_cloudBy+'\n\nمعناه في كاتب تاني بيكتب "'+_cloudStatus+'" فوق "'+s+'" بعد حفظك. حاولنا الدفع 3 مرات والسحابة لسه بترجع - آخر كاتب: '+_cloudBy+' (علامة ؟ = نسخة قديمة). اقفل كل تابات تومكو + التطبيق المثبّت، وافتح نسخة واحدة بس، بعدين غيّر الحالة مرة واحدة.'); }
-   if(http!==0 && http<300){ /* saved */ }
-   else { tomcoAlert(t2('الحالة اتحفظت في الهاتف بس - ما وصلت السحابة!\nالعرض: #'+id+' -> "'+s+'"\nنتيجة السحابة: HTTP '+(http||'لا يوجد اتصال')+'\n'+(errText?errText.slice(0,300):'')+'\n\nالحالة محفوظة في الهاتف وحتتحاول تترفع تلقائياً.','Status saved locally only - not in cloud!\nOffer #'+id+' -> "'+s+'"\nCloud result: HTTP '+(http||'no connection')+'\n'+(errText?errText.slice(0,300):''))); }
-   try{ if(window.tomcoRenderStatusDiag) window.tomcoRenderStatusDiag(); }catch(e){}
- };
+window.changeStatus=async function(id,s){
+  const p=products.find(x=>x.id==id); if(p){ p.status=s; p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; }
+  if(db){ try{ await updateDoc(doc(db,"products",String(id)),{status:s,soldAt:p?p.soldAt:null}); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin(); return; }catch(e){
+    /* V106: SDK update failed (rules require login) - REST fallback with owner token */
+    try{
+      var _h=await window.tomcoAuthHeadersAsync();
+      var _fields={status:{stringValue:String(s)}, soldAt:(p&&p.soldAt!=null)?{integerValue:String(p.soldAt)}:{nullValue:null}};
+      var _r=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))+'?updateMask.fieldPaths=status&updateMask.fieldPaths=soldAt', {method:'PATCH', headers:Object.assign({'Content-Type':'application/json'}, _h), body:JSON.stringify({fields:_fields})});
+      if(_r.ok){ try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e2){} render(); renderAdmin(); return; }
+    }catch(e2){}
+  } }
+  localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
+};
 const _origAdd = window.addProduct;
 window.addProduct=async function(){
   let ar=document.getElementById('a-title-ar').value.trim(), en=document.getElementById('a-title-en').value.trim()||ar,
@@ -2190,24 +1896,24 @@ window.addProduct=async function(){
   var _found2=false;
   try{
     for(var _try=0; _try<2 && !_found2; _try++){
-      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {cache:'no-store', headers:{'Cache-Control':'no-cache, no-store', 'Pragma':'no-cache'}}); if(_chk.ok) _found2=true; }catch(e){}
+      try{ var _chk=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id))); if(_chk.ok) _found2=true; }catch(e){}
       if(!_found2 && _try===0){ await new Promise(function(r){setTimeout(r,1500);}); }
     }
   }catch(e){}
   if(!_found2){
-    if(!products.find(function(x){return x.id==id;})){if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np);}
+    if(!products.find(function(x){return x.id==id;})){products.unshift(np);}
     try{localStorage.setItem('tomco_products',JSON.stringify(products));}catch(e){} render();renderAdmin();
     tomcoAlert(t2('تحذير: العرض اتحفظ لكن ما ظهر في قائمة السحابة بعد - حدّث الصفحة وشوف القائمة، ولو ما ظهر أضفو تاني','Warning: saved but NOT confirmed in the cloud list - reload and check; if missing, add it again'));
     return;
   }
-  ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers(); if(!products.find(function(x){return x.id==id;})){if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np);} localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }catch(e){
+  ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let e=document.getElementById(x); if(e) e.value='';}); if(window.clearImgPickers) window.clearImgPickers(); if(!products.find(function(x){return x.id==id;})){products.unshift(np);} localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin(); tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return; }catch(e){
     /* V106: SDK setDoc failed (rules now require owner login). REST fallback with token. */
     try{
       var _rb=await window.__cloudSaveProduct(np, gallery);
       if(_rb && _rb.ok){
         ['a-title-ar','a-title-en','a-price','a-city','a-desc','a-opts'].forEach(x=>{let _e=document.getElementById(x); if(_e) _e.value='';});
         if(window.clearImgPickers) window.clearImgPickers();
-        if(!products.find(function(x){return x.id==id;})){if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np);}
+        if(!products.find(function(x){return x.id==id;})){products.unshift(np);}
         localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
         tomcoAlert(t2('تمت إضافة العرض ✅ وظهر لكل الزوار','Offer added ✅ and visible to all visitors')); return;
       }
@@ -2215,7 +1921,7 @@ window.addProduct=async function(){
     }catch(_e2){ tomcoAlert(t2('تعذر الحفظ في السحابة:\n'+(_e2.message||_e2),'Could not save to the cloud:\n'+(_e2.message||_e2))); return; }
   } }
   if(!db){ tomcoAlert(t2('Firebase غير متصل - المنتج حيتحفظ في هاتفك فقط وما حيظهر للزوار','Firebase NOT connected - product will save locally only and will NOT show to visitors')); }
-  if(np && !np.createdAt) np.createdAt = Date.now(); products.unshift(np); localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
+  products.unshift(np); localStorage.setItem('tomco_products',JSON.stringify(products)); render(); renderAdmin();
 };
 window.uploadGalleryToStorage=async function /* TOMCO V109 - DEPRECATED: kept for now, NO callers. Delete only after V109 is tested. */(offerId, gallery){ /* TOMCO V84 - Images go to Supabase Storage, Firestore stores URLs only (max 6) */
   try{
@@ -2356,22 +2062,7 @@ window.tomcoDeleteOfferImages=async function(urls){
 window.fbStatus=()=> db ? t("Firebase متصل ✅","Firebase connected ✅") : t("Firebase غير متصل - يعمل محليا","Firebase offline - working locally");
 </script>
 <script>
-/* TOMCO V219 - اقتل الـ Service Worker نهائياً: هو اللي كان بيعتَرض قراءات Firestore
-   وبيخدمها مكوّشة، فكل تحقق كان بيرجع "متاح" القديم رغم نجاح الدفع (HTTP 200).
-   بعد القتل، كل القراءات بتمشي للشبكة مباشرة. */
-try{
-  if('serviceWorker' in navigator){
-    if(!sessionStorage.getItem('tomco_sw_killed_v219')){
-      sessionStorage.setItem('tomco_sw_killed_v219','1');
-      Promise.all([
-        ('caches' in window)?caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).catch(function(){}) : Promise.resolve(),
-        navigator.serviceWorker.getRegistrations().then(function(rs){ return Promise.all(rs.map(function(r){ return r.unregister(); })); }).catch(function(){})
-      ]).then(function(){ location.reload(); }).catch(function(){ location.reload(); });
-    } else {
-      navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try{ r.unregister(); }catch(e){} }); }).catch(function(){});
-    }
-  }
-}catch(e){}
+if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('/sw.js').then(function(reg){ reg.update(); setInterval(function(){ reg.update(); }, 60000); }).catch(function(e){}); }); let _reloading=false; navigator.serviceWorker.addEventListener('controllerchange', function(){ if(_reloading) return; _reloading=true; location.reload(); }); }
 document.addEventListener('visibilitychange',function(){if(!document.hidden){try{render();}catch(e){}}});
 </script>
 <script>
@@ -2956,7 +2647,7 @@ function applyServerCashBuy(data){
     } catch(e){}
   }
   try { fetchServer(); } catch(e){}
-  setInterval(function(){ try { fetchServer(); } catch(e){} }, 60 * 1000);
+  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V223 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -2986,7 +2677,7 @@ function applyServerCashBuy(data){
   
   /* طبّق سعر السيرفر فوراً + كل 60 ثانية كضمان */
   try { applyServer(); } catch(e){}
-  setInterval(function(){ try { applyServer(); } catch(e){} }, 60 * 1000);
+  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V223 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -3114,8 +2805,8 @@ async function uploadToSupabase(file){
 /* TOMCO V198 - last-update only + karat 24 + gold from avg sell + 60s refresh */
 (function(){
   window.TOMCO_V60 = true;
-  window.tomcoLowestBuy = 12035;
-  window.tomcoGoldOunceUSD = 3780.60;
+  window.tomcoLowestBuy = 11560;
+  window.tomcoGoldOunceUSD = 3771;
   function calcGold24(){ if(!window.tomcoCashBuy && window.tomcoGold && window.tomcoGold.price) return window.tomcoGold.price; return Math.round(window.tomcoGoldOunceUSD / 31.1035 * (window.tomcoCashBuy||window.tomcoLowestBuy)); }
   window.calcGold24 = calcGold24;
   try{ var _cb=JSON.parse(localStorage.getItem('tomco_cash_buy')||'null'); if(_cb) window.tomcoCashBuy=_cb; }catch(e){} window.tomcoGold = { price: calcGold24(), date: (function(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();})() };
@@ -3368,7 +3059,7 @@ window.deleteMessage = async function(id){
     }).catch(function(){});
   }
   apply();
-  setInterval(apply, 60*1000);
+  setInterval(apply, 900000);
 })();
 </script>
 
@@ -3393,52 +3084,22 @@ window.deleteMessage = async function(id){
   var tries = 0; var wait = setInterval(function(){ tries++; if(getClient() || tries > 20){ clearInterval(wait); tomcoTrackVisitor(); } }, 500);
   function tomcoFormatNum(n){ n = Number(n)||0; if(n < 1000) return String(n); if(n < 1000000) return (n/1000).toFixed(1).replace(/\.0$/,'') + 'K'; if(n < 1000000000) return (n/1000000).toFixed(1).replace(/\.0$/,'') + 'M'; return (n/1000000000).toFixed(1).replace(/\.0$/,'') + 'B'; }
   function tomcoSetNum(id, n){ var el = document.getElementById(id); if(el){ el.textContent = tomcoFormatNum(n); el.title = String(n); } }
-  /* TOMCO V207 - اصلاح فرق الارقام بين الزائر والادارة - مصدر واحد للكل
-     الاسباب الثلاثة اللي كانت بتخلي الزائر يشوف اكتر من الادارة:
-     1) select() بدون range بيرجع اول 1000 صف بس (حد Supabase الافتراضي) - لو الزوار اكتر من 1000، الرقم كان بيتقطع بشكل عشوائي.
-     2) زوار اليوم كان بيتحسب من created_at (اول زيارة) مش last_seen - الزائر الراجع اليوم كان ما بيتحسب زائر اليوم، واليوم كان بيتحسب بمنطقة جهاز كل واحد (toDateString).
-     3) ما كان فيه طابع زمني - الادارة كانت بتقارن رقم قديم برقم الزائر الجديد، فبتبدو الارقام مختلفة وهي بس فرق توقيت.
-     الحل: عدّاد من السيرفر (count exact) بدون تحميل الصفوف، اليوم = last_seen من بداية اليوم بتوقيت الخرطوم (UTC+2)، وطابع اخر تحديث واحد في الصندوقين.
-  */
-  window.tomcoStatsLast = null;
   window.tomcoLoadStats = async function(){
     try{
       var client = getClient(); if(!client) return null;
-      var now = new Date();
-      var kh = new Date(now.getTime() + (2*60 + now.getTimezoneOffset())*60*1000);
-      kh.setHours(0,0,0,0);
-      var dayStartUTC = new Date(kh.getTime() - (2*60 + now.getTimezoneOffset())*60*1000).toISOString();
-      var activeSince = new Date(now.getTime() - 5*60*1000).toISOString();
-      var rTotal = await client.from('site_visitors').select('session_id', {count:'exact', head:true});
-      if(rTotal.error) throw rTotal.error;
-      var rActive = await client.from('site_visitors').select('session_id', {count:'exact', head:true}).gte('last_seen', activeSince);
-      if(rActive.error) throw rActive.error;
-      var rToday = await client.from('site_visitors').select('session_id', {count:'exact', head:true}).gte('last_seen', dayStartUTC);
-      if(rToday.error) throw rToday.error;
-      var active = rActive.count || 0, today = rToday.count || 0, total = rTotal.count || 0;
+      var res = await client.from('site_visitors').select('session_id,last_seen,created_at');
+      if(res.error) throw res.error;
+      var data = res.data || []; var now = new Date();
+      var active = data.filter(function(v){ return (now - new Date(v.last_seen)) < 5*60*1000; }).length;
+      var today = data.filter(function(v){ return new Date(v.created_at).toDateString() === now.toDateString(); }).length;
       tomcoSetNum('tomcoActiveNow', active);
       tomcoSetNum('tomcoTodayVisitors', today);
-      tomcoSetNum('tomcoTotalVisitors', total);
+      tomcoSetNum('tomcoTotalVisitors', data.length);
       tomcoSetNum('tomcoActiveNowGlobal', active);
       tomcoSetNum('tomcoTodayVisitorsGlobal', today);
-      tomcoSetNum('tomcoTotalVisitorsGlobal', total);
-      window.tomcoStatsLast = {active:active, today:today, total:total, at: Date.now()};
-      var stamp = '🕒 اخر تحديث: ' + now.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-      ['tomcoStatsStamp','tomcoStatsStampGlobal'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent = stamp; });
-      return window.tomcoStatsLast;
-    }catch(e){
-      try{
-        var client2 = getClient(); if(!client2) return null;
-        var res = await client2.from('site_visitors').select('session_id,last_seen,created_at');
-        if(res.error) throw res.error;
-        var data = res.data || []; var now2 = new Date();
-        var active2 = data.filter(function(v){ return (now2 - new Date(v.last_seen)) < 5*60*1000; }).length;
-        var today2 = data.filter(function(v){ return (now2 - new Date(v.last_seen)) < 24*60*60*1000; }).length;
-        tomcoSetNum('tomcoActiveNow', active2); tomcoSetNum('tomcoTodayVisitors', today2); tomcoSetNum('tomcoTotalVisitors', data.length);
-        tomcoSetNum('tomcoActiveNowGlobal', active2); tomcoSetNum('tomcoTodayVisitorsGlobal', today2); tomcoSetNum('tomcoTotalVisitorsGlobal', data.length);
-        return {active:active2, today:today2, total:data.length};
-      }catch(e2){ return null; }
-    }
+      tomcoSetNum('tomcoTotalVisitorsGlobal', data.length);
+      return {active:active, today:today, total:data.length};
+    }catch(e){ return null; }
   };
   // منع التكرار: لو لوحة المالك ظاهرة، أخفي لوحة الزوار العامة
   function fixDuplicate(){
