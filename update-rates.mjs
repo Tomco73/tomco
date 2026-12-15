@@ -155,8 +155,8 @@ async function main() {
       formula: `إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * ${avg}`,
       note: "الفوترة في V198 شغالة على نفس متوسط البيع - ما على أعلى سعر ولا السعر القديم 12990"
     },
-    update_interval_seconds: 900  // 15 دقيقة,
-    price_update_interval_seconds: 900  // 15 دقيقة
+    update_interval_seconds: 900, // 15 دقيقة
+    price_update_interval_seconds: 900 // 15 دقيقة
   };
 
   fs.writeFileSync('rates.json', JSON.stringify(data, null, 2), 'utf-8');
