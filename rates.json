@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-15T21:45:26.533Z",
-  "date": "2026-12-15",
+  "updated_at": "2026-12-16T06:38:42.700Z",
+  "date": "2026-12-16",
   "currency": "SDG",
   "method": "average_sell_only",
-  "rule": "كل المصادر موجودة عدا Empulse - محذوف نهائي - الشغل كله على متوسط البيع فقط",
+  "rule": "كل المصادر موجودة عدا Empulse - محذوف نهائي - الشغل كله على متوسط البيع فقط - المصدر الفاشل يخرج من المتوسط",
   "deleted_sources": [
     {
       "name": "Empulse.ai",
@@ -12,77 +12,105 @@
       "do_not_readd": true
     }
   ],
-  "excluded_sources": [],
+  "excluded_sources": [
+    {
+      "name": "Binance P2P",
+      "name_ar": "بينانس P2P",
+      "status": "failed"
+    },
+    {
+      "name": "Mtgr-SD",
+      "name_ar": "متجر السودان",
+      "status": "failed"
+    },
+    {
+      "name": "ETCurrency",
+      "name_ar": "إي تي كيرنسي",
+      "status": "failed"
+    },
+    {
+      "name": "Sudan Akhbar",
+      "name_ar": "أخبار السودان",
+      "status": "failed"
+    },
+    {
+      "name": "Sudan Akhbar USDT",
+      "name_ar": "أخبار السودان USDT",
+      "status": "failed"
+    }
+  ],
   "usdt_sdg": {
-    "average_sell": 12035,
-    "average_sell_rounded": 12035,
+    "average_sell": 9181,
+    "average_sell_rounded": 9181,
     "sources_count_total": 6,
-    "sources_count_with_price_now": 6,
+    "sources_count_with_price_now": 1,
     "sources": [
+      {
+        "name": "Binance P2P",
+        "name_ar": "بينانس P2P",
+        "sell": null,
+        "url": "p2p.binance.com",
+        "status": "failed"
+      },
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
-        "sell": 12071.7,
+        "sell": 9181,
         "url": "ratesudan.com",
         "status": "active"
       },
       {
         "name": "Mtgr-SD",
         "name_ar": "متجر السودان",
-        "sell": 11300,
+        "sell": null,
         "url": "mtgr-sd.com",
-        "status": "active"
-      },
-      {
-        "name": "Binance P2P",
-        "name_ar": "بينانس P2P",
-        "sell": 12160.3,
-        "status": "active"
+        "status": "failed"
       },
       {
         "name": "ETCurrency",
         "name_ar": "إي تي كيرنسي",
-        "sell": 12240,
-        "status": "active"
+        "sell": null,
+        "url": "etcurrency.com",
+        "status": "failed"
       },
       {
         "name": "Sudan Akhbar",
         "name_ar": "أخبار السودان",
-        "sell": 12265,
-        "status": "active",
-        "url": "sudanakhbar.com"
+        "sell": null,
+        "url": "sudanakhbar.com",
+        "status": "failed"
       },
       {
         "name": "Sudan Akhbar USDT",
         "name_ar": "أخبار السودان USDT",
-        "sell": 12170,
-        "status": "active",
-        "url": "sudanakhbar.com"
+        "sell": null,
+        "url": "sudanakhbar.com",
+        "status": "failed"
       }
     ],
-    "calculation": "(12071.7 + 11300 + 12160.3 + 12240 + 12265 + 12170) / 6 = 12035",
+    "calculation": "(9181) / 1 = 9181",
     "formula": "متوسط البيع = مجموع أسعار البيع من كل المصادر ÷ عددها"
   },
   "usd_sdg": {
-    "sell_average": 12035
+    "sell_average": 9181
   },
   "gold": {
     "method": "متوسط البيع فقط",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
-    "average_sell_used": 12035,
+    "average_sell_used": 9181,
     "ounce_usd": null,
     "gram_24_sdg": null
   },
   "offers": {
     "method": "متوسط البيع فقط",
-    "formula": "السعر بالجنيه = السعر بالدولار * 12035"
+    "formula": "السعر بالجنيه = السعر بالدولار * 9181"
   },
   "invoicing": {
-    "version": "V198",
+    "version": "V227",
     "method": "متوسط البيع فقط",
-    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 12035",
-    "note": "الفوترة في V198 شغالة على نفس متوسط البيع - ما على أعلى سعر ولا السعر القديم 12990"
+    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 9181",
+    "note": "الفوترة شغالة على نفس متوسط البيع - ما على أعلى سعر ولا السعر القديم 12990"
   },
-  "update_interval_seconds": 900,
-  "price_update_interval_seconds": 900
+  "update_interval_seconds": 30,
+  "price_update_interval_seconds": 60
 }
