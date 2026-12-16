@@ -1,6 +1,6 @@
-// TOMCO - update-rates.mjs V227
+// TOMCO - update-rates.mjs V236 - نظام واحد موحد
 // متوسط البيع فقط - كل المصادر حية، لا توجد أسعار ثابتة
-// V227: محاولات ثانية + بديل Jina لو الموقع حظر سيرفر GitHub + حارس أخف
+// V236: نظام واحد موحد + محاولات ثانية + بديل Jina لو الموقع حظر سيرفر GitHub + حارس أخف
 // المصدر الفاشل يخرج من المتوسط ولا يُحسب بسعر قديم
 // 0 مصادر حية = لا نكتب rates.json أبداً (تشغيل فاشل أحسن من سعر مجمد)
 // *** Empulse محذوف نهائي - ممنوع إرجاعو ***
@@ -44,6 +44,21 @@ function extractSell(text) {
 
 function valid(v) { return typeof v === 'number' && isFinite(v) && v > 5000 && v < 60000; }
 
+// مصدر عندو سعرين (كاش + تحويل بنكك) - بناخد متوسط سعرين البيع بتاعو كمصدر واحد
+// عشان فلسفتنا كلها متوسط: متوسط جوه المصدر، بعدين متوسط بين المصادر
+function extractAvgSell(text) {
+  if (!text) return null;
+  const re = /(بيع|sell)[^0-9]{0,30}([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]+)?|[0-9]{4,6}(?:\.[0-9]+)?)/gi;
+  const vals = [];
+  let m;
+  while ((m = re.exec(String(text))) && vals.length < 4) {
+    const v = parseFloat(m[2].replace(/,/g, ''));
+    if (valid(v) && !vals.includes(v)) vals.push(v);
+  }
+  if (!vals.length) return null;
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+
 // Binance P2P - جلب حي حقيقي (نقطة عامة، ما بتحتاج API Key) + محاولة تانية
 async function fetchBinance() {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -85,8 +100,24 @@ async function getAllSellPrices() {
   push('ETCurrency', 'إي تي كيرنسي', extractSell(await fetchPage('https://etcurrency.com/currency/usdt-to-sdg')), 'etcurrency.com');
   push('Sudan Akhbar', 'أخبار السودان', extractSell(await fetchPage('https://sudanakhbar.com/?s=' + encodeURIComponent('سعر الدولار الرقمي USDT السوق الموازي'))), 'sudanakhbar.com');
   push('Sudan Akhbar USDT', 'أخبار السودان USDT', extractSell(await fetchPage('https://sudanakhbar.com/?s=' + encodeURIComponent('سعر USDT'))), 'sudanakhbar.com');
+  // V232: مصادر جديدة من رصد المستخدم - 5 مصادر مضافة
+  push('AlSoug', 'سوق السودان', extractSell(await fetchPage('https://alsoug.com/')), 'alsoug.com');
+  push('ElHasel', 'الحاصل', extractAvgSell(await fetchPage('https://elhasel.com/')), 'elhasel.com');
+  push('Bazaar', 'بازار', extractSell(await fetchPage('https://bazaar.sd/')), 'bazaar.sd');
+  push('Khaligyoun', 'خليجيون', extractAvgSell(await fetchPage('https://khaligyoun.com/')), 'khaligyoun.com');
+  // تداولات نيالا: نشرة من أخبار السودان - مغطاة أصلاً بمصدر أخبار السودان، ما مصدر مستقل
+  push('Jinehna', 'جنيهنا', extractSell(await fetchPage('https://jinehna.vercel.app/currency/USDT')), 'jinehna.vercel.app');
+  // V236: OpenRate محذوف نهائياً - استرجاع المصادر القديمة الوقعت من الـ mjs (موجودة في الجلب داخل التطبيق)
+  push('P2P Army', 'بي تو بي آرمي', extractSell(await fetchPage('https://p2p.army/en/p2p/fiats/SDG')), 'p2p.army');
+  push('Mujaz', 'موجز', extractSell(await fetchPage('https://mujaz.sudanalaan.net/')), 'mujaz.sudanalaan.net');
+  push('Hodhod', 'هدهد', extractSell(await fetchPage('https://hodhodnews.net/')), 'hodhodnews.net');
+  push('Sudan Platform', 'منصة السودان', extractSell(await fetchPage('https://sudanplatform.net/')), 'sudanplatform.net');
+  push('BNPost', 'بي إن بوست', extractSell(await fetchPage('https://bnpost.net/')), 'bnpost.net');
+  push('Sudan Post News', 'سودان بوست نيوز', extractSell(await fetchPage('https://sudanpostnews.com/')), 'sudanpostnews.com');
+  push('RT Media SD', 'آر تي ميديا', extractSell(await fetchPage('https://rtmediasd.net/')), 'rtmediasd.net');
+  push('Aluom', 'الألوم', extractSell(await fetchPage('https://akhbar.aluom.net/')), 'akhbar.aluom.net');
 
-  // جنيهنا / OKX / KuCoin - معلّقين لحد ما يتوفر رابط حي موثوق
+  // OKX / KuCoin - معلّقين لحد ما يتوفر رابط حي موثوق
   // *** Empulse محذوف نهائي - لا تضيفو هنا أبداً ***
   return sources;
 }
@@ -98,24 +129,31 @@ async function main() {
   console.log('المصادر الحية:', live.map(s => `${s.name_ar}:${s.sell}`).join(' | ') || 'لا يوجد');
   console.log('المصادر الفاشلة:', sources.filter(s => !valid(s.sell)).map(s => s.name_ar).join(' ، ') || 'لا يوجد');
 
-  // حارس 1: صفر مصادر حية = لا نكتب شيئاً
-  if (live.length < 1) {
-    console.error('❌ فشل التحديث: 0 مصادر حية - rates.json ما اتكتب عشان السعر ما يتجمد');
-    process.exit(1);
+  // V236 نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني
+  // القاعدة: أول 3 أسعار بيع مختلفة (بترتيب أولوية المصادر) -> ناخد أقل واحد فيهم
+  // نفس القاعدة بتتطبق على باقي العملات: كلها بتتشتق من الدولار الموحد
+  let oldData = null;
+  try { oldData = JSON.parse(fs.readFileSync('rates.json', 'utf-8')); } catch {}
+  const oldAvg = oldData?.usdt_sdg?.unified_sell || oldData?.usdt_sdg?.average_sell || oldData?.usd_sdg?.sell_average || null;
+  const oldSources = (oldData?.usdt_sdg?.sources || []).filter(s => valid(s.sell)).map(s => s.sell);
+  const pool = [];
+  const seen = new Set();
+  for (const s of live) { if (!seen.has(s.sell)) { seen.add(s.sell); pool.push(s.sell); } if (pool.length >= 3) break; }
+  // لو الحي أقل من 3 - التاريخي يشيل: نكمل من مصادر rates.json القديم
+  let fallbackUsed = false;
+  if (pool.length < 3) {
+    for (const v of oldSources) { if (!seen.has(v)) { seen.add(v); pool.push(v); } if (pool.length >= 3) break; }
+    if (pool.length > live.filter((s, i, a) => a.findIndex(x => x.sell === s.sell) === i).length) fallbackUsed = true;
   }
-
-  const sum = live.reduce((a, s) => a + s.sell, 0);
-  const avg = Math.round(sum / live.length);
-  console.log(`المعادلة: (${live.map(s => s.sell).join(' + ')}) / ${live.length} = ${avg}`);
-
-  // حارس 2: لو المتوسط الجديد بعيد أكثر من 30% عن القديم، غالباً رقم غلط من الصفحة - نرفض الكتابة
-  let oldAvg = null;
-  try { const old = JSON.parse(fs.readFileSync('rates.json', 'utf-8')); oldAvg = old?.usdt_sdg?.average_sell || old?.usd_sdg?.sell_average || null; } catch {}
-  if (oldAvg && Math.abs(avg - oldAvg) / oldAvg > 0.30) {
-    console.error(`❌ رفض الكتابة: المتوسط الجديد ${avg} بعيد ${Math.round(Math.abs(avg - oldAvg) / oldAvg * 100)}% عن القديم ${oldAvg} - غالباً رقم غلط من صفحة`);
-    process.exit(1);
-  }
-  console.log('متوسط البيع =', avg);
+  let avg = null;
+  if (pool.length) avg = Math.min(...pool.slice(0, 3));
+  // لو الحي صفر تماماً - التاريخي يشيل كلياً
+  if (avg === null && oldAvg) { avg = oldAvg; fallbackUsed = true; }
+  if (avg === null) { console.error('❌ لا حي ولا تاريخي - rates.json ما اتكتب'); process.exit(1); }
+  avg = Math.round(avg);
+  // حارس: لو الموحد بعيد أكثر من 30% عن القديم - التاريخي يشيل (ما نرفض الكتابة)
+  if (oldAvg && Math.abs(avg - oldAvg) / oldAvg > 0.30 && live.length) { console.error(`⚠️ الموحد ${avg} بعيد عن القديم ${oldAvg} - التاريخي شايل`); avg = oldAvg; fallbackUsed = true; }
+  console.log(`القاعدة الموحدة: أول 3 بيع مختلفة [${pool.slice(0, 3).join(' ، ')}] -> الأقل = ${avg} | تاريخي: ${fallbackUsed}`);
 
   // سعر الذهب - حي من goldprice.org، وإلا من rates.json القديم
   let goldOunceUSD = null;
@@ -132,24 +170,28 @@ async function main() {
     updated_at: new Date().toISOString(),
     date: new Date().toISOString().slice(0, 10),
     currency: 'SDG',
-    method: 'average_sell_only',
-    rule: 'كل المصادر موجودة عدا Empulse - محذوف نهائي - الشغل كله على متوسط البيع فقط - المصدر الفاشل يخرج من المتوسط',
+    method: 'unified_single_system',
+    rule: 'نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الأقل - الذهب = أونصة × الموحد - Empulse و OpenRate محذوفين نهائياً',
     deleted_sources: [
-      { name: 'Empulse.ai', name_ar: 'إمبلس', reason: 'حذف نهائي - سعرو 6200 بعيد جدا عن السوق', do_not_readd: true }
+      { name: 'Empulse.ai', name_ar: 'إمبلس', reason: 'حذف نهائي - سعرو 6200 بعيد جدا عن السوق', do_not_readd: true },
+      { name: 'OpenRate', name_ar: 'أوبن ريت', reason: 'حذف نهائي - مدى واسع 10985-15485 ما بيتاخد بيه', do_not_readd: true }
     ],
     excluded_sources: sources.filter(s => !valid(s.sell)).map(s => ({ name: s.name, name_ar: s.name_ar, status: 'failed' })),
     usdt_sdg: {
+      unified_sell: avg,
       average_sell: avg,
       average_sell_rounded: avg,
+      first_three_sell: pool.slice(0, 3),
+      fallback_historical: fallbackUsed,
       sources_count_total: sources.length,
       sources_count_with_price_now: live.length,
       sources: sources,
-      calculation: `(${live.map(s => s.sell).join(' + ')}) / ${live.length} = ${avg}`,
-      formula: 'متوسط البيع = مجموع أسعار البيع من كل المصادر ÷ عددها'
+      calculation: `أول 3 بيع مختلفة [${pool.slice(0, 3).join(' ، ')}] -> الأقل = ${avg}`,
+      formula: 'السعر الموحد = أقل واحد من أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم'
     },
-    usd_sdg: { sell_average: avg },
+    usd_sdg: { sell_average: avg, unified_sell: avg },
     gold: {
-      method: 'متوسط البيع فقط',
+      method: 'موحد مع USDT والموازي',
       formula: 'سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع',
       average_sell_used: avg,
       ounce_usd: goldOunceUSD,
@@ -157,13 +199,13 @@ async function main() {
     },
     offers: { method: 'متوسط البيع فقط', formula: `السعر بالجنيه = السعر بالدولار * ${avg}` },
     invoicing: {
-      version: 'V227',
-      method: 'متوسط البيع فقط',
+      version: 'V236',
+      method: 'موحد - نفس السعر الموحد',
       formula: `إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * ${avg}`,
-      note: 'الفوترة شغالة على نفس متوسط البيع - ما على أعلى سعر ولا السعر القديم 12990'
+      note: 'الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد'
     },
-    update_interval_seconds: 30,
-    price_update_interval_seconds: 60
+    update_interval_seconds: 900, // كل 15 دقيقة
+    price_update_interval_seconds: 900 // كل 15 دقيقة
   };
 
   fs.writeFileSync('rates.json', JSON.stringify(data, null, 2), 'utf-8');

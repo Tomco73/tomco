@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<!-- TOMCO V235 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على متوسط البيع -->
+<!-- TOMCO V236 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على السعر الموحد -->
 <script>
 /* TOMCO V198 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
@@ -548,7 +548,11 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <a class="yt" href="#" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.509A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.123 2.136c1.872.509 9.377.509 9.377.509s7.505 0 9.377-.509A3.02 3.02 0 0 0 23.5 17.81C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
 </div>
 
-<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V235" data-en="© 2026 TOMCO - Exclusive Showroom • V235">© 2026 تومكو - المعرض الحصري • V235</span></div>
+<div style="text-align:center;padding:14px 10px;background:#0A1628;border-top:2px solid #FFD700">
+<div style="display:inline-block;background:#FFD700;color:#0A1628;font-weight:900;font-size:20px;padding:6px 22px;border-radius:22px">تومكو V236</div>
+<div style="color:#fff;font-size:13px;margin-top:8px;line-height:1.7"><span data-ar="🆕 الجديد في هذي النسخة: نظام واحد موحد — USDT والموازي رقم واحد | أول 3 بيع مختلفة ← الأقل | الذهب يتحرك مع الموحد | تحديث كل 15 دقيقة" data-en="🆕 New in this version: one unified system — USDT and parallel are one price | lowest of first 3 different sell prices | gold moves with it | updates every 15 minutes">🆕 الجديد في هذي النسخة: نظام واحد موحد — USDT والموازي رقم واحد | أول 3 بيع مختلفة ← الأقل | الذهب يتحرك مع الموحد | تحديث كل 15 دقيقة</span></div>
+<div style="color:#aaa;font-size:11px;margin-top:6px"><span data-ar="© 2026 تومكو - المعرض الحصري • بُنيت 16 ديسمبر 2026" data-en="© 2026 TOMCO - Exclusive Showroom • Built 16 Dec 2026">© 2026 تومكو - المعرض الحصري • بُنيت 16 ديسمبر 2026</span></div>
+</div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
 <a class="wa-float" href="https://wa.me/249902409032?text=مرحبا%20تومكو"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
@@ -984,7 +988,7 @@ async function fetchSudaneseBankRates(){
   function parseBankText(txt){
     bankNames.forEach(function(bn){
       var idx=txt.indexOf(bn);
-      if(idx>-1){ var seg=txt.slice(idx, idx+500); var nums=(seg.match(/[\d,]+\.[\d]+|[\d,]{4,}/g)||[]).map(function(x){ return parseFloat(x.replace(/,/g,'')); }).filter(function(n){ return n>1000&&n<60000; }); if(nums.length) sells.push(nums[0]); /* V235: اول رقم بعد اسم البنك */ }
+      if(idx>-1){ var seg=txt.slice(idx, idx+500); var nums=(seg.match(/[\d,]+\.[\d]+|[\d,]{4,}/g)||[]).map(function(x){ return parseFloat(x.replace(/,/g,'')); }).filter(function(n){ return n>1000&&n<60000; }); if(nums.length) sells.push(nums[0]); /* V236: اول رقم بعد اسم البنك */ }
     });
   }
   function stripTags(t){ return t.replace(/<[^>]+>/g,' '); }
@@ -1051,11 +1055,11 @@ async function fetchLiveRates(){
       try{
         var rp=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(pages[pi]));
         var txt=await rp.text();
-        var _br=/شراء[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _bm=_br.exec(txt); if(_bm){ var _bv=parseFloat(_bm[1].replace(/,/g,'')); if(_bv>5000&&_bv<60000) buyCands.push(_bv); } var _sr=/بيع[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _sm=_sr.exec(txt); if(_sm){ var _sv=parseFloat(_sm[1].replace(/,/g,'')); if(_sv>5000&&_sv<60000) sellCands.push(_sv); } /* V235: اول بيع بس من كل صفحة - قبل كده كان بيجمع كل كلمة بيع حتى من اخبار اليورو والعربات */ // المعادلة الجديدة: اجمع عروض البيع من كل الصفحات
+        var _br=/شراء[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _bm=_br.exec(txt); if(_bm){ var _bv=parseFloat(_bm[1].replace(/,/g,'')); if(_bv>5000&&_bv<60000) buyCands.push(_bv); } var _sr=/بيع[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _sm=_sr.exec(txt); if(_sm){ var _sv=parseFloat(_sm[1].replace(/,/g,'')); if(_sv>5000&&_sv<60000) sellCands.push(_sv); } /* V236: اول بيع بس من كل صفحة - قبل كده كان بيجمع كل كلمة بيع حتى من اخبار اليورو والعربات */ // المعادلة الجديدة: اجمع عروض البيع من كل الصفحات
         
       }catch(e){}
     }
-    /* V235: نظام واحد موحد - USDT والموازي حوض واحد، الأول يشيل التاني */
+    /* V236: نظام واحد موحد - USDT والموازي حوض واحد، الأول يشيل التاني */
     /* القاعدة: أول 3 أسعار بيع مختلفة -> الأقل فيهم. باقي العملات بتتشتق من الدولار الموحد فالقاعدة بتتنقل ليها كلها */
     var _pool=[], _seen={}; sellCands.forEach(function(x){ if(!_seen[x]){ _seen[x]=1; _pool.push(x); } });
     var _first3=_pool.slice(0,3);
@@ -1063,11 +1067,11 @@ async function fetchLiveRates(){
     /* لو الحي أقل من 3 - التاريخي يشيل: نكمل من rates.json / آخر قيمة محفوظة */
     var _hist=[]; try{ var _h1=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null'); if(_h1) _hist.push(_h1); }catch(e){} try{ var _h2=JSON.parse(localStorage.getItem('tomco_usdt_avg')||'null'); if(_h2&&_h2.price) _hist.push(_h2.price); }catch(e){} if(window.tomcoHistoricalSell) _hist.push(window.tomcoHistoricalSell);
     if(_pool.length<3){ _hist.forEach(function(v){ if(_pool.indexOf(v)===-1) _pool.push(v); }); _first3=_pool.slice(0,3); if(_first3.length) cashBuy=Math.min.apply(null,_first3); }
-    try{ var _lastAvg=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null'); if(cashBuy&&_lastAvg&&Math.abs(cashBuy-_lastAvg)/_lastAvg>0.25) cashBuy=_lastAvg; }catch(e){} /* V235: حارس 25% - لو الموحد بعيد شديد التاريخي يشيل ما بنلغي السعر */
-    var usdtAvg=cashBuy; /* V235: نفس المتوسط المفلتر */
+    try{ var _lastAvg=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null'); if(cashBuy&&_lastAvg&&Math.abs(cashBuy-_lastAvg)/_lastAvg>0.25) cashBuy=_lastAvg; }catch(e){} /* V236: حارس 25% - لو الموحد بعيد شديد التاريخي يشيل ما بنلغي السعر */
+    var usdtAvg=cashBuy; /* V236: نفس المتوسط المفلتر */
     if(usdtAvg) window.tomcoHighestUSDT=Math.round(usdtAvg*100)/100;
     var bankAnchor=null;
-    try{ var _bs=await fetchSudaneseBankRates(); if(_bs.length){ var _sb=_bs.slice().sort(function(a,b){return a-b;}); bankAnchor=_sb[Math.floor(_sb.length/2)]; } }catch(e){} try{ var _lastOff=null; (window.tomcoRates||[]).forEach(function(rt){ if(rt.code==='USD') _lastOff=rt.official; }); if(bankAnchor&&_lastOff&&Math.abs(bankAnchor-_lastOff)/_lastOff>0.25) bankAnchor=null; }catch(e){} /* V235: الرسمي 9518 المزيف اترفض */
+    try{ var _bs=await fetchSudaneseBankRates(); if(_bs.length){ var _sb=_bs.slice().sort(function(a,b){return a-b;}); bankAnchor=_sb[Math.floor(_sb.length/2)]; } }catch(e){} try{ var _lastOff=null; (window.tomcoRates||[]).forEach(function(rt){ if(rt.code==='USD') _lastOff=rt.official; }); if(bankAnchor&&_lastOff&&Math.abs(bankAnchor-_lastOff)/_lastOff>0.25) bankAnchor=null; }catch(e){} /* V236: الرسمي 9518 المزيف اترفض */
     if(!bankAnchor){ try{ var _bok=await fetchBankOfKhartoumRates(); if(_bok&&_bok.USD) bankAnchor=_bok.USD; }catch(e){} }
     var officialUSD=bankAnchor||null;
     if(off&&officialUSD){
@@ -1083,7 +1087,7 @@ async function fetchLiveRates(){
         var perUSD2=(off&&off[rt.code])?off[rt.code]:null;
         if(perUSD2){ rt.parallel=Math.round((cashBuy/perUSD2)*100)/100; }
       });
-      /* V235: الذهب يتحرك مع الموازي طوالي - ما بيستنى جلب الاونصة */ try{ var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD'); var jg=await rg.json(); var oz=jg&&jg.items&&jg.items[0]&&(jg.items[0].xauPrice||jg.items[0].currUSD); if(oz) window.tomcoGoldOunceUSD=oz; }catch(e){} if(cashBuy){ var _oz=window.tomcoGoldOunceUSD||3771; window.tomcoGoldOunceUSD=_oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cashBuy)); }catch(e){} var _nw=new Date(); window.tomcoGold={price:Math.round((_oz/31.1035)*(cashBuy)), date:_nw.getDate()+'/'+(_nw.getMonth()+1)+'/'+_nw.getFullYear()}; } 
+      /* V236: الذهب يتحرك مع الموازي طوالي - ما بيستنى جلب الاونصة */ try{ var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD'); var jg=await rg.json(); var oz=jg&&jg.items&&jg.items[0]&&(jg.items[0].xauPrice||jg.items[0].currUSD); if(oz) window.tomcoGoldOunceUSD=oz; }catch(e){} if(cashBuy){ var _oz=window.tomcoGoldOunceUSD||3771; window.tomcoGoldOunceUSD=_oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cashBuy)); }catch(e){} var _nw=new Date(); window.tomcoGold={price:Math.round((_oz/31.1035)*(cashBuy)), date:_nw.getDate()+'/'+(_nw.getMonth()+1)+'/'+_nw.getFullYear()}; } 
     }
     if(cashBuy||usdtAvg||officialUSD){
       var now2=new Date(); if(!window.tomcoGold) window.tomcoGold={price:0,date:''}; window.tomcoGold.date=now2.getDate()+'/'+(now2.getMonth()+1)+'/'+now2.getFullYear();
@@ -2619,7 +2623,7 @@ function applyServerCashBuy(data){
       if(!cb || cb<=5000 || cb>=60000) return;
       var age = Date.now() - new Date(data.updatedAt||data.updated_at||data.updated).getTime();
       if(isNaN(age) || age<0 || age>24*60*60*1000) return;
-      /* V235: rates.json بقى تاريخي بس - ما بيعرض سعر منافس، بس بيغذي حوض الموحد */
+      /* V236: rates.json بقى تاريخي بس - ما بيعرض سعر منافس، بس بيغذي حوض الموحد */
       window.tomcoHistoricalSell = cb;
       try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cb)); }catch(e){}
       /* لو الموحد لسه ما اشتغل - شغلو هسي بالحوض التاريخي */
@@ -2636,7 +2640,7 @@ function applyServerCashBuy(data){
     } catch(e){}
   }
   try { fetchServer(); } catch(e){}
-  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V235 - كل 15 دقيقة
+  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V236 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -2666,7 +2670,7 @@ function applyServerCashBuy(data){
   
   /* طبّق سعر السيرفر فوراً + كل 60 ثانية كضمان */
   try { applyServer(); } catch(e){}
-  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V235 - كل 15 دقيقة
+  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V236 - كل 15 دقيقة
 })();
 </script>
 <script>
