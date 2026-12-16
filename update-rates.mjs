@@ -1,6 +1,6 @@
-// TOMCO - update-rates.mjs V237 - نظام واحد موحد
+// TOMCO - update-rates.mjs V238 - نظام واحد موحد
 // متوسط البيع فقط - كل المصادر حية، لا توجد أسعار ثابتة
-// V237: نظام واحد موحد + محاولات ثانية + بديل Jina لو الموقع حظر سيرفر GitHub + حارس أخف
+// V238: نظام واحد موحد + محاولات ثانية + بديل Jina لو الموقع حظر سيرفر GitHub + حارس أخف
 // المصدر الفاشل يخرج من المتوسط ولا يُحسب بسعر قديم
 // 0 مصادر حية = لا نكتب rates.json أبداً (تشغيل فاشل أحسن من سعر مجمد)
 // *** Empulse محذوف نهائي - ممنوع إرجاعو ***
@@ -107,7 +107,7 @@ async function getAllSellPrices() {
   push('Khaligyoun', 'خليجيون', extractAvgSell(await fetchPage('https://khaligyoun.com/')), 'khaligyoun.com');
   // تداولات نيالا: نشرة من أخبار السودان - مغطاة أصلاً بمصدر أخبار السودان، ما مصدر مستقل
   push('Jinehna', 'جنيهنا', extractSell(await fetchPage('https://jinehna.vercel.app/currency/USDT')), 'jinehna.vercel.app');
-  // V237: OpenRate محذوف نهائياً - استرجاع المصادر القديمة الوقعت من الـ mjs (موجودة في الجلب داخل التطبيق)
+  // V238: OpenRate محذوف نهائياً - استرجاع المصادر القديمة الوقعت من الـ mjs (موجودة في الجلب داخل التطبيق)
   push('P2P Army', 'بي تو بي آرمي', extractSell(await fetchPage('https://p2p.army/en/p2p/fiats/SDG')), 'p2p.army');
   push('Mujaz', 'موجز', extractSell(await fetchPage('https://mujaz.sudanalaan.net/')), 'mujaz.sudanalaan.net');
   push('Hodhod', 'هدهد', extractSell(await fetchPage('https://hodhodnews.net/')), 'hodhodnews.net');
@@ -129,7 +129,7 @@ async function main() {
   console.log('المصادر الحية:', live.map(s => `${s.name_ar}:${s.sell}`).join(' | ') || 'لا يوجد');
   console.log('المصادر الفاشلة:', sources.filter(s => !valid(s.sell)).map(s => s.name_ar).join(' ، ') || 'لا يوجد');
 
-  // V237 نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني
+  // V238 نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني
   // القاعدة: أول 3 أسعار بيع مختلفة (بترتيب أولوية المصادر) -> ناخد أقل واحد فيهم
   // نفس القاعدة بتتطبق على باقي العملات: كلها بتتشتق من الدولار الموحد
   let oldData = null;
@@ -151,8 +151,7 @@ async function main() {
   if (avg === null && oldAvg) { avg = oldAvg; fallbackUsed = true; }
   if (avg === null) { console.error('❌ لا حي ولا تاريخي - rates.json ما اتكتب'); process.exit(1); }
   avg = Math.round(avg);
-  // حارس: لو الموحد بعيد أكثر من 30% عن القديم - التاريخي يشيل (ما نرفض الكتابة)
-  if (oldAvg && Math.abs(avg - oldAvg) / oldAvg > 0.30 && live.length) { console.error(`⚠️ الموحد ${avg} بعيد عن القديم ${oldAvg} - التاريخي شايل`); avg = oldAvg; fallbackUsed = true; }
+  // V238: الحي يكسب طوالي - مافي حارس بيرجعنا للقديم. التاريخي يشيل بس لو الحي صفر (الحالة دي فوق).
   console.log(`القاعدة الموحدة: أول 3 بيع مختلفة [${pool.slice(0, 3).join(' ، ')}] -> الأقل = ${avg} | تاريخي: ${fallbackUsed}`);
 
   // سعر الذهب - حي من goldprice.org، وإلا من rates.json القديم
@@ -199,7 +198,7 @@ async function main() {
     },
     offers: { method: 'متوسط البيع فقط', formula: `السعر بالجنيه = السعر بالدولار * ${avg}` },
     invoicing: {
-      version: 'V237',
+      version: 'V238',
       method: 'موحد - نفس السعر الموحد',
       formula: `إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * ${avg}`,
       note: 'الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد'
