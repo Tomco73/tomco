@@ -1,14 +1,20 @@
 {
-  "updated_at": "2026-12-16T06:38:42.700Z",
+  "updated_at": "2026-12-16T08:18:23.845Z",
   "date": "2026-12-16",
   "currency": "SDG",
-  "method": "average_sell_only",
-  "rule": "كل المصادر موجودة عدا Empulse - محذوف نهائي - الشغل كله على متوسط البيع فقط - المصدر الفاشل يخرج من المتوسط",
+  "method": "unified_single_system",
+  "rule": "نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الأقل - الذهب = أونصة × الموحد - Empulse و OpenRate محذوفين نهائياً",
   "deleted_sources": [
     {
       "name": "Empulse.ai",
       "name_ar": "إمبلس",
       "reason": "حذف نهائي - سعرو 6200 بعيد جدا عن السوق",
+      "do_not_readd": true
+    },
+    {
+      "name": "OpenRate",
+      "name_ar": "أوبن ريت",
+      "reason": "حذف نهائي - مدى واسع 10985-15485 ما بيتاخد بيه",
       "do_not_readd": true
     }
   ],
@@ -37,12 +43,82 @@
       "name": "Sudan Akhbar USDT",
       "name_ar": "أخبار السودان USDT",
       "status": "failed"
+    },
+    {
+      "name": "AlSoug",
+      "name_ar": "سوق السودان",
+      "status": "failed"
+    },
+    {
+      "name": "ElHasel",
+      "name_ar": "الحاصل",
+      "status": "failed"
+    },
+    {
+      "name": "Bazaar",
+      "name_ar": "بازار",
+      "status": "failed"
+    },
+    {
+      "name": "Khaligyoun",
+      "name_ar": "خليجيون",
+      "status": "failed"
+    },
+    {
+      "name": "Jinehna",
+      "name_ar": "جنيهنا",
+      "status": "failed"
+    },
+    {
+      "name": "P2P Army",
+      "name_ar": "بي تو بي آرمي",
+      "status": "failed"
+    },
+    {
+      "name": "Mujaz",
+      "name_ar": "موجز",
+      "status": "failed"
+    },
+    {
+      "name": "Hodhod",
+      "name_ar": "هدهد",
+      "status": "failed"
+    },
+    {
+      "name": "Sudan Platform",
+      "name_ar": "منصة السودان",
+      "status": "failed"
+    },
+    {
+      "name": "BNPost",
+      "name_ar": "بي إن بوست",
+      "status": "failed"
+    },
+    {
+      "name": "Sudan Post News",
+      "name_ar": "سودان بوست نيوز",
+      "status": "failed"
+    },
+    {
+      "name": "RT Media SD",
+      "name_ar": "آر تي ميديا",
+      "status": "failed"
+    },
+    {
+      "name": "Aluom",
+      "name_ar": "الألوم",
+      "status": "failed"
     }
   ],
   "usdt_sdg": {
+    "unified_sell": 9181,
     "average_sell": 9181,
     "average_sell_rounded": 9181,
-    "sources_count_total": 6,
+    "first_three_sell": [
+      9181
+    ],
+    "fallback_historical": false,
+    "sources_count_total": 19,
     "sources_count_with_price_now": 1,
     "sources": [
       {
@@ -86,16 +162,108 @@
         "sell": null,
         "url": "sudanakhbar.com",
         "status": "failed"
+      },
+      {
+        "name": "AlSoug",
+        "name_ar": "سوق السودان",
+        "sell": null,
+        "url": "alsoug.com",
+        "status": "failed"
+      },
+      {
+        "name": "ElHasel",
+        "name_ar": "الحاصل",
+        "sell": null,
+        "url": "elhasel.com",
+        "status": "failed"
+      },
+      {
+        "name": "Bazaar",
+        "name_ar": "بازار",
+        "sell": null,
+        "url": "bazaar.sd",
+        "status": "failed"
+      },
+      {
+        "name": "Khaligyoun",
+        "name_ar": "خليجيون",
+        "sell": null,
+        "url": "khaligyoun.com",
+        "status": "failed"
+      },
+      {
+        "name": "Jinehna",
+        "name_ar": "جنيهنا",
+        "sell": null,
+        "url": "jinehna.vercel.app",
+        "status": "failed"
+      },
+      {
+        "name": "P2P Army",
+        "name_ar": "بي تو بي آرمي",
+        "sell": null,
+        "url": "p2p.army",
+        "status": "failed"
+      },
+      {
+        "name": "Mujaz",
+        "name_ar": "موجز",
+        "sell": null,
+        "url": "mujaz.sudanalaan.net",
+        "status": "failed"
+      },
+      {
+        "name": "Hodhod",
+        "name_ar": "هدهد",
+        "sell": null,
+        "url": "hodhodnews.net",
+        "status": "failed"
+      },
+      {
+        "name": "Sudan Platform",
+        "name_ar": "منصة السودان",
+        "sell": null,
+        "url": "sudanplatform.net",
+        "status": "failed"
+      },
+      {
+        "name": "BNPost",
+        "name_ar": "بي إن بوست",
+        "sell": null,
+        "url": "bnpost.net",
+        "status": "failed"
+      },
+      {
+        "name": "Sudan Post News",
+        "name_ar": "سودان بوست نيوز",
+        "sell": null,
+        "url": "sudanpostnews.com",
+        "status": "failed"
+      },
+      {
+        "name": "RT Media SD",
+        "name_ar": "آر تي ميديا",
+        "sell": null,
+        "url": "rtmediasd.net",
+        "status": "failed"
+      },
+      {
+        "name": "Aluom",
+        "name_ar": "الألوم",
+        "sell": null,
+        "url": "akhbar.aluom.net",
+        "status": "failed"
       }
     ],
-    "calculation": "(9181) / 1 = 9181",
-    "formula": "متوسط البيع = مجموع أسعار البيع من كل المصادر ÷ عددها"
+    "calculation": "أول 3 بيع مختلفة [9181] -> الأقل = 9181",
+    "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
-    "sell_average": 9181
+    "sell_average": 9181,
+    "unified_sell": 9181
   },
   "gold": {
-    "method": "متوسط البيع فقط",
+    "method": "موحد مع USDT والموازي",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
     "average_sell_used": 9181,
     "ounce_usd": null,
@@ -106,11 +274,11 @@
     "formula": "السعر بالجنيه = السعر بالدولار * 9181"
   },
   "invoicing": {
-    "version": "V227",
-    "method": "متوسط البيع فقط",
+    "version": "V239",
+    "method": "موحد - نفس السعر الموحد",
     "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 9181",
-    "note": "الفوترة شغالة على نفس متوسط البيع - ما على أعلى سعر ولا السعر القديم 12990"
+    "note": "الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد"
   },
-  "update_interval_seconds": 30,
-  "price_update_interval_seconds": 60
+  "update_interval_seconds": 900,
+  "price_update_interval_seconds": 900
 }
