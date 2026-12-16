@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<!-- TOMCO V226 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على متوسط البيع -->
+<!-- TOMCO V228 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على متوسط البيع -->
 <script>
 /* TOMCO V198 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
@@ -548,7 +548,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <a class="yt" href="#" title="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.509A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.123 2.136c1.872.509 9.377.509 9.377.509s7.505 0 9.377-.509A3.02 3.02 0 0 0 23.5 17.81C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
 </div>
 
-<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V226" data-en="© 2026 TOMCO - Exclusive Showroom • V226">© 2026 تومكو - المعرض الحصري • V226</span></div>
+<div style="text-align:center;padding:10px;color:#999;font-size:12px;background:#0A1628;color:#aaa"><span data-ar="© 2026 تومكو - المعرض الحصري • V228" data-en="© 2026 TOMCO - Exclusive Showroom • V228">© 2026 تومكو - المعرض الحصري • V228</span></div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
 <a class="wa-float" href="https://wa.me/249902409032?text=مرحبا%20تومكو"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
 
@@ -961,7 +961,7 @@ function setAdminFilter(v,btn){ window.adminStatusFilter=v; document.querySelect
 /* ===== أسعار العملات والذهب ===== */
 window.tomcoRates=[]; try{ let _r=JSON.parse(localStorage.getItem('tomco_rates')||'[]'); if(Array.isArray(_r)&&_r.length) window.tomcoRates=_r; }catch(e){}
 if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الدولار الأمريكي", "en": "US Dollar", "flag": "🇺🇸", "parallel": 12310, "official": 9250}, {"code": "SAR", "ar": "الريال السعودي", "en": "Saudi Riyal", "flag": "🇸🇦", "parallel": 3085, "official": 2465}, {"code": "AED", "ar": "الدرهم الإماراتي", "en": "UAE Dirham", "flag": "🇦🇪", "parallel": 3265, "official": 2520}, {"code": "EGP", "ar": "الجنيه المصري", "en": "Egyptian Pound", "flag": "🇪🇬", "parallel": 225, "official": 165}, {"code": "EUR", "ar": "اليورو", "en": "Euro", "flag": "🇪🇺", "parallel": 13090, "official": 10195}, {"code": "KWD", "ar": "الدينار الكويتي", "en": "Kuwaiti Dinar", "flag": "🇰🇼", "parallel": 31240, "official": 24540}, {"code": "BHD", "ar": "الدينار البحريني", "en": "Bahraini Dinar", "flag": "🇧🇭", "parallel": 32650, "official": 24535}, {"code": "OMR", "ar": "الريال العماني", "en": "Omani Rial", "flag": "🇴🇲", "parallel": 30155, "official": 24050}, {"code": "QAR", "ar": "الريال القطري", "en": "Qatari Riyal", "flag": "🇶🇦", "parallel": 3215, "official": 2540}, {"code": "JOD", "ar": "الدينار الأردني", "en": "Jordanian Dinar", "flag": "🇯🇴", "parallel": 16045, "official": 6395}, {"code": "GBP", "ar": "الجنيه الإسترليني", "en": "British Pound", "flag": "🇬🇧", "parallel": 13960, "official": 12220}, {"code": "CHF", "ar": "الفرنك السويسري", "en": "Swiss Franc", "flag": "🇨🇭", "parallel": 10894, "official": 8186}, {"code": "CAD", "ar": "الدولار الكندي", "en": "Canadian Dollar", "flag": "🇨🇦", "parallel": 8793, "official": 6607}, {"code": "AUD", "ar": "الدولار الأسترالي", "en": "Australian Dollar", "flag": "🇦🇺", "parallel": 8046, "official": 6045}, {"code": "CNY", "ar": "اليوان الصيني", "en": "Chinese Yuan", "flag": "🇨🇳", "parallel": 1395, "official": 680}, {"code": "TRY", "ar": "الليرة التركية", "en": "Turkish Lira", "flag": "🇹🇷", "parallel": 290, "official": 218}, {"code": "INR", "ar": "الروبية الهندية", "en": "Indian Rupee", "flag": "🇮🇳", "parallel": 140, "official": 105}, {"code": "JPY", "ar": "الين الياباني", "en": "Japanese Yen", "flag": "🇯🇵", "parallel": 79, "official": 59}, {"code": "KRW", "ar": "الوون الكوري", "en": "South Korean Won", "flag": "🇰🇷", "parallel": 8.4, "official": 6.3}, {"code": "BRL", "ar": "الريال البرازيلي", "en": "Brazilian Real", "flag": "🇧🇷", "parallel": 2280, "official": 1713}, {"code": "ZAR", "ar": "الراند الجنوب أفريقي", "en": "South African Rand", "flag": "🇿🇦", "parallel": 712, "official": 535}, {"code": "SEK", "ar": "الكرونة السويدية", "en": "Swedish Krona", "flag": "🇸🇪", "parallel": 1296, "official": 974}, {"code": "NOK", "ar": "الكرونة النرويجية", "en": "Norwegian Krone", "flag": "🇳🇴", "parallel": 1207, "official": 907}, {"code": "DKK", "ar": "الكرونة الدنماركية", "en": "Danish Krone", "flag": "🇩🇰", "parallel": 1923, "official": 1445}, {"code": "IQD", "ar": "الدينار العراقي", "en": "Iraqi Dinar", "flag": "🇮🇶", "parallel": 9.4, "official": 7.1}, {"code": "YER", "ar": "الريال اليمني", "en": "Yemeni Rial", "flag": "🇾🇪", "parallel": 23, "official": 17}, {"code": "ETB", "ar": "البر الإثيوبي", "en": "Ethiopian Birr", "flag": "🇪🇹", "parallel": 61.2, "official": 0}, {"code": "LYD", "ar": "الدينار الليبي", "en": "Libyan Dinar", "flag": "🇱🇾", "parallel": 1115, "official": 0}, {"code": "MYR", "ar": "الرينغيت الماليزي", "en": "Malaysian Ringgit", "flag": "🇲🇾", "parallel": 2335, "official": 0}, {"code": "LBP", "ar": "الليرة اللبنانية", "en": "Lebanese Pound", "flag": "🇱🇧", "parallel": 0.14, "official": 0.1}]; }
-window.tomcoLowestBuy=11560;window.tomcoGoldOunceUSD=3771;window.tomcoGold={price:1436698,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
+window.tomcoLowestBuy=null;window.tomcoGoldOunceUSD=3771;window.tomcoGold={price:1436698,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
 function fmtN(n){ if(!n||isNaN(Number(n))) return 'غير متوفر'; return Number(n).toLocaleString('en-US'); }
 function saveRates(){ try{ localStorage.setItem('tomco_rates',JSON.stringify(window.tomcoRates)); localStorage.setItem('tomco_gold',JSON.stringify(window.tomcoGold)); }catch(e){} if(window.saveRatesToFirebase){ try{ window.saveRatesToFirebase(); }catch(e){} } }
 function renderRates(){ let box=document.getElementById('rates-list'); if(!box) return; let d=document.getElementById('rates-date'); if(d) d.textContent=t('آخر تحديث: ','Last update: ')+(window.tomcoGold.date||''); let g=window.tomcoGold||{}; let html='<div class="gold-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><span style="font-weight:900;font-size:16px">🪙 '+t('سعر جرام الذهب','Gold gram price')+'</span><span style="font-size:12px;text-align:left;line-height:1.7">📅 '+(g.date||'')+'</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(g.price)+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 24 📊</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;border-top:1px solid rgba(0,0,0,.18);padding-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(Math.round(g.price*21/24))+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 21 📊</span></div></div>'; var _usdEntry=((window.tomcoRates||[]).find&&((window.tomcoRates||[]).find(function(r){ return r.code==='USD'; })||{}))||{}; var hu=(window.tomcoHighestUSDT||((window.tomcoUSDTBest||{}).price)||((window.tomcoRates||{}).usdParallel)||(_usdEntry.parallel)||0); html+='<div class="gold-card" style="background:linear-gradient(135deg,#005A26,#00A651);border:2px solid #fff;color:#000;box-shadow:0 0 11px rgba(0,230,118,.42),0 0 22px rgba(0,200,83,.25);text-shadow:0 1px 2px rgba(255,255,255,.35)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;font-size:16px">💲 '+t('سعر USDT','USDT price')+'</span><span style="font-size:12px">📅 '+(g.date||'')+'</span></div><div style="font-size:26px;font-weight:900;margin-top:6px">'+fmtN(hu)+' <small style="font-size:14px">ج.س</small></div></div>'; html+=window.tomcoRates.map(function(r){ return '<div class="rate-card"><div><div class="rn">'+(r.flag||'')+' '+t(r.ar,r.en)+'</div><div class="rc">'+r.code+'</div></div><div class="rv"><small>'+t('السوق الموازي','Parallel')+'</small><b>'+fmtN(r.parallel)+'</b><small>'+t('الرسمي','Official')+'</small><b style="color:#fff">'+fmtN(r.official)+'</b></div></div>'; }).join(''); box.innerHTML=html; }
@@ -1080,7 +1080,7 @@ async function fetchLiveRates(){
         var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD');
         var jg=await rg.json();
         var oz=jg&&jg.items&&jg.items[0]&&(jg.items[0].xauPrice||jg.items[0].currUSD);
-        if(oz){ var now=new Date(); window.tomcoGoldOunceUSD=oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_cash_buy', JSON.stringify(cashBuy)); }catch(e){} window.tomcoGold={price:Math.round((oz/31.1035)*(cashBuy||window.tomcoLowestBuy||11560)), date:now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()}; }
+        if(oz){ var now=new Date(); window.tomcoGoldOunceUSD=oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cashBuy)); }catch(e){} window.tomcoGold={price:Math.round((oz/31.1035)*(cashBuy)), date:now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear()}; }
       }catch(e){}
     }
     if(cashBuy||usdtAvg||officialUSD){
@@ -2189,7 +2189,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
         </script>
 
 <script>
-/* TOMCO v37 — إظهار مصدر أعلى سعر USDT + وقت آخر تحديث — الصق قبل 
+/* TOMCO v37 — إظهار مصدر متوسط بيع USDT + وقت آخر تحديث — الصق قبل 
 
 نهاية الصفحة */
 (function(){
@@ -2219,10 +2219,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     catch(e){ return ''; }
   }
   function loadBest(){
-    try { return JSON.parse(localStorage.getItem('tomco_usdt_source') || 'null'); } catch(e){ return null; }
+    try { return JSON.parse(localStorage.getItem('tomco_usdt_avg') || 'null'); } catch(e){ return null; }
   }
   function saveBest(b){
-    try { localStorage.setItem('tomco_usdt_source', JSON.stringify(b)); } catch(e){}
+    try { localStorage.setItem('tomco_usdt_avg', JSON.stringify(b)); } catch(e){}
     window.tomcoUSDTBest = b;
   }
   window.tomcoUSDTBest = loadBest();
@@ -2264,7 +2264,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     return p;
   };
 
-  /* عرض سطر المصدر تحت بطاقة أعلى سعر USDT */
+  /* عرض سطر المصدر تحت بطاقة متوسط بيع USDT */
   var _renderRates = window.renderRates;
   window.renderRates = function(){
     _renderRates();
@@ -2273,7 +2273,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
       var cards = box.querySelectorAll('.gold-card');
       var usdtCard = null;
       for (var i = 0; i < cards.length; i++) {
-        if (cards[i].textContent.indexOf('أعلى سعر USDT') !== -1 || cards[i].textContent.indexOf('Highest available USDT') !== -1) { usdtCard = cards[i]; break; }
+        if (cards[i].textContent.indexOf('متوسط بيع USDT') !== -1 || cards[i].textContent.indexOf('Highest available USDT') !== -1) { usdtCard = cards[i]; break; }
       }
       if (!usdtCard) return;
       var old = document.getElementById('usdt-source-line');
@@ -2297,10 +2297,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
 (function(){
   /* تصحيح الاسم المحفوظ من قبل */
   try {
-    var b = JSON.parse(localStorage.getItem('tomco_usdt_source') || 'null');
+    var b = JSON.parse(localStorage.getItem('tomco_usdt_avg') || 'null');
     if (b && b.name && b.name.indexOf('أخبار اليوم') !== -1) {
       b.name = 'أخبار اليوم — السوق الموازي';
-      localStorage.setItem('tomco_usdt_source', JSON.stringify(b));
+      localStorage.setItem('tomco_usdt_avg', JSON.stringify(b));
       if (window.tomcoUSDTBest) window.tomcoUSDTBest.name = b.name;
     }
   } catch(e){}
@@ -2351,8 +2351,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
   }
   /* السعر المسجّل من غير وقت = قديم ومنتهي — يتبدل بأول سعر جديد */
   try {
-    var _old = JSON.parse(localStorage.getItem('tomco_usdt_source') || 'null');
-    if (_old && !_old.ts) { _old.ts = 0; localStorage.setItem('tomco_usdt_source', JSON.stringify(_old)); window.tomcoUSDTBest = _old; }
+    var _old = JSON.parse(localStorage.getItem('tomco_usdt_avg') || 'null');
+    if (_old && !_old.ts) { _old.ts = 0; localStorage.setItem('tomco_usdt_avg', JSON.stringify(_old)); window.tomcoUSDTBest = _old; }
   } catch(e){}
   function consider(name, price){
     if (!price || price <= 5000 || price >= 60000) return;
@@ -2361,7 +2361,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     if (expired || price > cur.price) {
       var b = { name: name, price: price, time: nowTime(), date: new Date().toLocaleDateString(), ts: Date.now() };
       window.tomcoUSDTBest = b;
-      try { localStorage.setItem('tomco_usdt_source', JSON.stringify(b)); } catch(e){}
+      try { localStorage.setItem('tomco_usdt_avg', JSON.stringify(b)); } catch(e){}
       try { if (document.getElementById('rates-list')) renderRates(); } catch(e){}
     }
   }
@@ -2468,7 +2468,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     if (expired || !cur || price > cur.price || (price >= cur.price && cur.name === 'مصدر خارجي')) {
       var b = { name: name, price: price, time: nowTime(), date: new Date().toLocaleDateString(), ts: Date.now() };
       window.tomcoUSDTBest = b;
-      try { localStorage.setItem('tomco_usdt_source', JSON.stringify(b)); } catch(e){}
+      try { localStorage.setItem('tomco_usdt_avg', JSON.stringify(b)); } catch(e){}
       try { if (document.getElementById('rates-list')) renderRates(); } catch(e){}
     }
   }
@@ -2540,7 +2540,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     if (expired || !cur || price >= cur.price) {
       var b = { name: name, price: price, time: nowTime(), date: new Date().toLocaleDateString(), ts: Date.now() };
       window.tomcoUSDTBest = b;
-      try { localStorage.setItem('tomco_usdt_source', JSON.stringify(b)); } catch(e){}
+      try { localStorage.setItem('tomco_usdt_avg', JSON.stringify(b)); } catch(e){}
       /* حدّث السعر الموازي الظاهر مباشرة */
       try {
         if (!window.tomcoRates) window.tomcoRates = {};
@@ -2600,16 +2600,16 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     try { return new Date(iso).toLocaleDateString(); }
     catch(e){ return new Date().toLocaleDateString(); }
   }
-  function applyServerRates(data){ var srvPrice = (data && data.bestUSDT && data.bestUSDT.price) || (data && data.usdt_sdg && (data.usdt_sdg.average_sell || data.usdt_sdg.average_sell_rounded)) || (data && data.usd_sdg && data.usd_sdg.sell_average); var upd = (data && (data.updatedAt || data.updated_at || data.updated)); if (!srvPrice) return;
+  function applyServerRates(data){ var srvPrice = (data && data.usdt_sdg && (data.usdt_sdg.average_sell || data.usdt_sdg.average_sell_rounded)) || (data && data.usd_sdg && data.usd_sdg.sell_average); var upd = (data && (data.updatedAt || data.updated_at || data.updated)); if (!srvPrice) return;
     /* اقبل بيانات السيرفر فقط لو عمرها أقل من 60 دقيقة */
     var age = Date.now() - new Date(upd).getTime();
     if (isNaN(age) || age < 0 || age > 60 * 60 * 1000) return;
-    var price = parseFloat(srvPrice); var name = (data.bestUSDT && data.bestUSDT.name) || 'السيرفر';
+    var price = parseFloat(srvPrice); var name = 'متوسط البيع';
     if (!price || price <= 5000 || price >= 60000) return;
     var b = { name: name, price: price, time: fmtTime(upd), date: fmtDate(upd), ts: Date.now() };
     try { var _u = ((window.tomcoRates||[]).find&&window.tomcoRates.find(function(r){ return r.code==='USD'; }));  } catch(e){}
     window.tomcoUSDTBest = b;
-    try { localStorage.setItem('tomco_usdt_source', JSON.stringify(b)); } catch(e){}
+    try { localStorage.setItem('tomco_usdt_avg', JSON.stringify(b)); } catch(e){}
     try {
       if (!window.tomcoRates) window.tomcoRates = {};
       
@@ -2620,13 +2620,13 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
 function applyServerCashBuy(data){
     try{
       if(!data) return;
-      var cb = data.cash_buy || (data.usdt_sdg&&(data.usdt_sdg.average_sell||data.usdt_sdg.average_sell_rounded)) || (data.usd_sdg&&data.usd_sdg.sell_average) || (data.cashUSD&&data.cashUSD.buy) || (data.usd_parallel&&data.usd_parallel.price) || (data.bestUSD&&data.bestUSD.price) || data.USD;
+      var cb = (data.usdt_sdg&&(data.usdt_sdg.average_sell||data.usdt_sdg.average_sell_rounded)) || (data.usd_sdg&&data.usd_sdg.sell_average);
       cb = parseFloat(cb);
       if(!cb || cb<=5000 || cb>=60000) return;
       var age = Date.now() - new Date(data.updatedAt||data.updated_at||data.updated).getTime();
       if(isNaN(age) || age<0 || age>24*60*60*1000) return;
       window.tomcoCashBuy = cb;
-      try{ localStorage.setItem('tomco_cash_buy', JSON.stringify(cb)); }catch(e){}
+      try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cb)); }catch(e){}
       var oz = (data.gold&&data.gold.ounce_usd) ? parseFloat(data.gold.ounce_usd) : window.tomcoGoldOunceUSD;
       if(oz && oz>1000 && oz<10000){ window.tomcoGoldOunceUSD = oz; }
       var now = new Date();
@@ -2644,15 +2644,15 @@ function applyServerCashBuy(data){
     } catch(e){}
   }
   try { fetchServer(); } catch(e){}
-  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V226 - كل 15 دقيقة
+  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V228 - كل 15 دقيقة
 })();
 </script>
 <script>
-/* TOMCO v45 — توحيد الدولار الموازي على أعلى سعر (سعر السيرفر) */
+/* TOMCO v45 — توحيد الدولار الموازي على متوسط البيع (سعر السيرفر) */
 (function(){
   function serverBest(){
     try {
-      var b = JSON.parse(localStorage.getItem('tomco_usdt_source') || 'null');
+      var b = JSON.parse(localStorage.getItem('tomco_usdt_avg') || 'null');
       if (b && b.price && b.ts && (Date.now() - b.ts < 20 * 60 * 1000)) return b;
     } catch(e){}
     return null;
@@ -2674,7 +2674,7 @@ function applyServerCashBuy(data){
   
   /* طبّق سعر السيرفر فوراً + كل 60 ثانية كضمان */
   try { applyServer(); } catch(e){}
-  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V226 - كل 15 دقيقة
+  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V228 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -2802,11 +2802,11 @@ async function uploadToSupabase(file){
 /* TOMCO V198 - last-update only + karat 24 + gold from avg sell + 60s refresh */
 (function(){
   window.TOMCO_V60 = true;
-  window.tomcoLowestBuy = 11560;
+  window.tomcoLowestBuy = null;
   window.tomcoGoldOunceUSD = 3771;
-  function calcGold24(){ if(!window.tomcoCashBuy && window.tomcoGold && window.tomcoGold.price) return window.tomcoGold.price; return Math.round(window.tomcoGoldOunceUSD / 31.1035 * (window.tomcoCashBuy||window.tomcoLowestBuy)); }
+  function calcGold24(){ if(!window.tomcoCashBuy && window.tomcoGold && window.tomcoGold.price) return window.tomcoGold.price; return Math.round(window.tomcoGoldOunceUSD / 31.1035 * (window.tomcoCashBuy)); }
   window.calcGold24 = calcGold24;
-  try{ var _cb=JSON.parse(localStorage.getItem('tomco_cash_buy')||'null'); if(_cb) window.tomcoCashBuy=_cb; }catch(e){} window.tomcoGold = { price: calcGold24(), date: (function(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();})() };
+  try{ var _cb=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null'); if(_cb) window.tomcoCashBuy=_cb; }catch(e){} window.tomcoGold = { price: calcGold24(), date: (function(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();})() };
   try{ localStorage.setItem('tomco_gold', JSON.stringify(window.tomcoGold)); }catch(e){}
   var _rr = window.renderRates;
   if(_rr && !window._v60RatesPatched){
@@ -3029,8 +3029,8 @@ window.deleteMessage = async function(id){
 (function(){
   var URL='https://raw.githubusercontent.com/Tomco73/tomco/main/rates.json';
   function pick(d){
-    return (d&&d.bestUSDT&&d.bestUSDT.price) || (d&&d.usdt_sdg&&(d.usdt_sdg.average_sell||d.usdt_sdg.average_sell_rounded)) || (d&&d.usd_sdg&&d.usd_sdg.sell_average) || (d&&d.usdt&&d.usdt.sell) || (d&&d.usdt_price)
-      || (d&&d.usd_parallel&&d.usd_parallel.sell) || (d&&d.bestUSD&&d.bestUSD.sell) || 0;
+    return (d&&d.usdt_sdg&&(d.usdt_sdg.average_sell||d.usdt_sdg.average_sell_rounded)) || (d&&d.usd_sdg&&d.usd_sdg.sell_average) || (d&&d.usdt&&d.usdt.sell) || (d&&d.usdt_price)
+      || (d&&d.usd_parallel&&d.usd_parallel.sell) || 0;
   }
   function apply(){
     fetch(URL+'?t='+Date.now()).then(function(r){return r.json();}).then(function(d){
@@ -3039,7 +3039,7 @@ window.deleteMessage = async function(id){
       // السبب 1: rates.json كان يكتب updated و الكود القديم كان يفتش updatedAt فكان يرفض السعر
       // هنا نقبل updated أو updatedAt
       
-      window.tomcoUSDTBest={name:(d.bestUSDT&&d.bestUSDT.name)||'السيرفر',price:p,ts:Date.now()};
+      window.tomcoUSDTBest={name:'متوسط البيع',price:p,ts:Date.now()};
       try{
         if(Array.isArray(window.tomcoRates)){
           var u=window.tomcoRates.find(function(r){return r.code==='USD';});
@@ -3051,7 +3051,7 @@ window.deleteMessage = async function(id){
           
         }
       }catch(e){}
-      try{ localStorage.setItem('tomco_usdt_source', JSON.stringify(window.tomcoUSDTBest)); }catch(e){}
+      try{ localStorage.setItem('tomco_usdt_avg', JSON.stringify(window.tomcoUSDTBest)); }catch(e){}
       try{ if(typeof renderRates==='function') renderRates(); }catch(e){}
     }).catch(function(){});
   }
