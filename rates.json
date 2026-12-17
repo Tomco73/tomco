@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17T19:12:48.176Z",
+  "updated_at": "2026-12-17T22:48:39.091Z",
   "date": "2026-12-17",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -22,11 +22,6 @@
     {
       "name": "Binance P2P",
       "name_ar": "بينانس P2P",
-      "status": "failed"
-    },
-    {
-      "name": "Rate Sudan",
-      "name_ar": "ريت سودان",
       "status": "failed"
     },
     {
@@ -122,9 +117,9 @@
     "first_three_sell": [
       9181
     ],
-    "fallback_historical": true,
+    "fallback_historical": false,
     "sources_count_total": 19,
-    "sources_count_with_price_now": 0,
+    "sources_count_with_price_now": 1,
     "sources": [
       {
         "name": "Binance P2P",
@@ -136,9 +131,9 @@
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
-        "sell": null,
+        "sell": 9181,
         "url": "ratesudan.com",
-        "status": "failed"
+        "status": "active"
       },
       {
         "name": "Mtgr-SD",
