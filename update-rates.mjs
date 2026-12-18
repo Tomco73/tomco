@@ -87,6 +87,7 @@ async function fetchBinance() {
   return null;
 }
 
+// V250: Mtgr-SD محذوف نهائياً - لا تضيفو هنا أبداً
 async function getAllSellPrices() {
   const sources = [];
   const push = (name, name_ar, sell, url) => {
@@ -96,7 +97,6 @@ async function getAllSellPrices() {
 
   push('Binance P2P', 'بينانس P2P', await fetchBinance(), 'p2p.binance.com');
   push('Rate Sudan', 'ريت سودان', extractSell(await fetchPage('https://ratesudan.com/')), 'ratesudan.com');
-  push('Mtgr-SD', 'متجر السودان', extractSell(await fetchPage('https://mtgr-sd.com/')), 'mtgr-sd.com');
   push('ETCurrency', 'إي تي كيرنسي', extractSell(await fetchPage('https://etcurrency.com/currency/usdt-to-sdg')), 'etcurrency.com');
   push('Sudan Akhbar', 'أخبار السودان', extractSell(await fetchPage('https://sudanakhbar.com/?s=' + encodeURIComponent('سعر الدولار الرقمي USDT السوق الموازي'))), 'sudanakhbar.com');
   push('Sudan Akhbar USDT', 'أخبار السودان USDT', extractSell(await fetchPage('https://sudanakhbar.com/?s=' + encodeURIComponent('سعر USDT'))), 'sudanakhbar.com');
@@ -146,7 +146,7 @@ async function main() {
     if (pool.length > live.filter((s, i, a) => a.findIndex(x => x.sell === s.sell) === i).length) fallbackUsed = true;
   }
   let avg = null;
-  // V240: الوسيط بدل الأقل - مصدر واحد ميت/قديم ما يجر السعر لتحت + رفض المتقادم (أبعد من 15% تحت وسيط الحوض)
+  // V240: الوسيط - مصدر واحد ميت/قديم ما يجر السعر لتحت + رفض المتقادم (أبعد من 15% تحت وسيط الحوض)
   if (pool.length) {
     const sortedPool = [...pool].sort((a, b) => a - b);
     const medAll = sortedPool[Math.floor(sortedPool.length / 2)];
@@ -159,8 +159,10 @@ async function main() {
   if (avg === null && oldAvg) { avg = oldAvg; fallbackUsed = true; }
   if (avg === null) { console.error('❌ لا حي ولا تاريخي - rates.json ما اتكتب'); process.exit(1); }
   avg = Math.round(avg);
+  const otherBase = avg; // V250: الدولار وUSDT وباقي العملات كلها من متوسط المصادر المعتمدة
+  console.log(`V250: متوسط البيع المعتمد=${avg}`);
   // V240: الحي يكسب طوالي - مافي حارس بيرجعنا للقديم. التاريخي يشيل بس لو الحي صفر (الحالة دي فوق).
-  console.log(`القاعدة الموحدة: أول 3 بيع مختلفة [${pool.slice(0, 3).join(' ، ')}] -> الأقل = ${avg} | تاريخي: ${fallbackUsed}`);
+  console.log(`القاعدة الموحدة: أول 3 بيع مختلفة [${pool.slice(0, 3).join(' ، ')}] -> الوسيط = ${avg} | تاريخي: ${fallbackUsed}`);
 
   // سعر الذهب - حي من goldprice.org، وإلا من rates.json القديم
   let goldOunceUSD = null;
@@ -178,9 +180,10 @@ async function main() {
     date: new Date().toISOString().slice(0, 10),
     currency: 'SDG',
     method: 'unified_single_system',
-    rule: 'نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الأقل - الذهب = أونصة × الموحد - Empulse و OpenRate محذوفين نهائياً',
+    rule: 'نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الوسيط - الذهب = أونصة × الموحد - Empulse و OpenRate ومتجر السودان محذوفين نهائياً',
     deleted_sources: [
       { name: 'Empulse.ai', name_ar: 'إمبلس', reason: 'حذف نهائي - سعرو 6200 بعيد جدا عن السوق', do_not_readd: true },
+      { name: 'Mtgr-SD', name_ar: 'متجر السودان', reason: 'حذف نهائي بأمر المالك', do_not_readd: true },
       { name: 'OpenRate', name_ar: 'أوبن ريت', reason: 'حذف نهائي - مدى واسع 10985-15485 ما بيتاخد بيه', do_not_readd: true }
     ],
     excluded_sources: sources.filter(s => !valid(s.sell)).map(s => ({ name: s.name, name_ar: s.name_ar, status: 'failed' })),
@@ -193,10 +196,11 @@ async function main() {
       sources_count_total: sources.length,
       sources_count_with_price_now: live.length,
       sources: sources,
-      calculation: `أول 3 بيع مختلفة [${pool.slice(0, 3).join(' ، ')}] -> الأقل = ${avg}`,
+      calculation: `أول 3 بيع مختلفة [${pool.slice(0, 3).join(' ، ')}] -> الوسيط = ${avg}`,
       formula: 'السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم'
     },
     usd_sdg: { sell_average: avg, unified_sell: avg },
+    other_currencies_base_sell: otherBase,
     gold: {
       method: 'موحد مع USDT والموازي',
       formula: 'سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع',
@@ -206,7 +210,7 @@ async function main() {
     },
     offers: { method: 'متوسط البيع فقط', formula: `السعر بالجنيه = السعر بالدولار * ${avg}` },
     invoicing: {
-      version: 'V240',
+      version: 'V250',
       method: 'موحد - نفس السعر الموحد',
       formula: `إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * ${avg}`,
       note: 'الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد'
