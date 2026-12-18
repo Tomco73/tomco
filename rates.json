@@ -1,14 +1,20 @@
 {
-  "updated_at": "2026-12-18T14:26:13.931Z",
+  "updated_at": "2026-12-18T18:02:41.926Z",
   "date": "2026-12-18",
   "currency": "SDG",
   "method": "unified_single_system",
-  "rule": "نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الأقل - الذهب = أونصة × الموحد - Empulse و OpenRate محذوفين نهائياً",
+  "rule": "نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الوسيط - الذهب = أونصة × الموحد - Empulse و OpenRate ومتجر السودان محذوفين نهائياً",
   "deleted_sources": [
     {
       "name": "Empulse.ai",
       "name_ar": "إمبلس",
       "reason": "حذف نهائي - سعرو 6200 بعيد جدا عن السوق",
+      "do_not_readd": true
+    },
+    {
+      "name": "Mtgr-SD",
+      "name_ar": "متجر السودان",
+      "reason": "حذف نهائي بأمر المالك",
       "do_not_readd": true
     },
     {
@@ -22,11 +28,6 @@
     {
       "name": "Binance P2P",
       "name_ar": "بينانس P2P",
-      "status": "failed"
-    },
-    {
-      "name": "Mtgr-SD",
-      "name_ar": "متجر السودان",
       "status": "failed"
     },
     {
@@ -118,7 +119,7 @@
       9181
     ],
     "fallback_historical": false,
-    "sources_count_total": 19,
+    "sources_count_total": 18,
     "sources_count_with_price_now": 1,
     "sources": [
       {
@@ -134,13 +135,6 @@
         "sell": 9181,
         "url": "ratesudan.com",
         "status": "active"
-      },
-      {
-        "name": "Mtgr-SD",
-        "name_ar": "متجر السودان",
-        "sell": null,
-        "url": "mtgr-sd.com",
-        "status": "failed"
       },
       {
         "name": "ETCurrency",
@@ -255,13 +249,14 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [9181] -> الأقل = 9181",
+    "calculation": "أول 3 بيع مختلفة [9181] -> الوسيط = 9181",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
     "sell_average": 9181,
     "unified_sell": 9181
   },
+  "other_currencies_base_sell": 9181,
   "gold": {
     "method": "موحد مع USDT والموازي",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
@@ -274,7 +269,7 @@
     "formula": "السعر بالجنيه = السعر بالدولار * 9181"
   },
   "invoicing": {
-    "version": "V240",
+    "version": "V250",
     "method": "موحد - نفس السعر الموحد",
     "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 9181",
     "note": "الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد"
