@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T06:59:17.264Z",
+  "updated_at": "2026-12-19T12:58:44.590Z",
   "date": "2026-12-19",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -48,11 +48,6 @@
     {
       "name": "AlSoug",
       "name_ar": "سوق السودان",
-      "status": "failed"
-    },
-    {
-      "name": "ElHasel",
-      "name_ar": "الحاصل",
       "status": "failed"
     },
     {
@@ -116,11 +111,12 @@
     "average_sell": 9181,
     "average_sell_rounded": 9181,
     "first_three_sell": [
-      9181
+      9181,
+      8362
     ],
     "fallback_historical": false,
     "sources_count_total": 18,
-    "sources_count_with_price_now": 1,
+    "sources_count_with_price_now": 2,
     "sources": [
       {
         "name": "Binance P2P",
@@ -167,9 +163,9 @@
       {
         "name": "ElHasel",
         "name_ar": "الحاصل",
-        "sell": null,
+        "sell": 8362,
         "url": "elhasel.com",
-        "status": "failed"
+        "status": "active"
       },
       {
         "name": "Bazaar",
@@ -249,7 +245,7 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [9181] -> الوسيط = 9181",
+    "calculation": "أول 3 بيع مختلفة [9181 ، 8362] -> الوسيط = 9181",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
