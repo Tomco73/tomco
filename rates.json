@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-19T23:17:29.120Z",
-  "date": "2026-12-19",
+  "updated_at": "2026-12-20T02:05:53.527Z",
+  "date": "2026-12-20",
   "currency": "SDG",
   "method": "unified_single_system",
   "rule": "نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الوسيط - الذهب = أونصة × الموحد - Empulse و OpenRate ومتجر السودان محذوفين نهائياً",
@@ -107,15 +107,14 @@
     }
   ],
   "usdt_sdg": {
-    "unified_sell": 9181,
-    "average_sell": 9181,
-    "average_sell_rounded": 9181,
+    "unified_sell": 13081,
+    "average_sell": 13081,
+    "average_sell_rounded": 13081,
     "first_three_sell": [
       13081,
-      8362,
-      9181
+      8362
     ],
-    "fallback_historical": true,
+    "fallback_historical": false,
     "sources_count_total": 18,
     "sources_count_with_price_now": 2,
     "sources": [
@@ -246,29 +245,29 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13081 ، 8362 ، 9181] -> الوسيط = 9181",
+    "calculation": "أول 3 بيع مختلفة [13081 ، 8362] -> الوسيط = 13081",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
-    "sell_average": 9181,
-    "unified_sell": 9181
+    "sell_average": 13081,
+    "unified_sell": 13081
   },
-  "other_currencies_base_sell": 9181,
+  "other_currencies_base_sell": 13081,
   "gold": {
     "method": "موحد مع USDT والموازي",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
-    "average_sell_used": 9181,
+    "average_sell_used": 13081,
     "ounce_usd": null,
     "gram_24_sdg": null
   },
   "offers": {
     "method": "متوسط البيع فقط",
-    "formula": "السعر بالجنيه = السعر بالدولار * 9181"
+    "formula": "السعر بالجنيه = السعر بالدولار * 13081"
   },
   "invoicing": {
     "version": "V250",
     "method": "موحد - نفس السعر الموحد",
-    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 9181",
+    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 13081",
     "note": "الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد"
   },
   "update_interval_seconds": 900,
