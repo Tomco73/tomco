@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T08:00:26.963Z",
+  "updated_at": "2026-12-20T14:11:21.701Z",
   "date": "2026-12-20",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -111,10 +111,11 @@
     "average_sell": 13081,
     "average_sell_rounded": 13081,
     "first_three_sell": [
-      13081,
-      8362
+      13058,
+      8362,
+      13081
     ],
-    "fallback_historical": false,
+    "fallback_historical": true,
     "sources_count_total": 18,
     "sources_count_with_price_now": 2,
     "sources": [
@@ -128,7 +129,7 @@
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
-        "sell": 13081,
+        "sell": 13058,
         "url": "ratesudan.com",
         "status": "active"
       },
@@ -245,7 +246,7 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13081 ، 8362] -> الوسيط = 13081",
+    "calculation": "أول 3 بيع مختلفة [13058 ، 8362 ، 13081] -> الوسيط = 13081",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
