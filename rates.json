@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T06:41:17.151Z",
+  "updated_at": "2026-12-21T16:14:19.496Z",
   "date": "2026-12-21",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -111,10 +111,11 @@
     "average_sell": 13058,
     "average_sell_rounded": 13058,
     "first_three_sell": [
-      13058,
-      9250
+      13035,
+      8362,
+      13058
     ],
-    "fallback_historical": false,
+    "fallback_historical": true,
     "sources_count_total": 18,
     "sources_count_with_price_now": 2,
     "sources": [
@@ -128,7 +129,7 @@
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
-        "sell": 13058,
+        "sell": 13035,
         "url": "ratesudan.com",
         "status": "active"
       },
@@ -163,7 +164,7 @@
       {
         "name": "ElHasel",
         "name_ar": "الحاصل",
-        "sell": 9250,
+        "sell": 8362,
         "url": "elhasel.com",
         "status": "active"
       },
@@ -245,7 +246,7 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13058 ، 9250] -> الوسيط = 13058",
+    "calculation": "أول 3 بيع مختلفة [13035 ، 8362 ، 13058] -> الوسيط = 13058",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
