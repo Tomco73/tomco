@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-20T21:50:06.148Z",
-  "date": "2026-12-20",
+  "updated_at": "2026-12-21T00:53:24.734Z",
+  "date": "2026-12-21",
   "currency": "SDG",
   "method": "unified_single_system",
   "rule": "نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الوسيط - الذهب = أونصة × الموحد - Empulse و OpenRate ومتجر السودان محذوفين نهائياً",
@@ -107,14 +107,15 @@
     }
   ],
   "usdt_sdg": {
-    "unified_sell": 13058,
-    "average_sell": 13058,
-    "average_sell_rounded": 13058,
+    "unified_sell": 9250,
+    "average_sell": 9250,
+    "average_sell_rounded": 9250,
     "first_three_sell": [
       13058,
+      9250,
       8362
     ],
-    "fallback_historical": false,
+    "fallback_historical": true,
     "sources_count_total": 18,
     "sources_count_with_price_now": 2,
     "sources": [
@@ -163,7 +164,7 @@
       {
         "name": "ElHasel",
         "name_ar": "الحاصل",
-        "sell": 8362,
+        "sell": 9250,
         "url": "elhasel.com",
         "status": "active"
       },
@@ -245,29 +246,29 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13058 ، 8362] -> الوسيط = 13058",
+    "calculation": "أول 3 بيع مختلفة [13058 ، 9250 ، 8362] -> الوسيط = 9250",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
-    "sell_average": 13058,
-    "unified_sell": 13058
+    "sell_average": 9250,
+    "unified_sell": 9250
   },
-  "other_currencies_base_sell": 13058,
+  "other_currencies_base_sell": 9250,
   "gold": {
     "method": "موحد مع USDT والموازي",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
-    "average_sell_used": 13058,
+    "average_sell_used": 9250,
     "ounce_usd": null,
     "gram_24_sdg": null
   },
   "offers": {
     "method": "متوسط البيع فقط",
-    "formula": "السعر بالجنيه = السعر بالدولار * 13058"
+    "formula": "السعر بالجنيه = السعر بالدولار * 9250"
   },
   "invoicing": {
     "version": "V250",
     "method": "موحد - نفس السعر الموحد",
-    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 13058",
+    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 9250",
     "note": "الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد"
   },
   "update_interval_seconds": 900,
