@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T10:57:48.526Z",
+  "updated_at": "2026-12-22T17:49:06.445Z",
   "date": "2026-12-22",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -107,14 +107,15 @@
     }
   ],
   "usdt_sdg": {
-    "unified_sell": 13035,
-    "average_sell": 13035,
-    "average_sell_rounded": 13035,
+    "unified_sell": 13190,
+    "average_sell": 13190,
+    "average_sell_rounded": 13190,
     "first_three_sell": [
-      13035,
-      8362
+      13190,
+      8362,
+      13035
     ],
-    "fallback_historical": false,
+    "fallback_historical": true,
     "sources_count_total": 18,
     "sources_count_with_price_now": 2,
     "sources": [
@@ -128,7 +129,7 @@
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
-        "sell": 13035,
+        "sell": 13190,
         "url": "ratesudan.com",
         "status": "active"
       },
@@ -245,29 +246,29 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13035 ، 8362] -> الوسيط = 13035",
+    "calculation": "أول 3 بيع مختلفة [13190 ، 8362 ، 13035] -> الوسيط = 13190",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
-    "sell_average": 13035,
-    "unified_sell": 13035
+    "sell_average": 13190,
+    "unified_sell": 13190
   },
-  "other_currencies_base_sell": 13035,
+  "other_currencies_base_sell": 13190,
   "gold": {
     "method": "موحد مع USDT والموازي",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
-    "average_sell_used": 13035,
+    "average_sell_used": 13190,
     "ounce_usd": null,
     "gram_24_sdg": null
   },
   "offers": {
     "method": "متوسط البيع فقط",
-    "formula": "السعر بالجنيه = السعر بالدولار * 13035"
+    "formula": "السعر بالجنيه = السعر بالدولار * 13190"
   },
   "invoicing": {
     "version": "V250",
     "method": "موحد - نفس السعر الموحد",
-    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 13035",
+    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 13190",
     "note": "الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد"
   },
   "update_interval_seconds": 900,
