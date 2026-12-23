@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T09:24:20.351Z",
+  "updated_at": "2026-12-23T16:47:54.661Z",
   "date": "2026-12-23",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -112,10 +112,9 @@
     "average_sell_rounded": 13346,
     "first_three_sell": [
       13346,
-      8362,
-      13190
+      8362
     ],
-    "fallback_historical": true,
+    "fallback_historical": false,
     "sources_count_total": 18,
     "sources_count_with_price_now": 2,
     "sources": [
@@ -246,7 +245,7 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13346 ، 8362 ، 13190] -> الوسيط = 13346",
+    "calculation": "أول 3 بيع مختلفة [13346 ، 8362] -> الوسيط = 13346",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
