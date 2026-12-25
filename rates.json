@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T20:51:51.744Z",
-  "date": "2026-12-24",
+  "updated_at": "2026-12-25T00:59:18.853Z",
+  "date": "2026-12-25",
   "currency": "SDG",
   "method": "unified_single_system",
   "rule": "نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الوسيط - الذهب = أونصة × الموحد - Empulse و OpenRate ومتجر السودان محذوفين نهائياً",
@@ -112,10 +112,9 @@
     "average_sell_rounded": 13366,
     "first_three_sell": [
       13366,
-      8362,
-      13346
+      8362
     ],
-    "fallback_historical": true,
+    "fallback_historical": false,
     "sources_count_total": 18,
     "sources_count_with_price_now": 2,
     "sources": [
@@ -246,7 +245,7 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13366 ، 8362 ، 13346] -> الوسيط = 13366",
+    "calculation": "أول 3 بيع مختلفة [13366 ، 8362] -> الوسيط = 13366",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
