@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T13:33:17.491Z",
+  "updated_at": "2026-12-26T18:23:17.269Z",
   "date": "2026-12-26",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -112,14 +112,13 @@
     }
   ],
   "usdt_sdg": {
-    "unified_sell": 13366,
-    "average_sell": 13366,
-    "average_sell_rounded": 13366,
+    "unified_sell": 13309,
+    "average_sell": 13309,
+    "average_sell_rounded": 13309,
     "first_three_sell": [
-      13309,
-      13366
+      13309
     ],
-    "fallback_historical": true,
+    "fallback_historical": false,
     "sources_count_total": 18,
     "sources_count_with_price_now": 1,
     "sources": [
@@ -250,29 +249,29 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13309 ، 13366] -> الوسيط = 13366",
+    "calculation": "أول 3 بيع مختلفة [13309] -> الوسيط = 13309",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
-    "sell_average": 13366,
-    "unified_sell": 13366
+    "sell_average": 13309,
+    "unified_sell": 13309
   },
-  "other_currencies_base_sell": 13366,
+  "other_currencies_base_sell": 13309,
   "gold": {
     "method": "موحد مع USDT والموازي",
     "formula": "سعر جرام عيار 24 = (سعر أونصة الذهب بالدولار / 31.1035) * متوسط البيع",
-    "average_sell_used": 13366,
+    "average_sell_used": 13309,
     "ounce_usd": null,
     "gram_24_sdg": null
   },
   "offers": {
     "method": "متوسط البيع فقط",
-    "formula": "السعر بالجنيه = السعر بالدولار * 13366"
+    "formula": "السعر بالجنيه = السعر بالدولار * 13309"
   },
   "invoicing": {
     "version": "V250",
     "method": "موحد - نفس السعر الموحد",
-    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 13366",
+    "formula": "إجمالي الفاتورة بالجنيه = إجمالي الفاتورة بالدولار * 13309",
     "note": "الفوترة شغالة على نفس السعر الموحد - USDT والموازي رقم واحد"
   },
   "update_interval_seconds": 900,
