@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-25T20:27:49.371Z",
-  "date": "2026-12-25",
+  "updated_at": "2026-12-26T00:24:08.621Z",
+  "date": "2026-12-26",
   "currency": "SDG",
   "method": "unified_single_system",
   "rule": "نظام واحد موحد: USDT والموازي حوض واحد - الأول يشيل التاني - القاعدة: أول 3 بيع مختلفة -> الوسيط - الذهب = أونصة × الموحد - Empulse و OpenRate ومتجر السودان محذوفين نهائياً",
@@ -48,6 +48,11 @@
     {
       "name": "AlSoug",
       "name_ar": "سوق السودان",
+      "status": "failed"
+    },
+    {
+      "name": "ElHasel",
+      "name_ar": "الحاصل",
       "status": "failed"
     },
     {
@@ -114,9 +119,9 @@
       13366,
       8362
     ],
-    "fallback_historical": false,
+    "fallback_historical": true,
     "sources_count_total": 18,
-    "sources_count_with_price_now": 2,
+    "sources_count_with_price_now": 1,
     "sources": [
       {
         "name": "Binance P2P",
@@ -163,9 +168,9 @@
       {
         "name": "ElHasel",
         "name_ar": "الحاصل",
-        "sell": 8362,
+        "sell": null,
         "url": "elhasel.com",
-        "status": "active"
+        "status": "failed"
       },
       {
         "name": "Bazaar",
