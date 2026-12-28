@@ -564,7 +564,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 </div>
 
 <div style="text-align:center;padding:12px 10px 90px;background:#0A1628">
-<span style="display:inline-block;background:#FFD700;color:#0A1628;font-weight:800;font-size:13px;padding:4px 14px;border-radius:20px">تومكو V261</span>
+<span style="display:inline-block;background:#FFD700;color:#0A1628;font-weight:800;font-size:13px;padding:4px 14px;border-radius:20px">تومكو V262</span>
 <div style="color:#888;font-size:11px;margin-top:6px">© 2026 تومكو - المعرض الحصري</div>
 </div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
@@ -1041,7 +1041,7 @@ if(!window.tomcoRates.length){ window.tomcoRates=[{"code": "USD", "ar": "الد�
 window.tomcoLowestBuy=null;window.tomcoGoldOunceUSD=3771;window.tomcoGold={price:1436698,date:'8/12/2026'}; try{ let _g=JSON.parse(localStorage.getItem('tomco_gold')||'null'); if(_g&&_g.price) window.tomcoGold=_g; }catch(e){}
 function fmtN(n){ if(!n||isNaN(Number(n))) return 'غير متوفر'; return Number(n).toLocaleString('en-US'); }
 function saveRates(){ try{ localStorage.setItem('tomco_rates',JSON.stringify(window.tomcoRates)); localStorage.setItem('tomco_gold',JSON.stringify(window.tomcoGold)); }catch(e){} if(window.saveRatesToFirebase){ try{ window.saveRatesToFirebase(); }catch(e){} } }
-function renderRates(){ let box=document.getElementById('rates-list'); if(!box) return; let d=document.getElementById('rates-date'); if(d) d.textContent=t('آخر تحديث: ','Last update: ')+(window.tomcoGold.date||''); let g=window.tomcoGold||{}; let html='<div class="gold-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><span style="font-weight:900;font-size:16px">🪙 '+t('سعر جرام الذهب','Gold gram price')+'</span><span style="font-size:12px;text-align:left;line-height:1.7">📅 '+(g.date||'')+'</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(g.price)+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 24 📊</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;border-top:1px solid rgba(0,0,0,.18);padding-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(Math.round(g.price*21/24))+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 21 📊</span></div></div>'; var _usdEntry=((window.tomcoRates||[]).find&&((window.tomcoRates||[]).find(function(r){ return r.code==='USD'; })||{}))||{}; var hu=(window.tomcoHighestUSDT||((window.tomcoUSDTBest||{}).price)||((window.tomcoRates||{}).usdParallel)||(_usdEntry.parallel)||0); html+='<div class="gold-card" style="background:linear-gradient(135deg,#005A26,#00A651);border:2px solid #fff;color:#000;box-shadow:0 0 11px rgba(0,230,118,.42),0 0 22px rgba(0,200,83,.25);text-shadow:0 1px 2px rgba(255,255,255,.35)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;font-size:16px">💲 '+t('سعر USDT','USDT price')+'</span><span style="font-size:12px">📅 '+(g.date||'')+'</span></div><div style="font-size:26px;font-weight:900;margin-top:6px">'+fmtN(hu)+' <small style="font-size:14px">ج.س</small></div></div>'; html+=window.tomcoRates.map(function(r){ return '<div class="rate-card"><div><div class="rn">'+(r.flag||'')+' '+t(r.ar,r.en)+'</div><div class="rc">'+r.code+'</div></div><div class="rv"><small>'+t('السوق الموازي','Parallel')+'</small><b>'+fmtN(r.parallel)+'</b><small>'+t('الرسمي','Official')+'</small><b style="color:#fff">'+fmtN(r.official)+'</b></div></div>'; }).join(''); box.innerHTML=html; }
+function renderRates(){ let box=document.getElementById('rates-list'); if(!box) return; let d=document.getElementById('rates-date'); if(d) d.textContent=t('آخر تحديث: ','Last update: ')+(window.tomcoGold.date||''); let g=window.tomcoGold||{}; let html='<div class="gold-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><span style="font-weight:900;font-size:16px">🪙 '+t('سعر جرام الذهب','Gold gram price')+'</span><span style="font-size:12px;text-align:left;line-height:1.7">📅 '+(g.date||'')+'</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(g.price)+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 24 📊</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;border-top:1px solid rgba(0,0,0,.18);padding-top:10px"><div style="font-size:26px;font-weight:900;line-height:1">'+fmtN(Math.round(g.price*21/24))+' <small style="font-size:14px">ج.س</small></div><span style="font-size:15px;font-weight:900;white-space:nowrap">عيار 21 📊</span></div></div>'; var _usdEntry=((window.tomcoRates||[]).find&&((window.tomcoRates||[]).find(function(r){ return r.code==='USD'; })||{}))||{}; var hu=(window.tomcoHighestUSDT||(_usdEntry.parallel)||0); /* V262: USDT = الموحد بس */ html+='<div class="gold-card" style="background:linear-gradient(135deg,#005A26,#00A651);border:2px solid #fff;color:#000;box-shadow:0 0 11px rgba(0,230,118,.42),0 0 22px rgba(0,200,83,.25);text-shadow:0 1px 2px rgba(255,255,255,.35)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:900;font-size:16px">💲 '+t('سعر USDT','USDT price')+'</span><span style="font-size:12px">📅 '+(g.date||'')+'</span></div><div style="font-size:26px;font-weight:900;margin-top:6px">'+fmtN(hu)+' <small style="font-size:14px">ج.س</small></div></div>'; html+=window.tomcoRates.map(function(r){ return '<div class="rate-card"><div><div class="rn">'+(r.flag||'')+' '+t(r.ar,r.en)+'</div><div class="rc">'+r.code+'</div></div><div class="rv"><small>'+t('السوق الموازي','Parallel')+'</small><b>'+fmtN(r.parallel)+'</b><small>'+t('الرسمي','Official')+'</small><b style="color:#fff">'+fmtN(r.official)+'</b></div></div>'; }).join(''); box.innerHTML=html; }
 function toggleRates(){ let p=document.getElementById('rates-page'); if(!p) return; renderRates(); p.style.display='block'; document.body.style.overflow='hidden'; p.scrollTop=0; }
 function closeRates(){ let p=document.getElementById('rates-page'); if(!p) return; p.style.display='none'; document.body.style.overflow=''; }
 function openBban(){ let p=document.getElementById('bban-page'); if(!p) return; p.style.display='block'; document.body.style.overflow='hidden'; p.scrollTop=0; }
@@ -1112,17 +1112,18 @@ async function fetchBankOfKhartoumRates(){
 
 async function fetchLiveRates(){
   try{
-    var off=null, buyCands=[], sellCands=[];
+    var off=null, buyCands=[], sellCands=[], binanceCands=[]; /* V262 */
     try{ var r1=await fetch('https://open.er-api.com/v6/latest/USD'); var j1=await r1.json(); if(j1&&j1.rates&&j1.rates.SDG) off=j1.rates; }catch(e){}
     var p2pJobs=[];
     ['SELL','BUY'].forEach(function(tt){
       [['BankofKhartoum'],['BankTransfer'],['BankofKhartoum','BankTransfer']].forEach(function(pt){
         [1,2,3].forEach(function(pg){
-          p2pJobs.push(fetch('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({asset:'USDT',fiat:'SDG',merchantCheck:false,page:pg,rows:10,payTypes:pt,publisherType:null,tradeType:tt})}).then(function(rr){ return rr.json(); }).then(function(jj){ (jj.data||[]).forEach(function(a){ var p=parseFloat(a.adv&&a.adv.price); if(p>5000&&p<60000&&tt==='SELL') sellCands.push(p); }); }).catch(function(){}));
+          p2pJobs.push(fetch('https://p2p.binance.com/bapi/c2c/v2/friendly/c2c/adv/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({asset:'USDT',fiat:'SDG',merchantCheck:false,page:pg,rows:10,payTypes:pt,publisherType:null,tradeType:tt})}).then(function(rr){ return rr.json(); }).then(function(jj){ (jj.data||[]).forEach(function(a){ var p=parseFloat(a.adv&&a.adv.price); if(p>5000&&p<60000&&tt==='SELL') binanceCands.push(p); /* V262: Binance مصدر واحد */ }); }).catch(function(){}));
         });
       });
     });
     await Promise.all(p2pJobs);
+    if(binanceCands.length){ var _bc=binanceCands.slice().sort(function(a,b){return a-b;}); sellCands.push(_bc[Math.floor(_bc.length/2)]); } /* V262: وسيط عروض Binance = سعر المصدر الواحد */
     var pages=['https://ratesudan.com/','https://jinehna.vercel.app/currency/USDT','https://etcurrency.com/currency/usd-to-sdg-black-market','https://etcurrency.com/currency/usdt-to-sdg','https://p2p.army/en/p2p/fiats/SDG','https://sudanakhbar.com/?s='+encodeURIComponent('سعر الدولار الرقمي USDT السوق الموازي'),'https://mujaz.sudanalaan.net/','https://hodhodnews.net/','https://sudanplatform.net/','https://bnpost.net/','https://sudanpostnews.com/','https://rtmediasd.net/'];
     for(var pi=0; pi<pages.length; pi++){
       try{
@@ -1133,14 +1134,15 @@ async function fetchLiveRates(){
       }catch(e){}
     }
     /* V261: mtgr-sd محذوف نهائياً - الدولار وUSDT وباقي العملات من متوسط بيع المصادر المعتمدة */
-    /* القاعدة: أول 3 أسعار بيع مختلفة -> الوسيط فيهم. باقي العملات بتتشتق من الدولار الموحد فالقاعدة بتتنقل ليها كلها */
-    var _pool=[], _seen={}; sellCands.forEach(function(x){ if(!_seen[x]){ _seen[x]=1; _pool.push(x); } });
-    var _first3=_pool.slice(0,3);
-    var cashBuy=null; if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V261: الوسيط + رفض المتقادم */
-    /* لو الحي أقل من 3 - التاريخي يشيل: نكمل من rates.json / آخر قيمة محفوظة */
-    var _hist=[]; try{ var _h1=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null'); if(_h1) _hist.push(_h1); }catch(e){} try{ var _h2=JSON.parse(localStorage.getItem('tomco_usdt_avg')||'null'); if(_h2&&_h2.price) _hist.push(_h2.price); }catch(e){} if(window.tomcoHistoricalSell) _hist.push(window.tomcoHistoricalSell);
-    if(_pool.length<3){ _hist.forEach(function(v){ if(_pool.indexOf(v)===-1) _pool.push(v); }); _first3=_pool.slice(0,3); if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V261: الوسيط + رفض المتقادم */ }
-    /* V261: الحي يكسب طوالي - اتشال حارس 25% الكان بيرجعنا للسعر القديم */
+    /* V262 القاعدة: كل المصادر في حوض واحد، كل مصدر بسعر بيع واحد.
+       نرتب من الأعلى، ناخد أول 3، وأقل واحد فيهم هو السعر الموحد
+       لـ USDT والدولار الموازي وباقي العملات والذهب. */
+    var _pool=[], _seen={}; sellCands.forEach(function(x){ x=Math.round(x*100)/100; if(x>5000&&x<60000&&!_seen[x]){ _seen[x]=1; _pool.push(x); } });
+    _pool.sort(function(a,b){return b-a;});
+    window.tomcoSourcePrices=_pool.slice();
+    var cashBuy=_pool.length?_pool[Math.min(2,_pool.length-1)]:null;
+    if(!cashBuy){ try{ cashBuy=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null')||window.tomcoHistoricalSell||null; }catch(e){ cashBuy=window.tomcoHistoricalSell||null; } }
+    /* V262: الحي يكسب طوالي - اتشال حارس 25% الكان بيرجعنا للسعر القديم */
     var usdtAvg=cashBuy; /* V261: USDT والدولار من متوسط المصادر */
     if(usdtAvg) window.tomcoHighestUSDT=Math.round(usdtAvg*100)/100;
     try{ applyGlobalConversions(usdtAvg, cashBuy); }catch(e){} /* V261 */
@@ -2769,7 +2771,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
 /* مصدر واحد للحقيقة: أي سعر موحد جديد ينسخ لكل البطاقات + العروض (currentParallel) */
 function applyGlobalConversions(u, otherBase){
   try{
-    var price = parseFloat(u || window.tomcoHighestUSDT || (window.tomcoUSDTBest && window.tomcoUSDTBest.price) || window.tomcoCashBuy);
+    var price = parseFloat(u || window.tomcoHighestUSDT || window.tomcoCashBuy) /* V262 */;
     if(!price || price<=5000 || price>=60000) return;
     var arr = window.tomcoRates;
     if(!Array.isArray(arr) || !arr.length) return;
@@ -2815,7 +2817,7 @@ function applyServerCashBuy(data){
       /* V261: rates.json بقى تاريخي بس - ما بيعرض سعر منافس، بس بيغذي حوض الموحد */
       window.tomcoHistoricalSell = cb;
       try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cb)); }catch(e){}
-      try{ applyGlobalConversions(cb); }catch(e){} /* V261: سعر السيرفر ينسخ لكل البطاقات */
+      /* V262: rates.json تاريخي بس، ما بيكتب فوق الموحد الحي */
       /* لو الموحد لسه ما اشتغل - شغلو هسي بالحوض التاريخي */
       if(!window.tomcoCashBuy){ try{ fetchLiveRates(); }catch(e){} }
     }catch(e){}
@@ -3440,7 +3442,7 @@ window.tomcoPollAdmin=async function(){
     var sig=[];
     (r.docs||[]).forEach(function(d){ var m=window.tomcoParseMessageDoc?window.tomcoParseMessageDoc(d):null; if(m) sig.push((m.id||'')+'|'+(m.from||'')+'|'+(m.msg||'')+'|'+(m.reply||'')); });
     sig.sort(); var s=sig.join(';;');
-    if(window._adminMsgSig && window._adminMsgSig===s) return; /* nothing new */
+    if(window._adminMsgSig!==undefined && window._adminMsgSig===s) /* V262 */ return; /* nothing new */
     window._adminMsgSig=s;
     var saved={}; box.querySelectorAll('textarea').forEach(function(ta){ if(ta.id) saved[ta.id]=ta.value; });
     if(window.refreshAdminMessages) await window.refreshAdminMessages();
