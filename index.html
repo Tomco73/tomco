@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<!-- TOMCO V259 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على السعر الموحد -->
+<!-- TOMCO V260 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على السعر الموحد -->
 <script>
 /* TOMCO V198 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
@@ -195,7 +195,7 @@ body[data-theme="dark"] .reel span{color:#F1F1F1}
 body[data-theme="light"] .reel span{color:#111}
 </style>
 <style id="tomco-no-zoom">
-/* V259: تثبيت الموقع - منع زووم الضغطتين والقرص والتحرك الجانبي */
+/* V260: تثبيت الموقع - منع زووم الضغطتين والقرص والتحرك الجانبي */
 html,body{touch-action:manipulation;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:16px!important}
 </style>
@@ -480,6 +480,14 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 <div id="tomco-sync-status" style="font-size:13px;color:#ccc;margin-top:6px">اضغط فحص المزامنة عشان تعرف شنو في ذاكرة الهاتف بس وشنو وصل السحابة.</div>
 <button class="btn" style="margin-top:8px" onclick="window.tomcoSyncCheck&&window.tomcoSyncCheck()">🔄 فحص المزامنة</button>
 </div><div id="admin-panel" style="display:block;margin-top:14px">
+<div id="sup-box" style="display:none;border:1px solid #C9A227;border-radius:14px;padding:12px;margin-bottom:14px">
+<b>👥 المشرفون</b>
+<p style="font-size:13px;color:#666;margin:6px 0">أضف بريد المشرف وكلمة مرور مؤقتة من عندك. كل مشرف بيعدّل عروضو هو بس، والحذف النهائي ليك انت بس.</p>
+<input id="sup-email" type="email" placeholder="بريد المشرف" dir="ltr">
+<input id="sup-pass" type="text" placeholder="كلمة مرور مؤقتة للمشرف (6+ حروف)">
+<button class="btn btn-gold" onclick="window.tomcoAddSupervisor()">➕ إضافة مشرف</button>
+<div id="sup-list" style="margin-top:8px"></div>
+</div>
 <select id="a-cat"><option data-ar="سيارات" data-en="Cars">سيارات</option><option data-ar="عقارات" data-en="Real Estate">عقارات</option><option data-ar="بضائع" data-en="Goods">بضائع</option></select>
 <input id="a-title-ar" placeholder="الاسم بالعربي - مثال: تويوتا لاندكروزر 2022" data-ph-ar="الاسم بالعربي - مثال: تويوتا لاندكروزر 2022" data-ph-en="Name in Arabic">
 <input id="a-title-en" placeholder="Name in English" data-ph-ar="الاسم بالإنجليزي" data-ph-en="Name in English">
@@ -556,7 +564,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 </div>
 
 <div style="text-align:center;padding:12px 10px 90px;background:#0A1628">
-<span style="display:inline-block;background:#FFD700;color:#0A1628;font-weight:800;font-size:13px;padding:4px 14px;border-radius:20px">تومكو V259</span>
+<span style="display:inline-block;background:#FFD700;color:#0A1628;font-weight:800;font-size:13px;padding:4px 14px;border-radius:20px">تومكو V260</span>
 <div style="color:#888;font-size:11px;margin-top:6px">© 2026 تومكو - المعرض الحصري</div>
 </div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
@@ -589,7 +597,7 @@ function currentParallel(){ var r=(window.tomcoRates||[]).find(function(x){ retu
 function livePrice(p){ if(p&&p.usd&&p.usd>0) return Math.round(p.usd*currentParallel()); return p?p.price||0:0; }
 function migratePrices(){ var changed=false; var par=currentParallel(); (products||[]).forEach(function(p){ if(!p.usd&&p.price>0){ p.usd=Math.round((p.price/par)*100)/100; changed=true; } }); if(changed){ try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} } }
 function priceLoc(p){ let v=livePrice(p); if(!v&&p.priceTxt) return p.priceTxt; return Number(v).toLocaleString('en-US')+(lang=='ar'?' ج.س':' SDG');}
-/* V259: تاريخ العرض = رقم العرض نفسه (Date.now لحظة النشر) - ثابت، التعديل ما بيغيرو */
+/* V260: تاريخ العرض = رقم العرض نفسه (Date.now لحظة النشر) - ثابت، التعديل ما بيغيرو */
 function offerDateStr(p){
   try{
     var d = new Date(Number(p && p.id));
@@ -945,6 +953,45 @@ window.tomcoFsEncode=function(v){
   try{ localStorage.removeItem('tomco_user'); sessionStorage.removeItem('tomco_user'); }catch(e){}
   var a=window.tomcoAuthGet(); if(a){ setTimeout(function(){ window.tomcoAuthGetToken(); }, 1500); }
 })();
+window.TOMCO_OWNER_EMAIL='mohaltoam@gmail.com';
+window.tomcoMyEmail=function(){ var a=window.tomcoAuthGet&&window.tomcoAuthGet(); return a?String(a.email||'').toLowerCase():''; };
+window.tomcoIsOwner=function(){ return window.tomcoMyEmail()===window.TOMCO_OWNER_EMAIL; };
+window.tomcoCanEdit=function(p){ if(window.tomcoIsOwner()) return true; var me=window.tomcoMyEmail(); return !!(me && p && String(p.ownerEmail||'').toLowerCase()===me); };
+window.tomcoSupBase='https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/admins';
+window.tomcoLoadSupervisors=async function(){
+  var box=document.getElementById('sup-box'), list=document.getElementById('sup-list'); if(!box) return;
+  box.style.display=window.tomcoIsOwner()?'block':'none'; if(!window.tomcoIsOwner()||!list) return;
+  list.innerHTML='⏳'; try{
+    var r=await fetch(window.tomcoSupBase+'?pageSize=50',{headers:await window.tomcoAuthHeadersAsync(),cache:'no-store'});
+    var j=await r.json(); var docs=j.documents||[];
+    list.innerHTML=docs.length?docs.map(function(d){ var em=(d.fields&&d.fields.email&&d.fields.email.stringValue)||decodeURIComponent(d.name.split('/').pop());
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee"><span dir="ltr" style="font-size:14px">👤 '+em+'</span><button class="btn" style="width:auto;padding:6px 12px;background:#c62828" onclick="window.tomcoRemoveSupervisor(\''+em+'\')">حذف</button></div>'; }).join('')
+      :'<p style="font-size:13px;color:#666">ما في مشرفين لسه</p>';
+  }catch(e){ list.innerHTML='<p style="color:#c62828;font-size:13px">تعذر تحميل المشرفين: '+(e.message||e)+'</p>'; }
+};
+window.tomcoAddSupervisor=async function(){
+  if(!window.tomcoIsOwner()) return;
+  var em=document.getElementById('sup-email').value.trim().toLowerCase(), pw=document.getElementById('sup-pass').value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ tomcoAlert('اكتب بريد مشرف صحيح'); return; }
+  if(pw && pw.length<6){ tomcoAlert('كلمة المرور المؤقتة 6 حروف على الأقل، أو خلّيها فاضية لو حسابو موجود أصلاً'); return; }
+  try{
+    if(pw){ var sr=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+TOMCO_FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
+      var sj=await sr.json().catch(function(){return{};});
+      if(!sr.ok && !((sj.error&&sj.error.message)||'').includes('EMAIL_EXISTS')){ tomcoAlert('ما اتعمل حساب المشرف: '+((sj.error&&sj.error.message)||sr.status)); return; } }
+    var r=await fetch(window.tomcoSupBase+'/'+encodeURIComponent(em),{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},await window.tomcoAuthHeadersAsync()),body:JSON.stringify({fields:{email:{stringValue:em},addedAt:{integerValue:String(Date.now())}}})});
+    if(!r.ok){ tomcoAlert('ما اتضاف المشرف، السحابة ردت '+r.status+'\nغالباً قواعد Firestore ما بتسمح بمجموعة admins لسه'); return; }
+    document.getElementById('sup-email').value=''; document.getElementById('sup-pass').value='';
+    tomcoAlert('اتضاف المشرف ✅\n'+em+(pw?'\nادّيهو كلمة المرور المؤقتة دي، يدخل بيها من صفحة حسابي':'')); window.tomcoLoadSupervisors();
+  }catch(e){ tomcoAlert('تعذر الإضافة: '+(e.message||e)); }
+};
+window.tomcoRemoveSupervisor=async function(em){
+  if(!window.tomcoIsOwner()) return;
+  if(!(await tomcoConfirm('حذف المشرف '+em+'؟\nما حيقدر يدخل اللوحة تاني، وعروضو حتفضل موجودة.'))) return;
+  try{ var r=await fetch(window.tomcoSupBase+'/'+encodeURIComponent(em),{method:'DELETE',headers:await window.tomcoAuthHeadersAsync()});
+    if(!r.ok){ tomcoAlert('ما اتحذف، السحابة ردت '+r.status); return; }
+    tomcoAlert('اتحذف المشرف ✅'); window.tomcoLoadSupervisors();
+  }catch(e){ tomcoAlert('تعذر الحذف: '+(e.message||e)); }
+};
 function getUser(){ var a=window.tomcoAuthGet(); return a?{email:a.email,name:''}:null; }
 async function doLogin(){
   var em=document.getElementById('login-email').value.trim(), pw=document.getElementById('login-pass').value;
@@ -965,6 +1012,10 @@ async function doLogin(){
     var a={email:jj.email||em, idToken:jj.idToken, refreshToken:jj.refreshToken, exp:Date.now()+((Number(jj.expiresIn)||3600)*1000)};
     var rem=true; try{ rem=document.getElementById('remember-me').checked; }catch(e){}
     window.tomcoAuthStore(a, rem);
+    if(String(a.email||'').toLowerCase()!==window.TOMCO_OWNER_EMAIL){
+      var _sr=await fetch(window.tomcoSupBase+'/'+encodeURIComponent(String(a.email||'').toLowerCase()),{headers:{Authorization:'Bearer '+a.idToken},cache:'no-store'});
+      if(!_sr.ok){ window.tomcoAuthClear(); updateLoginUI(); tomcoAlert(t2('الحساب ده ما مشرف في تومكو ❌\nراجع المالك يضيف بريدك في لوحة الإدارة.','This account is not a Tomco supervisor')); return; }
+    }
     updateLoginUI(); show('home');
   }catch(e){ tomcoAlert(t2('تعذر الدخول: '+(e.message||e),'Login failed: '+(e.message||e))); }
   finally{ if(btn) btn.disabled=false; }
@@ -979,7 +1030,7 @@ async function tomcoForgotPassword(){
     else tomcoAlert(t2('تعذر الإرسال - تأكد من البريد','Could not send - check the email'));
   }catch(e){ tomcoAlert(t2('تعذر الإرسال: '+(e.message||e),'Could not send: '+(e.message||e))); }
 }
-function updateLoginUI(){let u=getUser();let lf=document.getElementById('login-form'),lb=document.getElementById('logged-box'),ob=document.getElementById('owner-box');if(!lf)return;if(u){lf.style.display='none';lb.style.display='block';if(ob){ob.style.display='block';}try{renderAdmin();}catch(e){}try{ renderAdminMessages(); }catch(e){}try{ if(window.refreshAdminMessages) window.refreshAdminMessages(); }catch(e){}}else{lf.style.display='block';lb.style.display='none';if(ob){ob.style.display='none';}}}
+function updateLoginUI(){let u=getUser();let lf=document.getElementById('login-form'),lb=document.getElementById('logged-box'),ob=document.getElementById('owner-box');if(!lf)return;if(u){lf.style.display='none';lb.style.display='block';if(ob){ob.style.display='block';}try{renderAdmin();}catch(e){}try{window.tomcoLoadSupervisors&&window.tomcoLoadSupervisors();}catch(e){}try{ renderAdminMessages(); }catch(e){}try{ if(window.refreshAdminMessages) window.refreshAdminMessages(); }catch(e){}}else{lf.style.display='block';lb.style.display='none';if(ob){ob.style.display='none';}}}
 function openAdmin(){renderAdmin(); try{ if(window.loadProductsFromCloud) window.loadProductsFromCloud(); }catch(e){} try{ renderAdminMessages(); }catch(e){} try{ if(window.refreshAdminMessages) window.refreshAdminMessages(); }catch(e){}}
 window.adminSearch=window.adminSearch||''; window.adminStatusFilter=window.adminStatusFilter||'الكل';
 function setAdminFilter(v,btn){ window.adminStatusFilter=v; document.querySelectorAll('#admin-filter-btns button').forEach(function(b){ b.style.background='#fff'; b.style.color='#111'; }); if(btn){ btn.style.background='#C9A227'; btn.style.color='#111'; } renderAdmin(); }
@@ -1010,7 +1061,7 @@ async function fetchSudaneseBankRates(){
   function parseBankText(txt){
     bankNames.forEach(function(bn){
       var idx=txt.indexOf(bn);
-      if(idx>-1){ var seg=txt.slice(idx, idx+500); var nums=(seg.match(/[\d,]+\.[\d]+|[\d,]{4,}/g)||[]).map(function(x){ return parseFloat(x.replace(/,/g,'')); }).filter(function(n){ return n>1000&&n<60000; }); if(nums.length) sells.push(nums[0]); /* V259: اول رقم بعد اسم البنك */ }
+      if(idx>-1){ var seg=txt.slice(idx, idx+500); var nums=(seg.match(/[\d,]+\.[\d]+|[\d,]{4,}/g)||[]).map(function(x){ return parseFloat(x.replace(/,/g,'')); }).filter(function(n){ return n>1000&&n<60000; }); if(nums.length) sells.push(nums[0]); /* V260: اول رقم بعد اسم البنك */ }
     });
   }
   function stripTags(t){ return t.replace(/<[^>]+>/g,' '); }
@@ -1077,24 +1128,24 @@ async function fetchLiveRates(){
       try{
         var rp=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(pages[pi]));
         var txt=await rp.text();
-        var _br=/شراء[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _bm=_br.exec(txt); if(_bm){ var _bv=parseFloat(_bm[1].replace(/,/g,'')); if(_bv>5000&&_bv<60000) buyCands.push(_bv); } var _sr=/بيع[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _sm=_sr.exec(txt); if(_sm){ var _sv=parseFloat(_sm[1].replace(/,/g,'')); if(_sv>5000&&_sv<60000) sellCands.push(_sv); } /* V259: اول بيع بس من كل صفحة - قبل كده كان بيجمع كل كلمة بيع حتى من اخبار اليورو والعربات */ // المعادلة الجديدة: اجمع عروض البيع من كل الصفحات
+        var _br=/شراء[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _bm=_br.exec(txt); if(_bm){ var _bv=parseFloat(_bm[1].replace(/,/g,'')); if(_bv>5000&&_bv<60000) buyCands.push(_bv); } var _sr=/بيع[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _sm=_sr.exec(txt); if(_sm){ var _sv=parseFloat(_sm[1].replace(/,/g,'')); if(_sv>5000&&_sv<60000) sellCands.push(_sv); } /* V260: اول بيع بس من كل صفحة - قبل كده كان بيجمع كل كلمة بيع حتى من اخبار اليورو والعربات */ // المعادلة الجديدة: اجمع عروض البيع من كل الصفحات
         
       }catch(e){}
     }
-    /* V259: mtgr-sd محذوف نهائياً - الدولار وUSDT وباقي العملات من متوسط بيع المصادر المعتمدة */
+    /* V260: mtgr-sd محذوف نهائياً - الدولار وUSDT وباقي العملات من متوسط بيع المصادر المعتمدة */
     /* القاعدة: أول 3 أسعار بيع مختلفة -> الوسيط فيهم. باقي العملات بتتشتق من الدولار الموحد فالقاعدة بتتنقل ليها كلها */
     var _pool=[], _seen={}; sellCands.forEach(function(x){ if(!_seen[x]){ _seen[x]=1; _pool.push(x); } });
     var _first3=_pool.slice(0,3);
-    var cashBuy=null; if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V259: الوسيط + رفض المتقادم */
+    var cashBuy=null; if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V260: الوسيط + رفض المتقادم */
     /* لو الحي أقل من 3 - التاريخي يشيل: نكمل من rates.json / آخر قيمة محفوظة */
     var _hist=[]; try{ var _h1=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null'); if(_h1) _hist.push(_h1); }catch(e){} try{ var _h2=JSON.parse(localStorage.getItem('tomco_usdt_avg')||'null'); if(_h2&&_h2.price) _hist.push(_h2.price); }catch(e){} if(window.tomcoHistoricalSell) _hist.push(window.tomcoHistoricalSell);
-    if(_pool.length<3){ _hist.forEach(function(v){ if(_pool.indexOf(v)===-1) _pool.push(v); }); _first3=_pool.slice(0,3); if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V259: الوسيط + رفض المتقادم */ }
-    /* V259: الحي يكسب طوالي - اتشال حارس 25% الكان بيرجعنا للسعر القديم */
-    var usdtAvg=cashBuy; /* V259: USDT والدولار من متوسط المصادر */
+    if(_pool.length<3){ _hist.forEach(function(v){ if(_pool.indexOf(v)===-1) _pool.push(v); }); _first3=_pool.slice(0,3); if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V260: الوسيط + رفض المتقادم */ }
+    /* V260: الحي يكسب طوالي - اتشال حارس 25% الكان بيرجعنا للسعر القديم */
+    var usdtAvg=cashBuy; /* V260: USDT والدولار من متوسط المصادر */
     if(usdtAvg) window.tomcoHighestUSDT=Math.round(usdtAvg*100)/100;
-    try{ applyGlobalConversions(usdtAvg, cashBuy); }catch(e){} /* V259 */
+    try{ applyGlobalConversions(usdtAvg, cashBuy); }catch(e){} /* V260 */
     var bankAnchor=null;
-    try{ var _bs=await fetchSudaneseBankRates(); if(_bs.length){ var _sb=_bs.slice().sort(function(a,b){return a-b;}); bankAnchor=_sb[Math.floor(_sb.length/2)]; } }catch(e){} try{ var _lastOff=null; (window.tomcoRates||[]).forEach(function(rt){ if(rt.code==='USD') _lastOff=rt.official; }); if(bankAnchor&&_lastOff&&Math.abs(bankAnchor-_lastOff)/_lastOff>0.25) bankAnchor=null; }catch(e){} /* V259: الرسمي 9518 المزيف اترفض */
+    try{ var _bs=await fetchSudaneseBankRates(); if(_bs.length){ var _sb=_bs.slice().sort(function(a,b){return a-b;}); bankAnchor=_sb[Math.floor(_sb.length/2)]; } }catch(e){} try{ var _lastOff=null; (window.tomcoRates||[]).forEach(function(rt){ if(rt.code==='USD') _lastOff=rt.official; }); if(bankAnchor&&_lastOff&&Math.abs(bankAnchor-_lastOff)/_lastOff>0.25) bankAnchor=null; }catch(e){} /* V260: الرسمي 9518 المزيف اترفض */
     if(!bankAnchor){ try{ var _bok=await fetchBankOfKhartoumRates(); if(_bok&&_bok.USD) bankAnchor=_bok.USD; }catch(e){} }
     var officialUSD=bankAnchor||null;
     if(off&&officialUSD){
@@ -1110,7 +1161,7 @@ async function fetchLiveRates(){
         var perUSD2=(off&&off[rt.code])?off[rt.code]:null;
         if(perUSD2){ rt.parallel=Math.round((cashBuy/perUSD2)*100)/100; }
       });
-      /* V259: الذهب يتحرك مع الموازي طوالي - ما بيستنى جلب الاونصة */ try{ var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD'); var jg=await rg.json(); var oz=jg&&jg.items&&jg.items[0]&&(jg.items[0].xauPrice||jg.items[0].currUSD); if(oz) window.tomcoGoldOunceUSD=oz; }catch(e){} if(cashBuy){ var _oz=window.tomcoGoldOunceUSD||3771; window.tomcoGoldOunceUSD=_oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cashBuy)); }catch(e){} var _nw=new Date(); window.tomcoGold={price:Math.round((_oz/31.1035)*(cashBuy)), date:_nw.getDate()+'/'+(_nw.getMonth()+1)+'/'+_nw.getFullYear()}; } 
+      /* V260: الذهب يتحرك مع الموازي طوالي - ما بيستنى جلب الاونصة */ try{ var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD'); var jg=await rg.json(); var oz=jg&&jg.items&&jg.items[0]&&(jg.items[0].xauPrice||jg.items[0].currUSD); if(oz) window.tomcoGoldOunceUSD=oz; }catch(e){} if(cashBuy){ var _oz=window.tomcoGoldOunceUSD||3771; window.tomcoGoldOunceUSD=_oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cashBuy)); }catch(e){} var _nw=new Date(); window.tomcoGold={price:Math.round((_oz/31.1035)*(cashBuy)), date:_nw.getDate()+'/'+(_nw.getMonth()+1)+'/'+_nw.getFullYear()}; } 
     }
     if(cashBuy||usdtAvg||officialUSD){
       var now2=new Date(); if(!window.tomcoGold) window.tomcoGold={price:0,date:''}; window.tomcoGold.date=now2.getDate()+'/'+(now2.getMonth()+1)+'/'+now2.getFullYear();
@@ -1363,8 +1414,8 @@ window.trackMessage=async function(){
   res.innerHTML=head;
   window._trackFound=found; window._trackCode=code; window._trackDocs=threadDocs; try{ window._trackSig=(threadDocs||[]).map(function(d){return (d.id||'')+'|'+(d.from||'')+'|'+(d.msg||'');}).sort().join(';;'); }catch(e){}
 }
-function changeStatus(id,s){let p=products.find(x=>x.id==id);if(p){p.status=s;p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null;}localStorage.setItem('tomco_products',JSON.stringify(products));render();renderAdmin(); if(window.tomcoMarkStatus)window.tomcoMarkStatus(id,s,p?p.soldAt:null); if(window.tomcoPushStatus)window.tomcoPushStatus(id,s,p?p.soldAt:null).then(function(ok){ if(!ok) tomcoAlert(t2('⚠️ الحالة اتحفظت في الهاتف لكن ما وصلت السحابة - حتتثبت براها مع أول مزامنة ناجحة، ما حترجع لمتاح','⚠️ Status saved on phone but not cloud yet - it will stick on next successful sync')); });}
-window.editProduct=function(id){ var p=products.find(function(x){return x.id==id;}); if(!p){ tomcoAlert(t2('العرض ما اتلقى','Offer not found')); return; }
+function changeStatus(id,s){let p=products.find(x=>x.id==id); if(p&&window.tomcoCanEdit&&!window.tomcoCanEdit(p)){ tomcoAlert(t2('العرض ده ما حقك ❌','Not your offer')); renderAdmin(); return; }if(p){p.status=s;p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null;}localStorage.setItem('tomco_products',JSON.stringify(products));render();renderAdmin(); if(window.tomcoMarkStatus)window.tomcoMarkStatus(id,s,p?p.soldAt:null); if(window.tomcoPushStatus)window.tomcoPushStatus(id,s,p?p.soldAt:null).then(function(ok){ if(!ok) tomcoAlert(t2('⚠️ الحالة اتحفظت في الهاتف لكن ما وصلت السحابة - حتتثبت براها مع أول مزامنة ناجحة، ما حترجع لمتاح','⚠️ Status saved on phone but not cloud yet - it will stick on next successful sync')); });}
+window.editProduct=function(id){ var p=products.find(function(x){return x.id==id;}); if(!p){ tomcoAlert(t2('العرض ما اتلقى','Offer not found')); return; } if(window.tomcoCanEdit&&!window.tomcoCanEdit(p)){ tomcoAlert(t2('العرض ده ما حقك ❌\nكل مشرف بيعدّل عروضو هو بس.','Not your offer')); return; }
   window.editingProductId=p.id;
   var set=function(fid,v){ var e=document.getElementById(fid); if(e) e.value=(v==null?'':v); };
   set('a-title-ar',p.ar); set('a-title-en',p.en); set('a-price',p.price||parseInt(p.priceTxt)||'');
@@ -1378,7 +1429,7 @@ window.editProduct=function(id){ var p=products.find(function(x){return x.id==id
 };
 async function addProduct(){ var _editOld=window.editingProductId?products.find(function(x){return x.id==window.editingProductId;}):null;let ar=document.getElementById('a-title-ar').value.trim(),en=document.getElementById('a-title-en').value.trim()||ar,price=document.getElementById('a-price').value.trim(),city=(document.getElementById('a-city')?document.getElementById('a-city').value.trim():''),desc=(document.getElementById('a-desc')?document.getElementById('a-desc').value.trim():''),gallery=(window.pendingGallery||[]).filter(Boolean),
   img=gallery[0]||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',cat=document.getElementById('a-cat').value,catMap={'سيارات':'cars','عقارات':'real','بضائع':'goods'};if(!ar||!price){tomcoAlert(t2('اكتب الاسم والسعر','Enter name and price'));return}let id=_editOld?_editOld.id:Date.now(); if(_editOld&&!gallery.length){gallery=_editOld.gallery||[_editOld.img];}
-const np={id,cat:catMap[cat],ar,en,priceTxt:price+(lang=='ar'?' ج.س':' SDG'),price:parseInt(price)||0,usd:Math.round(((parseInt(price)||0)/currentParallel())*100)/100,status:document.getElementById('a-status').value,metaAr:'جديد من المالك',metaEn:'New from owner',city,desc,img,gallery:gallery.length?gallery:[img],spec:_editOld?(_editOld.spec||{}):{}}; if(_editOld){ np.img=gallery[0]||_editOld.img; np.gallery=gallery.length?gallery:_editOld.gallery; np.metaAr=_editOld.metaAr||np.metaAr; np.metaEn=_editOld.metaEn||np.metaEn; if(_editOld.soldAt) np.soldAt=_editOld.soldAt; }
+const np={id,cat:catMap[cat],ar,en,priceTxt:price+(lang=='ar'?' ج.س':' SDG'),price:parseInt(price)||0,usd:Math.round(((parseInt(price)||0)/currentParallel())*100)/100,status:document.getElementById('a-status').value,metaAr:'جديد من المالك',metaEn:'New from owner',city,desc,img,gallery:gallery.length?gallery:[img],spec:_editOld?(_editOld.spec||{}):{},ownerEmail:(_editOld&&_editOld.ownerEmail)||window.tomcoMyEmail()}; if(_editOld){ np.img=gallery[0]||_editOld.img; np.gallery=gallery.length?gallery:_editOld.gallery; np.metaAr=_editOld.metaAr||np.metaAr; np.metaEn=_editOld.metaEn||np.metaEn; if(_editOld.soldAt) np.soldAt=_editOld.soldAt; }
 /* TOMCO V87 - FIX: this classic addProduct used to save locally with a fake success alert
    whenever the Firebase module script failed to load, so offers never reached Firestore.
    Now it NEVER saves locally as success: it must go through __cloudSaveProduct (module). */
@@ -1940,7 +1991,7 @@ window.purgeSoldOld=async function(){
 };
 setInterval(function(){ try{ window.purgeSoldOld(); }catch(e){} }, 3600000);
 window.changeStatus=async function(id,s){
-  const p=products.find(x=>x.id==id); if(p){ p.status=s; p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; } if(window.tomcoMarkStatus)window.tomcoMarkStatus(id,s,p?p.soldAt:null);
+  const p=products.find(x=>x.id==id); if(p&&window.tomcoCanEdit&&!window.tomcoCanEdit(p)){ tomcoAlert(t2('العرض ده ما حقك ❌','Not your offer')); return; } if(p){ p.status=s; p.soldAt=(s=='تم البيع')?(p.soldAt||Date.now()):null; } if(window.tomcoMarkStatus)window.tomcoMarkStatus(id,s,p?p.soldAt:null);
   if(db){ try{ await updateDoc(doc(db,"products",String(id)),{status:s,soldAt:p?p.soldAt:null}); try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} render(); renderAdmin(); return; }catch(e){
     /* V106: SDK update failed (rules require login) - REST fallback with owner token */
     try{
@@ -1967,7 +2018,7 @@ window.addProduct=async function(){
     try{ let _up=await window.tomcoUploadImages(id,gallery); if(_up && !_up.error && _up.urls && _up.urls.length){ gallery=_up.urls; img=_up.urls[0]; } else { tomcoAlert(t2('تعذر رفع الصور إلى Supabase:\n'+(_up&&_up.error?_up.error:'سبب غير معروف')+(_up&&_up.failed&&_up.failed.length?'\nالصور الفاشلة: '+_up.failed.map(function(f){return 'صورة '+(f.index+1)+' ('+(f.reason||'')+')';}).join('، '):'')+'\n\nالمنتج ما اتحفظ - صلّح المشكلة دي وحاول تاني','Could not upload images to Supabase:\n'+(_up&&_up.error?_up.error:'unknown')+(_up&&_up.failed&&_up.failed.length?' | failed: '+_up.failed.map(function(f){return (f.index+1);}).join(','):'')+'\n\nProduct NOT saved - fix this and retry')); return; } }catch(e){ tomcoAlert(t2('تعذر رفع الصور إلى Supabase:\n'+(e.message||e)+'\n\nالمنتج ما اتحفظ','Could not upload images to Supabase:\n'+(e.message||e)+'\n\nProduct NOT saved')); return; }
   }
   let _opts=[]; try{ let _oe=document.getElementById('a-opts'); if(_oe && _oe.value.trim()){ _opts=_oe.value.split('\n').map(function(x){return x.trim();}).filter(Boolean); } }catch(e){}
-  const np={id,cat:catMap[cat],ar,en,priceTxt:price+(lang=='ar'?' ج.س':' SDG'),price:parseInt(price)||0,usd:Math.round(((parseInt(price)||0)/currentParallel())*100)/100,status:document.getElementById('a-status').value,metaAr:'جديد من المالك',metaEn:'New from owner',city,desc,img,gallery:gallery.length?gallery:[img],spec:{},opts:_opts};
+  const np={id,cat:catMap[cat],ar,en,priceTxt:price+(lang=='ar'?' ج.س':' SDG'),price:parseInt(price)||0,usd:Math.round(((parseInt(price)||0)/currentParallel())*100)/100,status:document.getElementById('a-status').value,metaAr:'جديد من المالك',metaEn:'New from owner',city,desc,img,gallery:gallery.length?gallery:[img],spec:{},opts:_opts,ownerEmail:window.tomcoMyEmail()};
   if(db){ try{
   await setDoc(doc(db,"products",String(id)), np);
 /* TOMCO V91 - verify with a SINGLE-DOC GET.
@@ -2040,7 +2091,7 @@ window.__cloudSaveProduct=async function(np, gallery){
   /* TOMCO V87 - single cloud-save path: Supabase upload FIRST, Firestore stores https URLs only.
      Never stores data: URLs in Firestore. Returns {ok, product} or {ok:false, error}. */
   try{
-    /* V259 sold guard: stale full save never overwrites تم البيع; intentional change uses changeStatus */
+    /* V260 sold guard: stale full save never overwrites تم البيع; intentional change uses changeStatus */
     if(np && np.id!=null && np.status!=='تم البيع'){
       try{ var _gr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id)),{cache:'no-store'});
         if(_gr.ok){ var _gj=await _gr.json(); var _gf=_gj.fields||{};
@@ -2105,7 +2156,7 @@ window.tomcoDeleteOfferImages=async function(urls){
   if(!client){ try{ var _url=(typeof SUPABASE_URL!=='undefined'?SUPABASE_URL:'https://yypiogsqlfzcgxzdlqir.supabase.co'); var _key=(typeof SUPABASE_ANON!=='undefined'?SUPABASE_ANON:'sb_publishable_qKSAczKQEHh2EwREg3Hqow_dnYOR459'); if(window.supabase) client=window.supabase.createClient(_url,_key); }catch(e){} }
   if(!client) return {removed:0, failed:[{reason:'Supabase client غير متوفر'}]};
   try{ var r=await client.storage.from('tomco-images').remove(paths); if(r && r.error) return {removed:0, failed:[{reason:'Supabase: '+(r.error.message||r.error.code||'فشل حذف الصور')}]}; return {removed:paths.length, failed:[]}; }catch(e){ return {removed:0, failed:[{reason:'Supabase: '+(e.message||e)}]}; }
-}; window.deleteProduct=async function(id){
+}; window.deleteProduct=async function(id){ if(window.tomcoIsOwner&&!window.tomcoIsOwner()){ tomcoAlert(t2('الحذف النهائي للمالك بس ❌','Delete is owner only')); return; }
   /* V125: never attempt a doomed delete - login first, and say WHY if rules refuse. */
   try{ var _tok=window.tomcoAuthGetToken?await window.tomcoAuthGetToken():null; if(!_tok){ tomcoAlert(t2('ما اتحذف ❌\n\nانت ما مسجّل دخول كمالك.\nسجّل دخول أولاً من صفحة حسابي، بعدين جرّب الحذف تاني.','Not deleted ❌\n\nYou are not logged in as owner.\nLog in first from the Account page, then try deleting again.')); var _lf=document.getElementById('login-form'); if(_lf){ try{ _lf.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } return; } }catch(e){}
   var _delImgs=[];
@@ -2132,7 +2183,7 @@ window.tomcoDeleteOfferImages=async function(urls){
         if(_chkTry<2) await new Promise(function(r){setTimeout(r,1500);});
       }
       if(_stillThere){
-        /* V259: delete said OK but doc still readable: retry DELETE once, then trust
+        /* V260: delete said OK but doc still readable: retry DELETE once, then trust
            the delete + tombstone instead of aborting and leaving the offer on screen. */
         try{ var _del2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {method:'DELETE', headers: await window.tomcoAuthHeadersAsync()}); _delCodes.push('retry:'+_del2.status); }catch(e){}
         _stillNote=true;
@@ -2685,7 +2736,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     try { return new Date(iso).toLocaleDateString(); }
     catch(e){ return new Date().toLocaleDateString(); }
   }
-  /* V259: applyGlobalConversions كانت بتتنده وما معرّفة - عشان كده قايمة العملات فضلت على القديم */
+  /* V260: applyGlobalConversions كانت بتتنده وما معرّفة - عشان كده قايمة العملات فضلت على القديم */
 /* مصدر واحد للحقيقة: أي سعر موحد جديد ينسخ لكل البطاقات + العروض (currentParallel) */
 function applyGlobalConversions(u, otherBase){
   try{
@@ -2696,7 +2747,7 @@ function applyGlobalConversions(u, otherBase){
     var usd = null;
     for(var i=0;i<arr.length;i++){ if(arr[i].code==='USD'){ usd=arr[i]; break; } }
     if(!usd || !usd.parallel) return;
-    var f = otherBase ? (otherBase/(window.tomcoOtherBase||usd.parallel)) : (price / usd.parallel); /* V259 */ if(otherBase) window.tomcoOtherBase=otherBase;
+    var f = otherBase ? (otherBase/(window.tomcoOtherBase||usd.parallel)) : (price / usd.parallel); /* V260 */ if(otherBase) window.tomcoOtherBase=otherBase;
     if(!isFinite(f) || f<=0) return;
     arr.forEach(function(r){
       if(r.code==='USD'){ r.parallel = Math.round(price*100)/100; }
@@ -2716,7 +2767,7 @@ function applyServerRates(data){ var srvPrice = (data && data.usdt_sdg && (data.
     try { var _u = ((window.tomcoRates||[]).find&&window.tomcoRates.find(function(r){ return r.code==='USD'; }));  } catch(e){}
     window.tomcoUSDTBest = b;
     try { localStorage.setItem('tomco_usdt_avg', JSON.stringify(b)); } catch(e){}
-    try { applyGlobalConversions(price, data.other_currencies_base_sell||null); } catch(e){} /* V259 */
+    try { applyGlobalConversions(price, data.other_currencies_base_sell||null); } catch(e){} /* V260 */
     try {
       if (!window.tomcoRates) window.tomcoRates = {};
       
@@ -2732,10 +2783,10 @@ function applyServerCashBuy(data){
       if(!cb || cb<=5000 || cb>=60000) return;
       var age = Date.now() - new Date(data.updatedAt||data.updated_at||data.updated).getTime();
       if(isNaN(age) || age<0 || age>24*60*60*1000) return;
-      /* V259: rates.json بقى تاريخي بس - ما بيعرض سعر منافس، بس بيغذي حوض الموحد */
+      /* V260: rates.json بقى تاريخي بس - ما بيعرض سعر منافس، بس بيغذي حوض الموحد */
       window.tomcoHistoricalSell = cb;
       try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cb)); }catch(e){}
-      try{ applyGlobalConversions(cb); }catch(e){} /* V259: سعر السيرفر ينسخ لكل البطاقات */
+      try{ applyGlobalConversions(cb); }catch(e){} /* V260: سعر السيرفر ينسخ لكل البطاقات */
       /* لو الموحد لسه ما اشتغل - شغلو هسي بالحوض التاريخي */
       if(!window.tomcoCashBuy){ try{ fetchLiveRates(); }catch(e){} }
     }catch(e){}
@@ -2750,7 +2801,7 @@ function applyServerCashBuy(data){
     } catch(e){}
   }
   try { fetchServer(); } catch(e){}
-  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V259 - كل 15 دقيقة
+  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V260 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -2780,7 +2831,7 @@ function applyServerCashBuy(data){
   
   /* طبّق سعر السيرفر فوراً + كل 60 ثانية كضمان */
   try { applyServer(); } catch(e){}
-  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V259 - كل 15 دقيقة
+  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V260 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -3190,7 +3241,7 @@ window.deleteMessage = async function(id){
   window.tomcoLoadStats = async function(){
     try{
       var client = getClient(); if(!client) return null;
-      /* V259: عدّ من السيرفر مباشرة - بدون جلب الصفوف (كان بيقف عند 1000 صف وبترتيب عشوائي فالأرقام تختلف) */
+      /* V260: عدّ من السيرفر مباشرة - بدون جلب الصفوف (كان بيقف عند 1000 صف وبترتيب عشوائي فالأرقام تختلف) */
       var now = new Date();
       var activeFrom = new Date(now.getTime() - 5*60*1000).toISOString();
       /* بداية اليوم بتوقيت السودان (UTC+2) */
@@ -3251,7 +3302,7 @@ document.addEventListener('click',function(e){
     document.body.appendChild(a);
     a.click();
     a.remove();
-    /* V259: عدّ التحميل - مرة واحدة كل 3 ثواني من نفس الجهاز عشان الضغطة المزدوجة ما تتعد مرتين */
+    /* V260: عدّ التحميل - مرة واحدة كل 3 ثواني من نفس الجهاز عشان الضغطة المزدوجة ما تتعد مرتين */
     try{
       var _last=+localStorage.getItem('tomco_dl_last')||0;
       if(Date.now()-_last>3000){
