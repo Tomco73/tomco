@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head>
-<!-- TOMCO V257 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على السعر الموحد -->
+<!-- TOMCO V259 - التحديث التلقائي كل 15 دقيقة في كل نظام التطبيق - الأسعار / الذهب / العروض / الفوترة على السعر الموحد -->
 <script>
 /* TOMCO V198 - ?fresh=1 cache nuke: wipes Service Worker + all caches, then reloads clean.
    Run FIRST, before anything else, so a stale cached page can heal itself. */
@@ -195,7 +195,7 @@ body[data-theme="dark"] .reel span{color:#F1F1F1}
 body[data-theme="light"] .reel span{color:#111}
 </style>
 <style id="tomco-no-zoom">
-/* V257: تثبيت الموقع - منع زووم الضغطتين والقرص والتحرك الجانبي */
+/* V259: تثبيت الموقع - منع زووم الضغطتين والقرص والتحرك الجانبي */
 html,body{touch-action:manipulation;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:16px!important}
 </style>
@@ -556,7 +556,7 @@ function selectBank(i){ bbanBank=BBAN_BANKS[i]; var inp=document.getElementById(
 </div>
 
 <div style="text-align:center;padding:12px 10px 90px;background:#0A1628">
-<span style="display:inline-block;background:#FFD700;color:#0A1628;font-weight:800;font-size:13px;padding:4px 14px;border-radius:20px">تومكو V257</span>
+<span style="display:inline-block;background:#FFD700;color:#0A1628;font-weight:800;font-size:13px;padding:4px 14px;border-radius:20px">تومكو V259</span>
 <div style="color:#888;font-size:11px;margin-top:6px">© 2026 تومكو - المعرض الحصري</div>
 </div>
 <div class="cart-float" onclick="show('cart')">🧺 <span id="cartCount">0</span></div>
@@ -589,7 +589,7 @@ function currentParallel(){ var r=(window.tomcoRates||[]).find(function(x){ retu
 function livePrice(p){ if(p&&p.usd&&p.usd>0) return Math.round(p.usd*currentParallel()); return p?p.price||0:0; }
 function migratePrices(){ var changed=false; var par=currentParallel(); (products||[]).forEach(function(p){ if(!p.usd&&p.price>0){ p.usd=Math.round((p.price/par)*100)/100; changed=true; } }); if(changed){ try{ localStorage.setItem('tomco_products',JSON.stringify(products)); }catch(e){} } }
 function priceLoc(p){ let v=livePrice(p); if(!v&&p.priceTxt) return p.priceTxt; return Number(v).toLocaleString('en-US')+(lang=='ar'?' ج.س':' SDG');}
-/* V257: تاريخ العرض = رقم العرض نفسه (Date.now لحظة النشر) - ثابت، التعديل ما بيغيرو */
+/* V259: تاريخ العرض = رقم العرض نفسه (Date.now لحظة النشر) - ثابت، التعديل ما بيغيرو */
 function offerDateStr(p){
   try{
     var d = new Date(Number(p && p.id));
@@ -1010,7 +1010,7 @@ async function fetchSudaneseBankRates(){
   function parseBankText(txt){
     bankNames.forEach(function(bn){
       var idx=txt.indexOf(bn);
-      if(idx>-1){ var seg=txt.slice(idx, idx+500); var nums=(seg.match(/[\d,]+\.[\d]+|[\d,]{4,}/g)||[]).map(function(x){ return parseFloat(x.replace(/,/g,'')); }).filter(function(n){ return n>1000&&n<60000; }); if(nums.length) sells.push(nums[0]); /* V257: اول رقم بعد اسم البنك */ }
+      if(idx>-1){ var seg=txt.slice(idx, idx+500); var nums=(seg.match(/[\d,]+\.[\d]+|[\d,]{4,}/g)||[]).map(function(x){ return parseFloat(x.replace(/,/g,'')); }).filter(function(n){ return n>1000&&n<60000; }); if(nums.length) sells.push(nums[0]); /* V259: اول رقم بعد اسم البنك */ }
     });
   }
   function stripTags(t){ return t.replace(/<[^>]+>/g,' '); }
@@ -1077,24 +1077,24 @@ async function fetchLiveRates(){
       try{
         var rp=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(pages[pi]));
         var txt=await rp.text();
-        var _br=/شراء[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _bm=_br.exec(txt); if(_bm){ var _bv=parseFloat(_bm[1].replace(/,/g,'')); if(_bv>5000&&_bv<60000) buyCands.push(_bv); } var _sr=/بيع[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _sm=_sr.exec(txt); if(_sm){ var _sv=parseFloat(_sm[1].replace(/,/g,'')); if(_sv>5000&&_sv<60000) sellCands.push(_sv); } /* V257: اول بيع بس من كل صفحة - قبل كده كان بيجمع كل كلمة بيع حتى من اخبار اليورو والعربات */ // المعادلة الجديدة: اجمع عروض البيع من كل الصفحات
+        var _br=/شراء[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _bm=_br.exec(txt); if(_bm){ var _bv=parseFloat(_bm[1].replace(/,/g,'')); if(_bv>5000&&_bv<60000) buyCands.push(_bv); } var _sr=/بيع[^0-9]{0,150}((?:1[0-9]|2[0-9]),?\d{3}(\.\d+)?)/, _sm=_sr.exec(txt); if(_sm){ var _sv=parseFloat(_sm[1].replace(/,/g,'')); if(_sv>5000&&_sv<60000) sellCands.push(_sv); } /* V259: اول بيع بس من كل صفحة - قبل كده كان بيجمع كل كلمة بيع حتى من اخبار اليورو والعربات */ // المعادلة الجديدة: اجمع عروض البيع من كل الصفحات
         
       }catch(e){}
     }
-    /* V257: mtgr-sd محذوف نهائياً - الدولار وUSDT وباقي العملات من متوسط بيع المصادر المعتمدة */
+    /* V259: mtgr-sd محذوف نهائياً - الدولار وUSDT وباقي العملات من متوسط بيع المصادر المعتمدة */
     /* القاعدة: أول 3 أسعار بيع مختلفة -> الوسيط فيهم. باقي العملات بتتشتق من الدولار الموحد فالقاعدة بتتنقل ليها كلها */
     var _pool=[], _seen={}; sellCands.forEach(function(x){ if(!_seen[x]){ _seen[x]=1; _pool.push(x); } });
     var _first3=_pool.slice(0,3);
-    var cashBuy=null; if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V257: الوسيط + رفض المتقادم */
+    var cashBuy=null; if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V259: الوسيط + رفض المتقادم */
     /* لو الحي أقل من 3 - التاريخي يشيل: نكمل من rates.json / آخر قيمة محفوظة */
     var _hist=[]; try{ var _h1=JSON.parse(localStorage.getItem('tomco_usd_avg')||'null'); if(_h1) _hist.push(_h1); }catch(e){} try{ var _h2=JSON.parse(localStorage.getItem('tomco_usdt_avg')||'null'); if(_h2&&_h2.price) _hist.push(_h2.price); }catch(e){} if(window.tomcoHistoricalSell) _hist.push(window.tomcoHistoricalSell);
-    if(_pool.length<3){ _hist.forEach(function(v){ if(_pool.indexOf(v)===-1) _pool.push(v); }); _first3=_pool.slice(0,3); if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V257: الوسيط + رفض المتقادم */ }
-    /* V257: الحي يكسب طوالي - اتشال حارس 25% الكان بيرجعنا للسعر القديم */
-    var usdtAvg=cashBuy; /* V257: USDT والدولار من متوسط المصادر */
+    if(_pool.length<3){ _hist.forEach(function(v){ if(_pool.indexOf(v)===-1) _pool.push(v); }); _first3=_pool.slice(0,3); if(_first3.length){ var _mp=_pool.slice().sort(function(a,b){return a-b;})[Math.floor(_pool.length/2)]; var _f3=_first3.filter(function(v){return v>=_mp*0.85;}); if(_f3.length) _first3=_f3; cashBuy=_first3.slice().sort(function(a,b){return a-b;})[Math.floor(_first3.length/2)]; } /* V259: الوسيط + رفض المتقادم */ }
+    /* V259: الحي يكسب طوالي - اتشال حارس 25% الكان بيرجعنا للسعر القديم */
+    var usdtAvg=cashBuy; /* V259: USDT والدولار من متوسط المصادر */
     if(usdtAvg) window.tomcoHighestUSDT=Math.round(usdtAvg*100)/100;
-    try{ applyGlobalConversions(usdtAvg, cashBuy); }catch(e){} /* V257 */
+    try{ applyGlobalConversions(usdtAvg, cashBuy); }catch(e){} /* V259 */
     var bankAnchor=null;
-    try{ var _bs=await fetchSudaneseBankRates(); if(_bs.length){ var _sb=_bs.slice().sort(function(a,b){return a-b;}); bankAnchor=_sb[Math.floor(_sb.length/2)]; } }catch(e){} try{ var _lastOff=null; (window.tomcoRates||[]).forEach(function(rt){ if(rt.code==='USD') _lastOff=rt.official; }); if(bankAnchor&&_lastOff&&Math.abs(bankAnchor-_lastOff)/_lastOff>0.25) bankAnchor=null; }catch(e){} /* V257: الرسمي 9518 المزيف اترفض */
+    try{ var _bs=await fetchSudaneseBankRates(); if(_bs.length){ var _sb=_bs.slice().sort(function(a,b){return a-b;}); bankAnchor=_sb[Math.floor(_sb.length/2)]; } }catch(e){} try{ var _lastOff=null; (window.tomcoRates||[]).forEach(function(rt){ if(rt.code==='USD') _lastOff=rt.official; }); if(bankAnchor&&_lastOff&&Math.abs(bankAnchor-_lastOff)/_lastOff>0.25) bankAnchor=null; }catch(e){} /* V259: الرسمي 9518 المزيف اترفض */
     if(!bankAnchor){ try{ var _bok=await fetchBankOfKhartoumRates(); if(_bok&&_bok.USD) bankAnchor=_bok.USD; }catch(e){} }
     var officialUSD=bankAnchor||null;
     if(off&&officialUSD){
@@ -1110,7 +1110,7 @@ async function fetchLiveRates(){
         var perUSD2=(off&&off[rt.code])?off[rt.code]:null;
         if(perUSD2){ rt.parallel=Math.round((cashBuy/perUSD2)*100)/100; }
       });
-      /* V257: الذهب يتحرك مع الموازي طوالي - ما بيستنى جلب الاونصة */ try{ var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD'); var jg=await rg.json(); var oz=jg&&jg.items&&jg.items[0]&&(jg.items[0].xauPrice||jg.items[0].currUSD); if(oz) window.tomcoGoldOunceUSD=oz; }catch(e){} if(cashBuy){ var _oz=window.tomcoGoldOunceUSD||3771; window.tomcoGoldOunceUSD=_oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cashBuy)); }catch(e){} var _nw=new Date(); window.tomcoGold={price:Math.round((_oz/31.1035)*(cashBuy)), date:_nw.getDate()+'/'+(_nw.getMonth()+1)+'/'+_nw.getFullYear()}; } 
+      /* V259: الذهب يتحرك مع الموازي طوالي - ما بيستنى جلب الاونصة */ try{ var rg=await fetch('https://data-asg.goldprice.org/dbXRates/USD'); var jg=await rg.json(); var oz=jg&&jg.items&&jg.items[0]&&(jg.items[0].xauPrice||jg.items[0].currUSD); if(oz) window.tomcoGoldOunceUSD=oz; }catch(e){} if(cashBuy){ var _oz=window.tomcoGoldOunceUSD||3771; window.tomcoGoldOunceUSD=_oz; window.tomcoCashBuy=cashBuy; try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cashBuy)); }catch(e){} var _nw=new Date(); window.tomcoGold={price:Math.round((_oz/31.1035)*(cashBuy)), date:_nw.getDate()+'/'+(_nw.getMonth()+1)+'/'+_nw.getFullYear()}; } 
     }
     if(cashBuy||usdtAvg||officialUSD){
       var now2=new Date(); if(!window.tomcoGold) window.tomcoGold={price:0,date:''}; window.tomcoGold.date=now2.getDate()+'/'+(now2.getMonth()+1)+'/'+now2.getFullYear();
@@ -2040,6 +2040,13 @@ window.__cloudSaveProduct=async function(np, gallery){
   /* TOMCO V87 - single cloud-save path: Supabase upload FIRST, Firestore stores https URLs only.
      Never stores data: URLs in Firestore. Returns {ok, product} or {ok:false, error}. */
   try{
+    /* V259 sold guard: stale full save never overwrites تم البيع; intentional change uses changeStatus */
+    if(np && np.id!=null && np.status!=='تم البيع'){
+      try{ var _gr=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(np.id)),{cache:'no-store'});
+        if(_gr.ok){ var _gj=await _gr.json(); var _gf=_gj.fields||{};
+          if(_gf.status && _gf.status.stringValue==='تم البيع'){ np.status='تم البيع'; if(_gf.soldAt&&_gf.soldAt.integerValue) np.soldAt=Number(_gf.soldAt.integerValue); }
+        } }catch(e){}
+    }
     var gal=((gallery||np.gallery||[]).slice(0,6));
     var hasData=gal.some(function(x){return typeof x==='string' && x.indexOf('data:')===0;});
     if(hasData){
@@ -2103,12 +2110,12 @@ window.tomcoDeleteOfferImages=async function(urls){
   try{ var _tok=window.tomcoAuthGetToken?await window.tomcoAuthGetToken():null; if(!_tok){ tomcoAlert(t2('ما اتحذف ❌\n\nانت ما مسجّل دخول كمالك.\nسجّل دخول أولاً من صفحة حسابي، بعدين جرّب الحذف تاني.','Not deleted ❌\n\nYou are not logged in as owner.\nLog in first from the Account page, then try deleting again.')); var _lf=document.getElementById('login-form'); if(_lf){ try{ _lf.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} } return; } }catch(e){}
   var _delImgs=[];
   try{ var _dp=(typeof products!=='undefined'?products:[]).find(function(x){return String(x.id)===String(id);}); if(_dp){ var _g=_dp.gallery||[]; if(!Array.isArray(_g)) _g=[_g]; _delImgs=_g.concat([_dp.img||'']).filter(Boolean); } }catch(e){}
-  var err=''; var cloudGone=false;
-  if(db){ try{ await deleteDoc(doc(db,"products",String(id))); cloudGone=true; }catch(e){ err=(e.code?e.code+' ':'')+(e.message||e); } }
+  var err=''; var cloudGone=false; var _delCodes=[]; var _docId=String(id); var _stillNote=false;
+  if(db){ try{ await deleteDoc(doc(db,"products",String(id))); cloudGone=true; _delCodes.push('SDK-OK'); }catch(e){ err=(e.code?e.code+' ':'')+(e.message||e); _delCodes.push('SDK-ERR'); } }
   else { err=t2('Firebase غير متصل','Firebase not connected'); }
   if(!cloudGone){
     try{ var del=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {method:'DELETE', headers: await window.tomcoAuthHeadersAsync()});
-      if(del.ok){ cloudGone=true; err=''; } else { err=t2('السحابة رفضت الحذف: ','Cloud refused delete: ')+del.status; }
+      _delCodes.push(del.status); if(del.ok){ cloudGone=true; err=''; } else { err=t2('السحابة رفضت الحذف: ','Cloud refused delete: ')+del.status; }
     }catch(e){ if(!err) err=(e.message||e); }
   }
   if(cloudGone){
@@ -2124,7 +2131,12 @@ window.tomcoDeleteOfferImages=async function(urls){
         _stillThere=true;
         if(_chkTry<2) await new Promise(function(r){setTimeout(r,1500);});
       }
-      if(_stillThere) err=t2('العرض لسه موجود في السحابة','Offer still exists in the cloud');
+      if(_stillThere){
+        /* V259: delete said OK but doc still readable: retry DELETE once, then trust
+           the delete + tombstone instead of aborting and leaving the offer on screen. */
+        try{ var _del2=await fetch('https://firestore.googleapis.com/v1/projects/tomco-7754b/databases/%28default%29/documents/products/'+encodeURIComponent(String(id)), {method:'DELETE', headers: await window.tomcoAuthHeadersAsync()}); _delCodes.push('retry:'+_del2.status); }catch(e){}
+        _stillNote=true;
+      }
     }catch(e){}
   }
   if(err){
@@ -2673,7 +2685,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden){try
     try { return new Date(iso).toLocaleDateString(); }
     catch(e){ return new Date().toLocaleDateString(); }
   }
-  /* V257: applyGlobalConversions كانت بتتنده وما معرّفة - عشان كده قايمة العملات فضلت على القديم */
+  /* V259: applyGlobalConversions كانت بتتنده وما معرّفة - عشان كده قايمة العملات فضلت على القديم */
 /* مصدر واحد للحقيقة: أي سعر موحد جديد ينسخ لكل البطاقات + العروض (currentParallel) */
 function applyGlobalConversions(u, otherBase){
   try{
@@ -2684,7 +2696,7 @@ function applyGlobalConversions(u, otherBase){
     var usd = null;
     for(var i=0;i<arr.length;i++){ if(arr[i].code==='USD'){ usd=arr[i]; break; } }
     if(!usd || !usd.parallel) return;
-    var f = otherBase ? (otherBase/(window.tomcoOtherBase||usd.parallel)) : (price / usd.parallel); /* V257 */ if(otherBase) window.tomcoOtherBase=otherBase;
+    var f = otherBase ? (otherBase/(window.tomcoOtherBase||usd.parallel)) : (price / usd.parallel); /* V259 */ if(otherBase) window.tomcoOtherBase=otherBase;
     if(!isFinite(f) || f<=0) return;
     arr.forEach(function(r){
       if(r.code==='USD'){ r.parallel = Math.round(price*100)/100; }
@@ -2704,7 +2716,7 @@ function applyServerRates(data){ var srvPrice = (data && data.usdt_sdg && (data.
     try { var _u = ((window.tomcoRates||[]).find&&window.tomcoRates.find(function(r){ return r.code==='USD'; }));  } catch(e){}
     window.tomcoUSDTBest = b;
     try { localStorage.setItem('tomco_usdt_avg', JSON.stringify(b)); } catch(e){}
-    try { applyGlobalConversions(price, data.other_currencies_base_sell||null); } catch(e){} /* V257 */
+    try { applyGlobalConversions(price, data.other_currencies_base_sell||null); } catch(e){} /* V259 */
     try {
       if (!window.tomcoRates) window.tomcoRates = {};
       
@@ -2720,10 +2732,10 @@ function applyServerCashBuy(data){
       if(!cb || cb<=5000 || cb>=60000) return;
       var age = Date.now() - new Date(data.updatedAt||data.updated_at||data.updated).getTime();
       if(isNaN(age) || age<0 || age>24*60*60*1000) return;
-      /* V257: rates.json بقى تاريخي بس - ما بيعرض سعر منافس، بس بيغذي حوض الموحد */
+      /* V259: rates.json بقى تاريخي بس - ما بيعرض سعر منافس، بس بيغذي حوض الموحد */
       window.tomcoHistoricalSell = cb;
       try{ localStorage.setItem('tomco_usd_avg', JSON.stringify(cb)); }catch(e){}
-      try{ applyGlobalConversions(cb); }catch(e){} /* V257: سعر السيرفر ينسخ لكل البطاقات */
+      try{ applyGlobalConversions(cb); }catch(e){} /* V259: سعر السيرفر ينسخ لكل البطاقات */
       /* لو الموحد لسه ما اشتغل - شغلو هسي بالحوض التاريخي */
       if(!window.tomcoCashBuy){ try{ fetchLiveRates(); }catch(e){} }
     }catch(e){}
@@ -2738,7 +2750,7 @@ function applyServerCashBuy(data){
     } catch(e){}
   }
   try { fetchServer(); } catch(e){}
-  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V257 - كل 15 دقيقة
+  setInterval(function(){ try { fetchServer(); } catch(e){} }, 900000); // V259 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -2768,7 +2780,7 @@ function applyServerCashBuy(data){
   
   /* طبّق سعر السيرفر فوراً + كل 60 ثانية كضمان */
   try { applyServer(); } catch(e){}
-  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V257 - كل 15 دقيقة
+  setInterval(function(){ try { applyServer(); } catch(e){} }, 900000); // V259 - كل 15 دقيقة
 })();
 </script>
 <script>
@@ -3178,7 +3190,7 @@ window.deleteMessage = async function(id){
   window.tomcoLoadStats = async function(){
     try{
       var client = getClient(); if(!client) return null;
-      /* V257: عدّ من السيرفر مباشرة - بدون جلب الصفوف (كان بيقف عند 1000 صف وبترتيب عشوائي فالأرقام تختلف) */
+      /* V259: عدّ من السيرفر مباشرة - بدون جلب الصفوف (كان بيقف عند 1000 صف وبترتيب عشوائي فالأرقام تختلف) */
       var now = new Date();
       var activeFrom = new Date(now.getTime() - 5*60*1000).toISOString();
       /* بداية اليوم بتوقيت السودان (UTC+2) */
@@ -3239,7 +3251,7 @@ document.addEventListener('click',function(e){
     document.body.appendChild(a);
     a.click();
     a.remove();
-    /* V257: عدّ التحميل - مرة واحدة كل 3 ثواني من نفس الجهاز عشان الضغطة المزدوجة ما تتعد مرتين */
+    /* V259: عدّ التحميل - مرة واحدة كل 3 ثواني من نفس الجهاز عشان الضغطة المزدوجة ما تتعد مرتين */
     try{
       var _last=+localStorage.getItem('tomco_dl_last')||0;
       if(Date.now()-_last>3000){
