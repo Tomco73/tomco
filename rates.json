@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T08:52:16.002Z",
+  "updated_at": "2026-12-31T16:54:50.698Z",
   "date": "2026-12-31",
   "currency": "SDG",
   "method": "unified_single_system",
@@ -48,11 +48,6 @@
     {
       "name": "AlSoug",
       "name_ar": "سوق السودان",
-      "status": "failed"
-    },
-    {
-      "name": "ElHasel",
-      "name_ar": "الحاصل",
       "status": "failed"
     },
     {
@@ -116,11 +111,13 @@
     "average_sell": 13359,
     "average_sell_rounded": 13359,
     "first_three_sell": [
+      13353,
+      8362,
       13359
     ],
-    "fallback_historical": false,
+    "fallback_historical": true,
     "sources_count_total": 18,
-    "sources_count_with_price_now": 1,
+    "sources_count_with_price_now": 2,
     "sources": [
       {
         "name": "Binance P2P",
@@ -132,7 +129,7 @@
       {
         "name": "Rate Sudan",
         "name_ar": "ريت سودان",
-        "sell": 13359,
+        "sell": 13353,
         "url": "ratesudan.com",
         "status": "active"
       },
@@ -167,9 +164,9 @@
       {
         "name": "ElHasel",
         "name_ar": "الحاصل",
-        "sell": null,
+        "sell": 8362,
         "url": "elhasel.com",
-        "status": "failed"
+        "status": "active"
       },
       {
         "name": "Bazaar",
@@ -249,7 +246,7 @@
         "status": "failed"
       }
     ],
-    "calculation": "أول 3 بيع مختلفة [13359] -> الوسيط = 13359",
+    "calculation": "أول 3 بيع مختلفة [13353 ، 8362 ، 13359] -> الوسيط = 13359",
     "formula": "السعر الموحد = وسيط أول 3 أسعار بيع مختلفة - USDT والموازي نفس الرقم"
   },
   "usd_sdg": {
